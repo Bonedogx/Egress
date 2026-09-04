@@ -1,0 +1,202 @@
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using Blackbox.AnimationEvents;
+using Blackbox.Logger;
+using UnityEditor.Animations;
+
+namespace Blackbox.AnimationEvents.Editor {
+    [CustomEditor(typeof(AnimationEventStateBehaviour))]
+    public class AnimationEventStateBehaviourEditor : UnityEditor.Editor {
+        #region Private Fields
+        private AnimatorState matchedState;
+        private float previewTime;
+        private bool isPreviewing;
+        private int selectedEventIndex;
+        private GameObject deoptimizedTarget;
+        #endregion
+        
+        #region Editor API
+        public override void OnInspectorGUI() {
+            DrawDefaultInspector();
+            
+            AnimationEventStateBehaviour stateBehaviour = (AnimationEventStateBehaviour)target;
+
+            if (!Validate(stateBehaviour, out string errorMessage)) {
+                EditorGUILayout.HelpBox(errorMessage, MessageType.Info);
+                return;
+            }
+
+            if (stateBehaviour.events == null || stateBehaviour.events.Count == 0) {
+                EditorGUILayout.HelpBox("Add at least one event entry above to preview.", MessageType.Info);
+                return;
+            }
+
+            GUILayout.Space(10);
+
+            string[] labels = stateBehaviour.events
+                .Select((e, i) => string.IsNullOrEmpty(e.eventName) ? $"Event {i}" : e.eventName)
+                .ToArray();
+            selectedEventIndex = Mathf.Clamp(selectedEventIndex, 0, labels.Length - 1);
+            selectedEventIndex = EditorGUILayout.Popup("Preview Event", selectedEventIndex, labels);
+
+            BlendTreeAnimationEventEntry entry = stateBehaviour.events[selectedEventIndex];
+
+            if (isPreviewing) {
+                if (GUILayout.Button("Stop Preview Mode")) {
+                    StopPreview();
+                }
+                else {
+                    PreviewAnimationClip(entry);
+                }
+            }
+            else if (GUILayout.Button("Start Preview Mode")) {
+                StartPreview();
+            }
+
+            GUILayout.Label($"Previewing '{entry.eventName}' at {previewTime:F2}s", EditorStyles.helpBox);
+        }
+        #endregion
+        
+        #region Private API
+
+        private void StartPreview() {
+            isPreviewing = true;
+
+            GameObject target = Selection.activeGameObject;
+            if (target == null || !target.TryGetComponent(out Animator animator)) return;
+
+            // Optimized rigs strip transforms AnimationMode needs to sample - deoptimize for the
+            // duration of the preview, then restore on stop so we don't leave the import setting altered.
+            if (!animator.hasTransformHierarchy) {
+                AnimatorUtility.DeoptimizeTransformHierarchy(target);
+                deoptimizedTarget = target;
+            }
+        }
+        
+        private void StopPreview() {
+            EnforceTPose();
+            isPreviewing = false;
+
+            if (deoptimizedTarget != null) {
+                AnimatorUtility.OptimizeTransformHierarchy(deoptimizedTarget, null);
+                deoptimizedTarget = null;
+            }
+        }
+        
+        [MenuItem("GameObject/Enforce T-Pose", false, 0)]
+        private static void EnforceTPose() {
+            GameObject selectedGameObject = Selection.activeGameObject;
+            if (!selectedGameObject.TryGetComponent(out Animator animator) || !animator.avatar) {
+                return;
+            }
+
+            SkeletonBone[] skeletonBones = animator.avatar.humanDescription.skeleton;
+
+            foreach (HumanBodyBones humanbbs in Enum.GetValues(typeof(HumanBodyBones))) {
+                if (humanbbs == HumanBodyBones.LastBone) {
+                    continue;
+                }
+                
+                Transform boneTransform = animator.GetBoneTransform(humanbbs);
+                if (!boneTransform) {
+                    continue;
+                }
+                
+                SkeletonBone skeletonBone = skeletonBones.FirstOrDefault(bull => bull.name == boneTransform.name);
+                if (skeletonBone.name == null) {
+                    continue;
+                }
+
+                if (humanbbs == HumanBodyBones.Hips) {
+                    boneTransform.localPosition = skeletonBone.position;
+                }
+
+                boneTransform.localRotation = skeletonBone.rotation;
+                
+            }
+            
+            CustomLogger.Log(true, "T-Pose enforced successfully on" + selectedGameObject.name);
+        }
+
+        private void PreviewAnimationClip(BlendTreeAnimationEventEntry entry) {
+            AnimationClip clip = ResolveClipForEntry(matchedState, entry);
+            if (clip == null) return;
+
+            previewTime = entry.triggerTime * clip.length;
+            
+            AnimationMode.StartAnimationMode();
+            AnimationMode.SampleAnimationClip(Selection.activeGameObject, clip, previewTime);
+            AnimationMode.StopAnimationMode();
+        }
+
+        /// <summary>
+        /// Resolves the AnimationClip to preview for a given entry. Plain states resolve directly;
+        /// BlendTree states look up entry.targetClipName among the tree's children (falling back to
+        /// the first child clip if targetClipName is unset, so preview still does something useful).
+        /// </summary>
+        private AnimationClip ResolveClipForEntry(AnimatorState state, BlendTreeAnimationEventEntry entry) {
+            if (state == null) return null;
+
+            if (state.motion is AnimationClip directClip) return directClip;
+
+            if (state.motion is BlendTree blendTree) {
+                if (string.IsNullOrEmpty(entry.targetClipName)) {
+                    return blendTree.children.Length > 0 ? blendTree.children[0].motion as AnimationClip : null;
+                }
+
+                foreach (ChildMotion child in blendTree.children) {
+                    if (child.motion is AnimationClip clip && clip.name == entry.targetClipName) return clip;
+                }
+            }
+
+            return null;
+        }
+
+        private bool Validate(AnimationEventStateBehaviour stateBehaviour, out string errorMessage) {
+            AnimatorController animatorController = GetValidAnimatorController(out errorMessage);
+            if (animatorController == null) {
+                return false;
+            }
+            
+            ChildAnimatorState matchingState = animatorController.layers
+                .SelectMany(layer => layer.stateMachine.states)
+                .FirstOrDefault(state => state.state.behaviours.Contains(stateBehaviour));
+
+            matchedState = matchingState.state;
+            if (matchedState == null || matchedState.motion == null) {
+                errorMessage = "No valid Motion (AnimationClip or BlendTree) found for the current state.";
+                return false;
+            }
+
+            return true;
+        }
+
+        private AnimatorController GetValidAnimatorController(out string errorMessage) {
+            errorMessage = string.Empty;
+
+            GameObject targetGameObject = Selection.activeGameObject;
+
+            if (targetGameObject == null) {
+                errorMessage = "Please select a GameObject with an Animator to preview.";
+                return null;
+            }
+            
+            Animator animator = targetGameObject.GetComponent<Animator>();
+            if (animator == null) {
+                errorMessage = "The selected GameObject does not have an Animator component attached...";
+                return null;
+            }
+            
+            AnimatorController animatorController = animator.runtimeAnimatorController as AnimatorController;
+            if (animatorController == null) {
+                errorMessage = "The Selected Animator does not have a valid AnimatorController...";
+                return null;
+            }
+            
+            return animatorController;
+        }
+        #endregion
+    }
+}
