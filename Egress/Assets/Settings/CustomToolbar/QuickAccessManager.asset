@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6417e61def84b509c2c48a03f15cbec, type: 3}
+  m_Name: QuickAccessManager
+  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
+  items:
+  - displayName: SceneNotes
+    scenePath: 
+  - displayName: QuickAccessManager
+    scenePath: 
+  - displayName: CustomToolbarSettings
+    scenePath: 
+  - displayName: CustomToolbar
+    scenePath: 
+  - displayName: Settings
+    scenePath: 
+  - displayName: Directional Light
+    scenePath: Assets/Egress/Scens/Boot.unity
+  - displayName: Main Camera
+    scenePath: Assets/Egress/Scens/Boot.unity
+  - displayName: Boot
+    scenePath: Assets/Egress/Scens/Boot.unity
+  - displayName: Scens
+    scenePath: 
+  - displayName: Egress
+    scenePath: 
+  - displayName: Scripts
+    scenePath: 
