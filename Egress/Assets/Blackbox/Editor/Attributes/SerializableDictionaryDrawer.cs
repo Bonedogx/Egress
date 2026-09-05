@@ -2,7 +2,7 @@ using Blackbox.Serialization;
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.Attributes.Editor {
+namespace Blackbox.Editor.Attributes {
     /// <summary>
     /// Draws SerializableDictionary&lt;TKey,TValue&gt; as an expandable foldout of key/value rows
     /// with add/remove controls and duplicate-key highlighting, instead of Unity's default

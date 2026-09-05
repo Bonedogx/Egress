@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Bootstrapper.SceneBootstrapSettings
   loadMode: 0
   bootstrapScene:
-    m_SceneAsset: {fileID: 0}
-    m_SceneName: 
+    m_SceneAsset: {fileID: 102900000, guid: f261e20ebc4245d4b89f9329c72c9357, type: 3}
+    m_SceneName: Boot
     m_SceneState: 1
   bootstrapSceneGroup:
     groupName: New Scene Group

@@ -2,7 +2,7 @@ using Blackbox.Attributes;
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.Attributes.Editor {
+namespace Blackbox.Editor.Attributes {
     [CustomPropertyDrawer(typeof(TitleAttribute))]
     public class TitleDrawer : DecoratorDrawer {
         #region Private Static Fields

@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.AnimationEvents.Editor {
+namespace Blackbox.Editor.AnimationEvents{
     [CustomPropertyDrawer(typeof(AnimationEvent))]
     public class AnimationEventDrawer : PropertyDrawer{
         #region PropertyDrawer API

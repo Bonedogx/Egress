@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.SceneSystem.Editor {
+namespace Blackbox.Editor.SceneSystem {
     public class SceneLoaderEditor : UnityEditor.Editor {
         #region Public API
         public override void OnInspectorGUI() {

@@ -13,25 +13,23 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: SceneNotes
+  - displayName: Blackbox_Assembly
     scenePath: 
-  - displayName: QuickAccessManager
+  - displayName: IKSolverBehaviour
     scenePath: 
-  - displayName: CustomToolbarSettings
+  - displayName: IK
     scenePath: 
-  - displayName: CustomToolbar
+  - displayName: CustomLogger
     scenePath: 
-  - displayName: Settings
+  - displayName: Logger
     scenePath: 
   - displayName: Directional Light
-    scenePath: Assets/Egress/Scens/Boot.unity
-  - displayName: Main Camera
-    scenePath: Assets/Egress/Scens/Boot.unity
-  - displayName: Boot
-    scenePath: Assets/Egress/Scens/Boot.unity
-  - displayName: Scens
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: IK
     scenePath: 
-  - displayName: Egress
+  - displayName: Blackbox
     scenePath: 
-  - displayName: Scripts
+  - displayName: InputSystem_Actions
+    scenePath: 
+  - displayName: InputSystem_Actions
     scenePath: 

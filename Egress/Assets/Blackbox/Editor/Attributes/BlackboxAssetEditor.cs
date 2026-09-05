@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.Attributes.Editor {
+namespace Blackbox.Editor.Attributes {
     [CustomEditor(typeof(ScriptableObject), true, isFallback = true)]
     [CanEditMultipleObjects]
     public class BlackboxAssetEditor : UnityEditor.Editor {

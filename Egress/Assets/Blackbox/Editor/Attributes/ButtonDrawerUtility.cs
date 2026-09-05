@@ -6,7 +6,7 @@ using Blackbox.Logger;
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.Attributes.Editor {
+namespace Blackbox.Editor.Attributes {
     public static class ButtonDrawerUtility {
         #region Static Fields
         private static readonly Dictionary<Type, MethodInfo[]> MethodCache = new();

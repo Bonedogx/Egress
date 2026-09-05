@@ -7,7 +7,7 @@ using Blackbox.Logger;
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.Attributes.Editor {
+namespace Blackbox.Editor.Attributes {
     /// <summary>
     /// Unity only invokes ONE PropertyDrawer per field, even when several PropertyAttributes with
     /// registered drawers are stacked on it. Registering this single class against every Blackbox

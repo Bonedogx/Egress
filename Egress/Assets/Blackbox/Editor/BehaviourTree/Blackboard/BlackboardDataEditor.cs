@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace Blackbox.BehaviourTree.Blackboard.Editor {
+namespace Blackbox.Editor.BehaviourTree.Blackboard {
     [CustomEditor(typeof(BlackboardData))]
     public class BlackboardDataEditor : UnityEditor.Editor {
         #region Private Fields

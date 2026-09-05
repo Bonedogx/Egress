@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.Attributes.Editor {
+namespace Blackbox.Editor.Attributes {
     /// <summary>
     /// Add [Button] attribute to add a button to any method and be able to call it in the inspector. 
     /// </summary>

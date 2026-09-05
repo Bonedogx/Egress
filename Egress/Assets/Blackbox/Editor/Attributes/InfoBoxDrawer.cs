@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.Attributes.Editor {
+namespace Blackbox.Editor.Attributes {
     [CustomPropertyDrawer(typeof(InfoBoxAttribute))]
     public class InfoBoxDrawer : DecoratorDrawer {
         #region Private Static Fields

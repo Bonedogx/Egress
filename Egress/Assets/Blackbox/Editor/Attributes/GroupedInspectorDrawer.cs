@@ -5,7 +5,7 @@ using Blackbox.Attributes;
 using UnityEditor;
 using UnityEngine;
 
-namespace Blackbox.Attributes.Editor {
+namespace Blackbox.Editor.Attributes {
     /// <summary>
     /// Draws every visible property in its normal declaration order, except fields carrying a GroupAttribute are pulled
     /// together and rendered under a shared BoxGroup/FoldoutGroup header at the position of the
