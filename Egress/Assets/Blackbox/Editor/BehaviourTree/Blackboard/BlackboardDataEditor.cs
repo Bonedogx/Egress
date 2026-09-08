@@ -1,4 +1,5 @@
 using System;
+using Blackbox.BehaviourTree.Blackboard;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;

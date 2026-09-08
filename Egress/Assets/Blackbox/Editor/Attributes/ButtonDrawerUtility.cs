@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Blackbox.Attributes;
 using Blackbox.Logger;
 using UnityEditor;
 using UnityEngine;

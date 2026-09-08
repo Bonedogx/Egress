@@ -4,6 +4,7 @@ using System.Reflection;
 using Blackbox.Attributes;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Blackbox.Editor.Attributes {
     /// <summary>
@@ -26,7 +27,7 @@ namespace Blackbox.Editor.Attributes {
 
         #region Private Static Fields
         private static readonly Dictionary<Type, List<LayoutEntry>> LayoutCache = new();
-        private static readonly Dictionary<(UnityEngine.Object target, string groupName), bool> FoldoutState = new();
+        private static readonly Dictionary<(Object target, string groupName), bool> FoldoutState = new();
         #endregion
         
         #region Public API 
