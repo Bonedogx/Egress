@@ -13,6 +13,26 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
+  - displayName: YBot
+    scenePath: 
+  - displayName: ThridParty
+    scenePath: 
+  - displayName: Assets
+    scenePath: 
+  - displayName: Scenes
+    scenePath: 
+  - displayName: Egress
+    scenePath: 
+  - displayName: UI
+    scenePath: 
+  - displayName: ScriptableObjects
+    scenePath: 
+  - displayName: Audio
+    scenePath: 
+  - displayName: Art
+    scenePath: 
+  - displayName: Egress
+    scenePath: 
   - displayName: Blackbox.Assembly
     scenePath: 
   - displayName: Blackbox_Assembly
@@ -28,8 +48,4 @@ MonoBehaviour:
   - displayName: Blackbox_Assembly
     scenePath: 
   - displayName: Blackbox.Editor
-    scenePath: 
-  - displayName: Editor
-    scenePath: 
-  - displayName: Blackbox_Assembly
     scenePath: 
