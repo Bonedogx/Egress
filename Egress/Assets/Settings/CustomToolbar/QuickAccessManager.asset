@@ -13,39 +13,27 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: YBot
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Alpha_Joints
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Idle
     scenePath: 
-  - displayName: ThridParty
+  - displayName: Blend Tree
     scenePath: 
-  - displayName: Assets
+  - displayName: Y Bot
     scenePath: 
-  - displayName: Scenes
+  - displayName: Walking
     scenePath: 
-  - displayName: Egress
+  - displayName: Left Strafe
     scenePath: 
-  - displayName: UI
+  - displayName: Left Strafe Walking
     scenePath: 
-  - displayName: ScriptableObjects
-    scenePath: 
-  - displayName: Audio
-    scenePath: 
-  - displayName: Art
-    scenePath: 
-  - displayName: Egress
-    scenePath: 
-  - displayName: Blackbox.Assembly
-    scenePath: 
-  - displayName: Blackbox_Assembly
-    scenePath: 
-  - displayName: Blackbox_Assembly
-    scenePath: 
-  - displayName: Blackbox
-    scenePath: 
-  - displayName: TutorialInfo
-    scenePath: 
-  - displayName: Blackbox.Editor
-    scenePath: 
-  - displayName: Blackbox_Assembly
-    scenePath: 
-  - displayName: Blackbox.Editor
+  - displayName: Alpha_Joints
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Alpha_Surface
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Running
     scenePath: 

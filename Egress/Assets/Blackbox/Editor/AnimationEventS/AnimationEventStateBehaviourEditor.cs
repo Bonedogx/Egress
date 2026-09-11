@@ -67,17 +67,24 @@ namespace Blackbox.AnimationEvents.Editor {
             GameObject target = Selection.activeGameObject;
             if (target == null || !target.TryGetComponent(out Animator animator)) return;
 
-            // Optimized rigs strip transforms AnimationMode needs to sample - deoptimize for the
-            // duration of the preview, then restore on stop so we don't leave the import setting altered.
             if (!animator.hasTransformHierarchy) {
                 AnimatorUtility.DeoptimizeTransformHierarchy(target);
                 deoptimizedTarget = target;
             }
+
+            if (!AnimationMode.InAnimationMode()) {
+                AnimationMode.StartAnimationMode();
+            }
         }
         
         private void StopPreview() {
-            EnforceTPose();
             isPreviewing = false;
+            
+            if (AnimationMode.InAnimationMode()) {
+                AnimationMode.StopAnimationMode();
+            }
+
+            EnforceTPose();
 
             if (deoptimizedTarget != null) {
                 AnimatorUtility.OptimizeTransformHierarchy(deoptimizedTarget, null);
@@ -121,14 +128,16 @@ namespace Blackbox.AnimationEvents.Editor {
         }
 
         private void PreviewAnimationClip(BlendTreeAnimationEventEntry entry) {
+            if (!AnimationMode.InAnimationMode()) {
+                return;
+            }
+            
             AnimationClip clip = ResolveClipForEntry(matchedState, entry);
             if (clip == null) return;
 
             previewTime = entry.triggerTime * clip.length;
             
-            AnimationMode.StartAnimationMode();
             AnimationMode.SampleAnimationClip(Selection.activeGameObject, clip, previewTime);
-            AnimationMode.StopAnimationMode();
         }
 
         /// <summary>
@@ -142,12 +151,35 @@ namespace Blackbox.AnimationEvents.Editor {
             if (state.motion is AnimationClip directClip) return directClip;
 
             if (state.motion is BlendTree blendTree) {
-                if (string.IsNullOrEmpty(entry.targetClipName)) {
-                    return blendTree.children.Length > 0 ? blendTree.children[0].motion as AnimationClip : null;
+                AnimationClip resolved = FindClipInBlendTree(blendTree, entry.targetClipName);
+                if (resolved == null && !string.IsNullOrEmpty(entry.targetClipName)) {
+                    CustomLogger.LogWarning(true,
+                        $"AnimationEventStateBehaviourEditor: no clip named '{entry.targetClipName}' found in BlendTree '{blendTree.name}'.");
                 }
+                return resolved;
+            }
 
+            return null;
+        }
+
+        private static AnimationClip FindClipInBlendTree(BlendTree blendTree, string targetClipName) {
+            // No name given - fall back to the first direct clip found.
+            if (string.IsNullOrEmpty(targetClipName)) {
                 foreach (ChildMotion child in blendTree.children) {
-                    if (child.motion is AnimationClip clip && clip.name == entry.targetClipName) return clip;
+                    if (child.motion is AnimationClip clip) return clip;
+                    if (child.motion is BlendTree nested) {
+                        AnimationClip found = FindClipInBlendTree(nested, targetClipName);
+                        if (found != null) return found;
+                    }
+                }
+                return null;
+            }
+
+            foreach (ChildMotion child in blendTree.children) {
+                if (child.motion is AnimationClip clip && clip.name == targetClipName) return clip;
+                if (child.motion is BlendTree nested) {
+                    AnimationClip found = FindClipInBlendTree(nested, targetClipName);
+                    if (found != null) return found;
                 }
             }
 
