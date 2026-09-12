@@ -13,27 +13,73 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: Y Bot
+  - displayName: SaveLoadSystem
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: SceneLoader
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: 'ServiceLocator [Global]'
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: SoundManager
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Boot Prefabs
+    scenePath: 
+  - displayName: Prefabs
+    scenePath: 
+  - displayName: GameObject
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Alpha_Joints
+  - displayName: SceneLoader
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Y Bot
+  - displayName: SceneLoader
+    scenePath: 
+  - displayName: SaveLoadSystem
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Idle
+  - displayName: SaveLoadSystem
     scenePath: 
-  - displayName: Blend Tree
-    scenePath: 
-  - displayName: Y Bot
-    scenePath: 
-  - displayName: Walking
-    scenePath: 
-  - displayName: Left Strafe
-    scenePath: 
-  - displayName: Left Strafe Walking
-    scenePath: 
-  - displayName: Alpha_Joints
+  - displayName: SoundManager
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Alpha_Surface
+  - displayName: SoundManager
+    scenePath: 
+  - displayName: Egress
+    scenePath: 
+  - displayName: SaveLoadSystem
+    scenePath: 
+  - displayName: SaveLoadSystem
+    scenePath: 
+  - displayName: GameState
+    scenePath: 
+  - displayName: GameStateChangedEvent
+    scenePath: 
+  - displayName: GameStateHandler
+    scenePath: 
+  - displayName: Game
+    scenePath: 
+  - displayName: SoundEmitter
+    scenePath: 
+  - displayName: Prefabs
+    scenePath: 
+  - displayName: Audio
+    scenePath: 
+  - displayName: Blackbox
+    scenePath: 
+  - displayName: Cube (5)
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Running
+  - displayName: Cube (4)
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Cube (3)
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Cube (2)
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Cube (1)
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Cube
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: IEvent
+    scenePath: 
+  - displayName: EventBusUtil
+    scenePath: 
+  - displayName: EventBus
+    scenePath: 
+  - displayName: EventBindings
     scenePath: 

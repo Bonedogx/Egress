@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,11 +11,6 @@ namespace Blackbox.Editor.SmartMouse {
     [InitializeOnLoad]
     public static class SmartMouseHoverSelector {
         #region Private Fields
-        private static readonly List<IHoverCandidateProvider> providers = new() {
-            new MeshFilterHoverCandidateProvider()
-        };
-
-        private static List<HoverCandidate> candidates = new();
         private static readonly List<MeshRaycastHit> hoverStack = new();
 
         private static int stackIndex;
@@ -31,13 +25,8 @@ namespace Blackbox.Editor.SmartMouse {
             SceneView.duringSceneGui -= OnSceneGUI;
             SceneView.duringSceneGui += OnSceneGUI;
 
-            EditorApplication.hierarchyChanged -= RefreshCandidates;
-            EditorApplication.hierarchyChanged += RefreshCandidates;
-
             EditorApplication.focusChanged -= OnEditorFocusChanged;
             EditorApplication.focusChanged += OnEditorFocusChanged;
-
-            RefreshCandidates();
         }
         #endregion
 
@@ -109,7 +98,7 @@ namespace Blackbox.Editor.SmartMouse {
             Ray ray = HandleUtility.GUIPointToWorldRay(mouseScreenPosition);
             hoverStack.Clear();
 
-            foreach (HoverCandidate candidate in candidates) {
+            foreach (HoverCandidate candidate in SmartMouseCandidateCache.Candidates) {
                 if (candidate.GameObject == null) continue; // Destroyed since the cache was built.
                 if (!candidate.GameObject.TryGetComponent(out Renderer renderer)) continue;
 
@@ -143,12 +132,6 @@ namespace Blackbox.Editor.SmartMouse {
             hoverStack.Clear();
             stackIndex = 0;
             lastTopHit = null;
-        }
-        #endregion
-
-        #region Private API | Candidate Cache
-        private static void RefreshCandidates() {
-            candidates = providers.SelectMany(static provider => provider.GetCandidates()).ToList();
         }
         #endregion
 

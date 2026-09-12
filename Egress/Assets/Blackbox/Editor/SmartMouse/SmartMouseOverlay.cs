@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.EditorTools;
 using UnityEditor.Overlays;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -19,6 +21,10 @@ namespace Blackbox.Editor.SmartMouse {
 
         #region Private Fields
         private Label statusLabel;
+        private Button dropButton;
+        private Button distributeButton;
+        private int alignAxis;
+        private bool distributeByEdges = true;
         #endregion
 
         #region Overlay API
@@ -53,6 +59,65 @@ namespace Blackbox.Editor.SmartMouse {
                 SmartMouseSettings.MaxRaycastDistance = Mathf.Max(0f, evt.newValue));
             root.Add(maxDistanceField);
 
+            root.Add(new VisualElement { style = { height = 1, marginTop = 6, marginBottom = 6, backgroundColor = new Color(0f, 0f, 0f, 0.25f) } });
+            root.Add(new Label("Surface Snap") { style = { unityFontStyleAndWeight = FontStyle.Bold, marginBottom = 4 } });
+
+            var alignToggle = new Toggle("Align To Normal") { value = SmartMouseSettings.AlignToNormal };
+            alignToggle.RegisterValueChangedCallback(evt => SmartMouseSettings.AlignToNormal = evt.newValue);
+            root.Add(alignToggle);
+
+            var offsetField = new FloatField("Surface Offset") { value = SmartMouseSettings.SurfaceOffset };
+            offsetField.RegisterValueChangedCallback(evt => SmartMouseSettings.SurfaceOffset = evt.newValue);
+            root.Add(offsetField);
+
+            root.Add(new VisualElement { style = { height = 1, marginTop = 6, marginBottom = 6, backgroundColor = new Color(0f, 0f, 0f, 0.25f) } });
+            root.Add(new Label("Physics Drop") { style = { unityFontStyleAndWeight = FontStyle.Bold, marginBottom = 4 } });
+
+            var maxSecondsField = new FloatField("Max Simulated Seconds") { value = SmartMouseSettings.PhysicsDropMaxSeconds };
+            maxSecondsField.RegisterValueChangedCallback(evt => SmartMouseSettings.PhysicsDropMaxSeconds = evt.newValue);
+            root.Add(maxSecondsField);
+
+            var sleepThresholdField = new FloatField("Sleep Velocity Threshold") { value = SmartMouseSettings.PhysicsDropSleepThreshold };
+            sleepThresholdField.RegisterValueChangedCallback(evt => SmartMouseSettings.PhysicsDropSleepThreshold = evt.newValue);
+            root.Add(sleepThresholdField);
+
+            dropButton = new Button(() => SmartMousePhysicsDrop.DropSelection(Selection.transforms)) {
+                text = "Drop Selected Now",
+                style = { marginTop = 4 }
+            };
+            root.Add(dropButton);
+
+            root.Add(new VisualElement { style = { height = 1, marginTop = 6, marginBottom = 6, backgroundColor = new Color(0f, 0f, 0f, 0.25f) } });
+            root.Add(new Label("Align & Distribute") { style = { unityFontStyleAndWeight = FontStyle.Bold, marginBottom = 4 } });
+
+            var axisGroup = new RadioButtonGroup("Axis", new List<string> { "X", "Y", "Z" }) { value = alignAxis };
+            axisGroup.RegisterValueChangedCallback(evt => alignAxis = evt.newValue);
+            root.Add(axisGroup);
+
+            var alignRow = new VisualElement { style = { flexDirection = FlexDirection.Row, marginTop = 4 } };
+            alignRow.Add(new Button(() => SmartMouseAlignDistribute.Align(
+                    Selection.transforms, alignAxis, SmartMouseAlignDistribute.AlignMode.Min))
+                { text = "Min", style = { flexGrow = 1 } });
+            alignRow.Add(new Button(() => SmartMouseAlignDistribute.Align(
+                    Selection.transforms, alignAxis, SmartMouseAlignDistribute.AlignMode.Center))
+                { text = "Center", style = { flexGrow = 1 } });
+            alignRow.Add(new Button(() => SmartMouseAlignDistribute.Align(
+                    Selection.transforms, alignAxis, SmartMouseAlignDistribute.AlignMode.Max))
+                { text = "Max", style = { flexGrow = 1 } });
+            root.Add(alignRow);
+
+            var edgesToggle = new Toggle("Distribute By Bounds Edges") {
+                value = distributeByEdges,
+                tooltip = "On: equal gaps between object bounds (accounts for size). Off: equal spacing between pivots."
+            };
+            edgesToggle.RegisterValueChangedCallback(evt => distributeByEdges = evt.newValue);
+            root.Add(edgesToggle);
+
+            distributeButton = new Button(() => SmartMouseAlignDistribute.Distribute(
+                    Selection.transforms, alignAxis, distributeByEdges))
+                { text = "Distribute", style = { marginTop = 4 } };
+            root.Add(distributeButton);
+
             statusLabel = new Label {
                 style = { marginTop = 6, unityFontStyleAndWeight = FontStyle.Italic, whiteSpace = WhiteSpace.Normal }
             };
@@ -70,28 +135,37 @@ namespace Blackbox.Editor.SmartMouse {
         /// Icon shown when the overlay is collapsed to a toolbar button. Swap the icon name for custom
         /// art once it exists - this uses a built-in editor icon as a placeholder.
         /// </summary>
-        public Texture2D CollapsedIcon => EditorGUIUtility.IconContent("d_ViewToolMove").image as Texture2D;
+        public Texture2D collapsedIcon => EditorGUIUtility.IconContent("d_ViewToolMove").image as Texture2D;
         #endregion
 
         #region Private API
         private void RefreshStatusLabel() {
             if (statusLabel == null) return;
 
+            string hoverLine;
             if (!SmartMouseSettings.HoverSelectEnabled) {
-                statusLabel.text = "Disabled";
+                hoverLine = "Hover Select: disabled";
             }
             else if (!SmartMouseHoverSelector.IsHoverKeyHeld) {
-                statusLabel.text = $"Hold '{SmartMouseSettings.HoverKey}' in the Scene view to hover-select";
+                hoverLine = $"Hold '{SmartMouseSettings.HoverKey}' to hover-select";
             }
             else if (SmartMouseHoverSelector.CurrentHoverStack.Count == 0) {
-                statusLabel.text = "Holding key - nothing under cursor";
+                hoverLine = "Holding key - nothing under cursor";
             }
             else {
                 MeshRaycastHit hit = SmartMouseHoverSelector.CurrentHoverStack[SmartMouseHoverSelector.CurrentStackIndex];
-                statusLabel.text = hit.GameObject != null
+                hoverLine = hit.GameObject != null
                     ? $"Hovering: {hit.GameObject.name}  ({SmartMouseHoverSelector.CurrentStackIndex + 1}/{SmartMouseHoverSelector.CurrentHoverStack.Count})"
                     : string.Empty;
             }
+
+            bool surfaceSnapActive = ToolManager.activeToolType == typeof(SmartMouseSurfaceSnapTool);
+            string toolLine = surfaceSnapActive ? "Surface Snap tool is active" : "Surface Snap tool not selected";
+
+            statusLabel.text = $"{hoverLine}\n{toolLine}";
+
+            if (dropButton != null) dropButton.SetEnabled(Selection.transforms.Length > 0);
+            if (distributeButton != null) distributeButton.SetEnabled(Selection.transforms.Length >= 3);
         }
         #endregion
     }

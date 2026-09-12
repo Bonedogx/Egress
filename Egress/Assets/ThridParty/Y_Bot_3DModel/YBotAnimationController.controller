@@ -130,7 +130,7 @@ BlendTree:
     m_Mirror: 0
   - serializedVersion: 2
     m_Motion: {fileID: -203655887218126122, guid: 33b79e922d1717f4d857ffec664e6773, type: 3}
-    m_Threshold: 0.12244899
+    m_Threshold: 0.12244898
     m_Position: {x: 0, y: 0.5}
     m_TimeScale: 1
     m_CycleOffset: 0
@@ -138,7 +138,7 @@ BlendTree:
     m_Mirror: 0
   - serializedVersion: 2
     m_Motion: {fileID: -203655887218126122, guid: 758ff43831953f842b6d845a05eb0fcd, type: 3}
-    m_Threshold: 0.24489798
+    m_Threshold: 0.24489796
     m_Position: {x: 0, y: 2}
     m_TimeScale: 1
     m_CycleOffset: 0
@@ -154,7 +154,7 @@ BlendTree:
     m_Mirror: 0
   - serializedVersion: 2
     m_Motion: {fileID: -203655887218126122, guid: 03296f4ed36aeab4b89c77cf88c9ad8a, type: 3}
-    m_Threshold: 0.48979595
+    m_Threshold: 0.48979592
     m_Position: {x: 2, y: 0}
     m_TimeScale: 1
     m_CycleOffset: 0
@@ -176,18 +176,10 @@ BlendTree:
     m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0
-  - serializedVersion: 2
-    m_Motion: {fileID: -203655887218126122, guid: 33b79e922d1717f4d857ffec664e6773, type: 3}
-    m_Threshold: 0.85714287
-    m_Position: {x: 0, y: -0.5}
-    m_TimeScale: 1
-    m_CycleOffset: 0
-    m_DirectBlendParameter: Blend
-    m_Mirror: 0
   m_BlendParameter: Velocity X
   m_BlendParameterY: Velocity Z
   m_MinThreshold: 0
-  m_MaxThreshold: 0.85714287
+  m_MaxThreshold: 0.7346939
   m_UseAutomaticThresholds: 1
   m_NormalizedBlendValues: 0
   m_BlendType: 2
@@ -204,14 +196,35 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
   events:
-  - eventName: Test1
-    triggerTime: 0.263
-    targetClipName: Idle
-    minWeight: 0.318
-  - eventName: Test2
-    triggerTime: 0
+  - eventName: EWalkingFootStep
+    triggerTime: 0.324
     targetClipName: Walking
-    minWeight: 0.243
+    minWeight: 0
+  - eventName: EWalkingFootStep
+    triggerTime: 0.831
+    targetClipName: Walking
+    minWeight: 0
+--- !u!114 &-1605643962042753840
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acc17b16b45f480aa9c5c2baea0c0a9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
+  events:
+  - eventName: ERuningFootStep
+    triggerTime: 0.424
+    targetClipName: Running
+    minWeight: 0
+  - eventName: ERuningFootStep
+    triggerTime: 0.931
+    targetClipName: Running
+    minWeight: 0
 --- !u!1107 &-1505242953818327621
 AnimatorStateMachine:
   serializedVersion: 7
@@ -227,16 +240,45 @@ AnimatorStateMachine:
   - serializedVersion: 1
     m_State: {fileID: 877478425182329900}
     m_Position: {x: 400, y: 230, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -668274406809344211}
+    m_Position: {x: 200, y: 290, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions: []
   m_EntryTransitions: []
   m_StateMachineTransitions: {}
   m_StateMachineBehaviours: []
   m_AnyStatePosition: {x: 50, y: 20, z: 0}
-  m_EntryPosition: {x: 50, y: 120, z: 0}
+  m_EntryPosition: {x: 30, y: 170, z: 0}
   m_ExitPosition: {x: 800, y: 120, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
   m_DefaultState: {fileID: 1086173103310090673}
+--- !u!1102 &-668274406809344211
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Idle
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 98d8bfe694810ef418ebae5117fc5451, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
 --- !u!91 &9100000
 AnimatorController:
   m_ObjectHideFlags: 0
@@ -318,6 +360,11 @@ AnimatorState:
   m_Transitions: []
   m_StateMachineBehaviours:
   - {fileID: -2195019089998460361}
+  - {fileID: -1605643962042753840}
+  - {fileID: 2327119653317567722}
+  - {fileID: 5296242464883515916}
+  - {fileID: 2320394766028483302}
+  - {fileID: 8472125108841618807}
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -347,3 +394,87 @@ BlendTree:
   m_UseAutomaticThresholds: 1
   m_NormalizedBlendValues: 0
   m_BlendType: 0
+--- !u!114 &2320394766028483302
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acc17b16b45f480aa9c5c2baea0c0a9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
+  events:
+  - eventName: ELeftStrafeWalkingFootStep
+    triggerTime: 0.343
+    targetClipName: Left Strafe Walking
+    minWeight: 0
+  - eventName: ELeftStrafeWalkingFootStep
+    triggerTime: 0.79
+    targetClipName: Left Strafe Walking
+    minWeight: 0
+--- !u!114 &2327119653317567722
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acc17b16b45f480aa9c5c2baea0c0a9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
+  events:
+  - eventName: ERightStrafeWalkingFootStep
+    triggerTime: 0.218
+    targetClipName: Right Strafe Walking
+    minWeight: 0
+  - eventName: ERightStrafeWalkingFootStep
+    triggerTime: 0.759
+    targetClipName: Right Strafe Walking
+    minWeight: 0
+--- !u!114 &5296242464883515916
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acc17b16b45f480aa9c5c2baea0c0a9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
+  events:
+  - eventName: ERightStrafeFootStep
+    triggerTime: 0.456
+    targetClipName: Right Strafe
+    minWeight: 0
+  - eventName: ERightStrafeFootStep
+    triggerTime: 0.925
+    targetClipName: Right Strafe
+    minWeight: 0
+--- !u!114 &8472125108841618807
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acc17b16b45f480aa9c5c2baea0c0a9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
+  events:
+  - eventName: ELeftStrafeFootStep
+    triggerTime: 0.392
+    targetClipName: Left Strafe
+    minWeight: 0
+  - eventName: ELeftStrafeFootStep
+    triggerTime: 0.946
+    targetClipName: Left Strafe
+    minWeight: 0

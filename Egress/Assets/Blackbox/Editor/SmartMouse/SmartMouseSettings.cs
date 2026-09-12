@@ -12,6 +12,10 @@ namespace Blackbox.Editor.SmartMouse {
         private const string HoverKeyKey = "Blackbox.SmartMouse.HoverSelect.HoverKey";
         private const string MaxTrianglesKey = "Blackbox.SmartMouse.HoverSelect.MaxTriangles";
         private const string MaxDistanceKey = "Blackbox.SmartMouse.HoverSelect.MaxDistance";
+        private const string AlignToNormalKey = "Blackbox.SmartMouse.SurfaceSnap.AlignToNormal";
+        private const string SurfaceOffsetKey = "Blackbox.SmartMouse.SurfaceSnap.SurfaceOffset";
+        private const string PhysicsDropMaxSecondsKey = "Blackbox.SmartMouse.PhysicsDrop.MaxSeconds";
+        private const string PhysicsDropSleepThresholdKey = "Blackbox.SmartMouse.PhysicsDrop.SleepThreshold";
         #endregion
 
         #region Public API
@@ -38,6 +42,33 @@ namespace Blackbox.Editor.SmartMouse {
             get => EditorPrefs.GetFloat(MaxDistanceKey, 500f);
             set => EditorPrefs.SetFloat(MaxDistanceKey, value);
         }
+
+        /// <summary>Whether Surface Snap reorients the object's up-axis to the surface normal while dragging.
+        /// Only applies when exactly one object is selected - see SmartMouseSurfaceSnapTool for why.</summary>
+        public static bool AlignToNormal {
+            get => EditorPrefs.GetBool(AlignToNormalKey, true);
+            set => EditorPrefs.SetBool(AlignToNormalKey, value);
+        }
+
+        /// <summary>Distance to push the snapped position back along the surface normal - handy for
+        /// avoiding z-fighting/clipping when an object's pivot sits at its base.</summary>
+        public static float SurfaceOffset {
+            get => EditorPrefs.GetFloat(SurfaceOffsetKey, 0f);
+            set => EditorPrefs.SetFloat(SurfaceOffsetKey, value);
+        }
+
+        /// <summary>Physics Drop gives up and bakes in whatever position it has reached after this many
+        /// simulated seconds, so an object that never settles (falls forever) doesn't hang the editor.</summary>
+        public static float PhysicsDropMaxSeconds {
+            get => EditorPrefs.GetFloat(PhysicsDropMaxSecondsKey, 8f);
+            set => EditorPrefs.SetFloat(PhysicsDropMaxSecondsKey, Mathf.Max(0.1f, value));
+        }
+
+        /// <summary>Below this linear velocity (units/sec), a dropped Rigidbody counts as "at rest".</summary>
+        public static float PhysicsDropSleepThreshold {
+            get => EditorPrefs.GetFloat(PhysicsDropSleepThresholdKey, 0.05f);
+            set => EditorPrefs.SetFloat(PhysicsDropSleepThresholdKey, Mathf.Max(0f, value));
+        }
         #endregion
 
         #region Menu
@@ -53,5 +84,4 @@ namespace Blackbox.Editor.SmartMouse {
         }
         #endregion
     }
-    
 }
