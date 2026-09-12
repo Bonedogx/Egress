@@ -1,6 +1,6 @@
 {
     "name": "Blackbox_Assembly",
-    "rootNamespace": "Blackbox",
+    "rootNamespace": "",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
