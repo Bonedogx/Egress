@@ -13,56 +13,16 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: SaveLoadSystem
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: SceneLoader
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: 'ServiceLocator [Global]'
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: SoundManager
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Boot Prefabs
-    scenePath: 
-  - displayName: Prefabs
-    scenePath: 
-  - displayName: GameObject
+  - displayName: Cube (1)
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: SceneLoader
+  - displayName: Cube
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: SceneLoader
-    scenePath: 
-  - displayName: SaveLoadSystem
+  - displayName: Cube (8)
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: SaveLoadSystem
-    scenePath: 
-  - displayName: SoundManager
+  - displayName: Cube (7)
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: SoundManager
-    scenePath: 
-  - displayName: Egress
-    scenePath: 
-  - displayName: SaveLoadSystem
-    scenePath: 
-  - displayName: SaveLoadSystem
-    scenePath: 
-  - displayName: GameState
-    scenePath: 
-  - displayName: GameStateChangedEvent
-    scenePath: 
-  - displayName: GameStateHandler
-    scenePath: 
-  - displayName: Game
-    scenePath: 
-  - displayName: SoundEmitter
-    scenePath: 
-  - displayName: Prefabs
-    scenePath: 
-  - displayName: Audio
-    scenePath: 
-  - displayName: Blackbox
-    scenePath: 
+  - displayName: Cube (6)
+    scenePath: Assets/Egress/Scenes/Gym.unity
   - displayName: Cube (5)
     scenePath: Assets/Egress/Scenes/Gym.unity
   - displayName: Cube (4)
@@ -71,15 +31,23 @@ MonoBehaviour:
     scenePath: Assets/Egress/Scenes/Gym.unity
   - displayName: Cube (2)
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube (1)
+  - displayName: Y Bot
     scenePath: Assets/Egress/Scenes/Gym.unity
   - displayName: Cube
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: IEvent
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: PlayerRoot
     scenePath: 
-  - displayName: EventBusUtil
+  - displayName: PlayerCtx
     scenePath: 
-  - displayName: EventBus
+  - displayName: PlayerControllerData
     scenePath: 
-  - displayName: EventBindings
+  - displayName: PlayerController
     scenePath: 
+  - displayName: Player
+    scenePath: 
+  - displayName: Scripts
+    scenePath: 
+  - displayName: SaveLoadSystem
+    scenePath: Assets/Egress/Scenes/Boot.unity

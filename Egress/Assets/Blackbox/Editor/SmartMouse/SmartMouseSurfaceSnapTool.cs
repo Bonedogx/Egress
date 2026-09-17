@@ -140,33 +140,13 @@ namespace Blackbox.Editor.SmartMouse {
             point = default;
             normal = Vector3.up;
 
-            Ray ray = HandleUtility.GUIPointToWorldRay(mouseScreenPosition);
-            float closestDistance = float.MaxValue;
-            bool found = false;
-
-            foreach (HoverCandidate candidate in SmartMouseCandidateCache.Candidates) {
-                if (candidate.GameObject == null || IsPartOfDragSelection(candidate.Transform)) continue;
-                if (!candidate.GameObject.TryGetComponent(out Renderer renderer)) continue;
-
-                Bounds bounds = renderer.bounds;
-                if (!bounds.IntersectRay(ray, out float boundsDistance) ||
-                    boundsDistance > SmartMouseSettings.MaxRaycastDistance) {
-                    continue;
-                }
-
-                if (!MeshTriangleRaycaster.Raycast(ray, candidate.Transform, candidate.Mesh,
-                        SmartMouseSettings.MaxTriangleCount, out MeshRaycastHit hit) ||
-                    hit.Distance >= closestDistance) {
-                    continue;
-                }
-
-                closestDistance = hit.Distance;
-                point = hit.Point;
-                normal = hit.Normal;
-                found = true;
+            if (!SmartMouseRaycast.TryRaycastNearest(mouseScreenPosition, out MeshRaycastHit hit, IsPartOfDragSelection)) {
+                return false;
             }
 
-            return found;
+            point = hit.Point;
+            normal = hit.Normal;
+            return true;
         }
 
         // Excludes the dragged objects (and their children) from being valid drop surfaces, so a large

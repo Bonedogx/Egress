@@ -93,13 +93,15 @@ namespace Blackbox.Editor.SmartMouse {
 
         #region Private API | Raycasting
         private bool TryRaycast(Vector2 mouseScreenPosition, out Vector3 point) {
-            Ray ray = HandleUtility.GUIPointToWorldRay(mouseScreenPosition);
-
-            if (TryRaycastCandidates(ray, out point)) return true;
+            if (SmartMouseRaycast.TryRaycastNearest(mouseScreenPosition, out MeshRaycastHit hit)) {
+                point = hit.Point;
+                return true;
+            }
 
             // No mesh under the cursor - fall back to a horizontal plane through the start point (or
             // world origin height before a measurement has begun) so the tool still gives feedback
             // over empty space instead of doing nothing.
+            Ray ray = HandleUtility.GUIPointToWorldRay(mouseScreenPosition);
             float planeHeight = hasStartPoint ? startPoint.y : 0f;
             var plane = new Plane(Vector3.up, new Vector3(0f, planeHeight, 0f));
 
@@ -110,35 +112,6 @@ namespace Blackbox.Editor.SmartMouse {
 
             point = default;
             return false;
-        }
-
-        private static bool TryRaycastCandidates(Ray ray, out Vector3 point) {
-            point = default;
-            float closestDistance = float.MaxValue;
-            bool found = false;
-
-            foreach (HoverCandidate candidate in SmartMouseCandidateCache.Candidates) {
-                if (candidate.GameObject == null) continue;
-                if (!candidate.GameObject.TryGetComponent(out Renderer renderer)) continue;
-
-                Bounds bounds = renderer.bounds;
-                if (!bounds.IntersectRay(ray, out float boundsDistance) ||
-                    boundsDistance > SmartMouseSettings.MaxRaycastDistance) {
-                    continue;
-                }
-
-                if (!MeshTriangleRaycaster.Raycast(ray, candidate.Transform, candidate.Mesh,
-                        SmartMouseSettings.MaxTriangleCount, out MeshRaycastHit hit) ||
-                    hit.Distance >= closestDistance) {
-                    continue;
-                }
-
-                closestDistance = hit.Distance;
-                point = hit.Point;
-                found = true;
-            }
-
-            return found;
         }
         #endregion
 
