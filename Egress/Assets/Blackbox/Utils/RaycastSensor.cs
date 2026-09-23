@@ -1,6 +1,8 @@
+using System;
 using UnityEngine;
 
 namespace Blackbox.Utils {
+    [Serializable]
     public class RaycastSensor {
         #region Public Fields
         //Public values

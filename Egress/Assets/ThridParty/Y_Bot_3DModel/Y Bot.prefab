@@ -580,6 +580,10 @@ PrefabInstance:
       propertyPath: m_WarningMessage
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 6cc0af579be04ff4e9e564184342155b, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6000407479487422213, guid: 6cc0af579be04ff4e9e564184342155b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 45.371193

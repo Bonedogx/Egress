@@ -1,12 +1,24 @@
+using Blackbox.Utils;
 using UnityEngine;
 
 namespace Egress.Scripts.Player {
-    public class PlayerMover{
-        public void Move(Rigidbody rb, Vector2 inputDirection, Vector3 camForward) {
-            rb.linearVelocity = camForward.normalized * inputDirection.magnitude;
+    public class PlayerMover {
+        private PlayerCtx Ctx { get; set; }
+        public void Move(PlayerController player, Rigidbody rb, PlayerControllerData data, Vector2 inputDirection, Transform camForward) {
+            if (inputDirection.sqrMagnitude <= 0.0001f) return;
+
+            Vector3 wishDir = player.transform.GetWishDirection(camForward, inputDirection);
+            if (wishDir.sqrMagnitude <= 0.0001f) return;
+
+            Quaternion targetRot = Quaternion.LookRotation(wishDir, Vector3.up);
+            rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRot, data.RotationSpeed * Time.fixedDeltaTime));
         }
 
-        public void Velocity(Rigidbody rb, Vector3 inputDirection, Vector3 camForward, Vector3 camRight) {
+        public void ApplyRootMotion(Rigidbody rb, Vector3 deltaPosition) {
+            rb.MovePosition(rb.position + deltaPosition);
+        }
+
+        public void UpdateGravity() {
             
         }
     }

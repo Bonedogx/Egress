@@ -8,39 +8,34 @@ namespace Egress.Scripts.Player {
         #region Inspector Fields
         [Title("Player Controller Data")]
         [Header("Movement Speeds Settings")]
-        [LabelText("Walking Speed")]
         [Range(5f, 50f), SerializeField] private float walkSpeed;
         
-        [LabelText("Sprinting Speed")]
         [Range(10f, 50f), SerializeField]
         private float sprintSpeed;
         
-        [LabelText("Crouching Speed")]
         [Range(2f, 25f), SerializeField] private float crouchSpeed;
         
-        [LabelText("Coffin Speed")]
         [Range(1f, 25f), SerializeField] private float coffinSpeed;
         
-        [LabelText("Jump Force")]
         [Range(10f, 30f), SerializeField] private float jumpForce;
         
-        [LabelText("Falling Speed")]
         [Range(9.8f, 40f), SerializeField] private float fallSpeed;
         
-        [LabelText("Grapple Speed")]
         [Range(10f, 50f), SerializeField] private float grappleSpeed;
         
+        [Range(1f, 30f), SerializeField] private float rotationSpeed = 12f;
+        
         [Header("Input Buffer Settings")]
-        [LabelText("Jump Buffer")]
         [SerializeField] private TimedInputBuffer jumpBuffer;
         
-        [LabelText("Dodge Buffer")]
         [SerializeField] private TimedInputBuffer dodgeBuffer;
         
-        [LabelText("Stun Buffer")]
         [SerializeField] private TimedInputBuffer stunBuffer;
 
-        [Header("Sensors")] 
+        [Header("Sensors Data")] 
+        [Header("Ground Sensor")]
+        [SerializeField] private float groundCastLength = 1.1f;
+        [SerializeField] private LayerMask groundLayerMask;
         [SerializeField] private RaycastSensor groundSensor;
         #endregion
         
@@ -61,6 +56,10 @@ namespace Egress.Scripts.Player {
             set => fallSpeed = value; }
         public float GrappleSpeed { get => grappleSpeed;
             set => grappleSpeed = value; }
+
+        public float RotationSpeed { get => rotationSpeed;
+            set => rotationSpeed = value; 
+        }
         
         // Buffers Getters 
         public TimedInputBuffer JumpBuffer { get => jumpBuffer;
@@ -73,6 +72,10 @@ namespace Egress.Scripts.Player {
         // Sensors Getters
         public RaycastSensor GroundSensor { get => groundSensor;
             set => groundSensor = value; }
+        public float GroundCastLength { get => groundCastLength; 
+            set => groundCastLength = value; }
+        public LayerMask GroundLayerMask { get => groundLayerMask; 
+            set => groundLayerMask = value; }
         #endregion
     }
 }

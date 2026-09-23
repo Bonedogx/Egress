@@ -4,20 +4,17 @@ using UnityEngine;
 
 namespace Egress.Scripts.Player {
     public class PlayerCtx {
-        public Vector2 MoveInput { get; private set; }
-        public bool IsSprinting { get; private set; }
-
+        public Vector2 MoveInput { get; set; }
+        public Animator Animator;
+        public bool SprintHeld { get; set; }
         public bool IsGrounded => Data.GroundSensor.HasDetectedHit();
-        public float VerticalVelocity;
-        
-        //Runtime Methods
-        public void SetMove(Vector2 move) => MoveInput = move;
-        public void SetSprinting(bool sprinting) => IsSprinting = sprinting;
         public void BufferJump() => Data.JumpBuffer.Set();
         public void BufferDodge() => Data.DodgeBuffer.Set();
         public void BufferStun() => Data.StunBuffer.Set();
 
         public PlayerControllerData Data;
+        public PlayerInputReader InputReader;
+        public PlayerController player;
         public PlayerMover PlayerMover;
         public Rigidbody Rb;
         public CapsuleCollider Collider;

@@ -13,41 +13,31 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: Cube (1)
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube (8)
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube (7)
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube (6)
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube (5)
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube (4)
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube (3)
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube (2)
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Y Bot
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Y Bot
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: PlayerRoot
-    scenePath: 
-  - displayName: PlayerCtx
-    scenePath: 
   - displayName: PlayerControllerData
     scenePath: 
-  - displayName: PlayerController
+  - displayName: Y_Bot_3DModel
     scenePath: 
-  - displayName: Player
+  - displayName: ThridParty
     scenePath: 
-  - displayName: Scripts
+  - displayName: Base Layer
     scenePath: 
-  - displayName: SaveLoadSystem
-    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Cinemachine Camera
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: PlayerControllerData
+    scenePath: 
+  - displayName: Alpha_Surface
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: PlayerSO
+    scenePath: 
+  - displayName: InputSO
+    scenePath: 
+  - displayName: ScriptableObjects
+    scenePath: 
+  - displayName: Input
+    scenePath: 
+  - displayName: Text (TMP)
+    scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/Gym.unity

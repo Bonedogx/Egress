@@ -12,10 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 549e5f1da1624298807b0340182a3476, type: 3}
   m_Name: PlayerControllerData
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerControllerData
-  walkSpeed: 0
-  sprintSpeed: 0
-  crouchSpeed: 0
-  coffinSpeed: 0
-  jumpForce: 0
-  fallSpeed: 0
-  grappleSpeed: 0
+  walkSpeed: 11.1
+  sprintSpeed: 23
+  crouchSpeed: 4.43
+  coffinSpeed: 6.5
+  jumpForce: 10
+  fallSpeed: 24.2
+  grappleSpeed: 38.2
+  rotationSpeed: 12
+  jumpBuffer:
+    holdTime: 0.12
+    bufferedValue: 0
+  dodgeBuffer:
+    holdTime: 0.12
+    bufferedValue: 0
+  stunBuffer:
+    holdTime: 0.12
+    bufferedValue: 0
+  groundCastLength: 1.15
+  groundLayerMask:
+    serializedVersion: 2
+    m_Bits: 64
+  groundSensor:
+    castLength: 1.15
+    layerMask:
+      serializedVersion: 2
+      m_Bits: 64

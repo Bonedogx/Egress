@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b804338fa3b04c1e9f39b3a5e6845174, type: 3}
+  m_Name: FavoritesManager
+  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.Favorites.Data.FavoritesManager
+  allLists:
+  - name: Player Favorites
+    items:
+    - itemType: 0
+      guid: 7ead89c90a425304d8c508bd64eb3d67
+      instanceID:
+        m_rawData: 0
+      scenePath: 
+      alias: PlayerControllerData
+  lastUsedListIndex: 0

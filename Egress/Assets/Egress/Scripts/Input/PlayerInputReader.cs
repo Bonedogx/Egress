@@ -1,4 +1,5 @@
 using System;
+using Blackbox.Logger;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -28,12 +29,11 @@ public class PlayerInputReader : ScriptableObject, InputSystem_Actions.IPlayerAc
     #region Unity Lifecycle
 
     private void OnEnable() {
-        SetInputCallbacks();
-        EnablePlayer();
+        Bind();
     }
 
     private void OnDisable() {
-        DisablePlayer();
+        UnBind();
     }
     #endregion
     
@@ -99,6 +99,15 @@ public class PlayerInputReader : ScriptableObject, InputSystem_Actions.IPlayerAc
     
     #region Public API
 
+    public void Bind() {
+        SetInputCallbacks();
+        EnablePlayer();
+    }
+
+    public void UnBind() {
+        DisablePlayer();
+    }
+
     public void EnablePlayer() => _input.Player.Enable();
     
     public void DisablePlayer() => _input.Player.Disable();
@@ -107,10 +116,9 @@ public class PlayerInputReader : ScriptableObject, InputSystem_Actions.IPlayerAc
     #region Private API
 
     private void SetInputCallbacks() {
-        if (_input == null) {
-            _input = new InputSystem_Actions();
-        }
+        _input = new InputSystem_Actions();
         _input.Player.SetCallbacks(this);
+        CustomLogger.Log(true, "Player Input Reader has now set up callback to this scriptable object" + name);
     }
     #endregion
 }
