@@ -63,8 +63,8 @@ namespace Egress.Scripts.Player {
 
         protected override void OnUpdate(float deltaTime) {
             float targetForward = ActiveChild switch {
-                Run _ => ctx.Data.SprintSpeed,
-                Walk _ => ctx.Data.WalkingSpeed,
+                Run _ => ctx.Data.AnimRunVelocity,
+                Walk _ => ctx.Data.AnimWalkVelocity,
                 _ => 0f
             };
 

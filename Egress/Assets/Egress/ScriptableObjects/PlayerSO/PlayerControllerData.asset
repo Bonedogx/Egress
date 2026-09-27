@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PlayerControllerData
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerControllerData
   walkSpeed: 11.1
-  sprintSpeed: 23
+  sprintSpeed: 30.1
   crouchSpeed: 4.43
   coffinSpeed: 6.5
   jumpForce: 10
@@ -38,3 +38,5 @@ MonoBehaviour:
     layerMask:
       serializedVersion: 2
       m_Bits: 64
+  animWalkVelocity: 1
+  animRunVelocity: 2

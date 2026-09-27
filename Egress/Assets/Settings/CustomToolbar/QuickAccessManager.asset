@@ -13,31 +13,25 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: PlayerControllerData
-    scenePath: 
-  - displayName: Y_Bot_3DModel
-    scenePath: 
-  - displayName: ThridParty
-    scenePath: 
-  - displayName: Base Layer
-    scenePath: 
-  - displayName: Y Bot
+  - displayName: Coffin
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cinemachine Camera
+  - displayName: Coffin
+    scenePath: Assets/Egress/Prefabs/Character Prefabs/Coffin.prefab
+  - displayName: Cube
+    scenePath: Assets/Egress/Prefabs/Character Prefabs/Coffin.prefab
+  - displayName: Coffin
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: PlayerControllerData
-    scenePath: 
-  - displayName: Alpha_Surface
+  - displayName: Cube
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: PlayerSO
-    scenePath: 
-  - displayName: InputSO
-    scenePath: 
-  - displayName: ScriptableObjects
-    scenePath: 
-  - displayName: Input
-    scenePath: 
-  - displayName: Text (TMP)
+  - displayName: Coffin
     scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Y Bot
+  - displayName: Cube
     scenePath: Assets/Egress/Scenes/Gym.unity
+  - displayName: Y Bot Variant
+    scenePath: 
+  - displayName: Coffin
+    scenePath: 
+  - displayName: Character Prefabs
+    scenePath: 
+  - displayName: Prefabs
+    scenePath: 

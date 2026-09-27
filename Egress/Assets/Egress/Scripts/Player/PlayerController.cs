@@ -55,6 +55,7 @@ namespace Egress.Scripts.Player {
             inputReader.OnJumpEvent += OnJump;
             inputReader.OnSprintEvent += OnSprintStarted;
             inputReader.OnSprintCancelledEvent += OnSprintEnded;
+            inputReader.CursorLockState(true);
         }
 
         private void OnDisable() {
@@ -63,6 +64,7 @@ namespace Egress.Scripts.Player {
             inputReader.OnJumpEvent -= OnJump;
             inputReader.OnSprintEvent -= OnSprintStarted;
             inputReader.OnSprintCancelledEvent -= OnSprintEnded;
+            inputReader.CursorLockState(false);
         }
 
         private void Update() {
@@ -103,17 +105,14 @@ namespace Egress.Scripts.Player {
 
         private void OnMove(Vector2 input) {
             _ctx.MoveInput = input;
-            CustomLogger.Log(true, "Player controller now inputting " + input);
         }
 
         private void OnJump() {
             _ctx.BufferJump();
-            CustomLogger.Log(true, "Player controller now buffering jumps");
         }
 
         private void OnSprintStarted() {
             _ctx.SprintHeld = true;
-            CustomLogger.Log(true, "Player controller sprinting started");
         }
 
         private void OnSprintEnded() => _ctx.SprintHeld = false;

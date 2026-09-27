@@ -108,6 +108,10 @@ public class PlayerInputReader : ScriptableObject, InputSystem_Actions.IPlayerAc
         DisablePlayer();
     }
 
+    public void CursorLockState(bool state) {
+        Cursor.lockState = state ? CursorLockMode.Locked : CursorLockMode.None;
+    }
+
     public void EnablePlayer() => _input.Player.Enable();
     
     public void DisablePlayer() => _input.Player.Disable();

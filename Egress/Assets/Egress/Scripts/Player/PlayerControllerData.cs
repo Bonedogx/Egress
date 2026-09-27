@@ -37,6 +37,11 @@ namespace Egress.Scripts.Player {
         [SerializeField] private float groundCastLength = 1.1f;
         [SerializeField] private LayerMask groundLayerMask;
         [SerializeField] private RaycastSensor groundSensor;
+
+        [Header("Animation Blend Settings")] [SerializeField]
+        private float animWalkVelocity = 1f;
+
+        [SerializeField] private float animRunVelocity = 2f;
         #endregion
         
         #region Public Properties
@@ -60,7 +65,17 @@ namespace Egress.Scripts.Player {
         public float RotationSpeed { get => rotationSpeed;
             set => rotationSpeed = value; 
         }
-        
+
+        public float AnimWalkVelocity {
+            get => animWalkVelocity;
+            set => animWalkVelocity = value;
+        }
+
+        public float AnimRunVelocity {
+            get => animRunVelocity;
+            set => animRunVelocity = value;
+        }
+
         // Buffers Getters 
         public TimedInputBuffer JumpBuffer { get => jumpBuffer;
             set => jumpBuffer = value; }
