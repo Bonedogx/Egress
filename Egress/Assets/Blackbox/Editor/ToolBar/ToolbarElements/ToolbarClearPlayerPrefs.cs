@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Blackbox.Logger;
+using Blackbox.Core.Logger;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.Toolbars;

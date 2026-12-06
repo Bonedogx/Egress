@@ -11,66 +11,66 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d54cfeb5fd29430f8e0f5514aeab3412, type: 3}
   m_Name: CustomToolbarSettings
-  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.Core.Data.ToolbarConfiguration
+  m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.Core.Data.ToolbarConfiguration
   groups:
   - groupName: Version Control
     side: 0
     elements:
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarGitStatus, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarGitStatus, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
     isEnabled: 1
   - groupName: Utilities
     side: 0
     elements:
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarScreenshot, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarScreenshot, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarClearPlayerPrefs, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarClearPlayerPrefs, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarSaveProject, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarSaveProject, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.MissingReferences.ToolbarFindMissingReferences, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.MissingReferences.ToolbarFindMissingReferences, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.SceneBookmarks.ToolbarSceneBookmarks, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.SceneBookmarks.ToolbarSceneBookmarks, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
     isEnabled: 1
   - groupName: Scenes
     side: 0
     elements:
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarSceneSelection, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarSceneSelection, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarStartFromFirstScene, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarStartFromFirstScene, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarReloadScene, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarReloadScene, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarLayerVisibility, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarLayerVisibility, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
     isEnabled: 1
   - groupName: Controls
     side: 1
     elements:
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarFpsSlider, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarFpsSlider, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarTimeSilder, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarTimeSilder, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
     isEnabled: 1
   - groupName: Debugging
     side: 1
     elements:
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarEnterPlayMode, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarEnterPlayMode, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarRecompile, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarRecompile, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarReserializeAll, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarReserializeAll, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
     isEnabled: 1
   - groupName: Toolbox
     side: 1
     elements:
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarToolbox, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.ToolbarToolbox, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.Favorites.ToolbarFavorites, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.Favorites.ToolbarFavorites, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
-    - name: Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.ToolbarQuickAccess, Blackbox_Assembly, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+    - name: Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.ToolbarQuickAccess, Blackbox.Editor, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
       isEnabled: 1
     isEnabled: 1
   toolboxShortcuts: []

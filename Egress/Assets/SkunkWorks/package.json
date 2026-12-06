@@ -1,0 +1,11 @@
+{
+  "name": "com.skunkworks.level-editor",
+  "version": "0.1.0",
+  "displayName": "SkunkWorks",
+  "description": "Hammer-style, non-destructive brush and level editing built on top of ProBuilder.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.probuilder": "6.0.0"
+  },
+  "keywords": [ "level design", "probuilder", "hammer", "brush", "csg" ]
+}

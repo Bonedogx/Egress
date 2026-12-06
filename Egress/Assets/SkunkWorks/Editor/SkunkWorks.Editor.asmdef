@@ -1,0 +1,20 @@
+{
+    "name": "SkunkWorks.Editor",
+    "rootNamespace": "SkunkWorks",
+    "references": [
+        "SkunkWorks.Runtime",
+        "Unity.ProBuilder",
+        "Unity.ProBuilder.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

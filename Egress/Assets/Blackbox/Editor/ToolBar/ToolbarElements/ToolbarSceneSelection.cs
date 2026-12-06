@@ -10,8 +10,9 @@ using UnityEngine.SceneManagement;
 namespace Blackbox.Editor.ToolBar.ToolbarElements {
     internal sealed class ToolbarSceneSelection : BaseToolbarElement {
         private readonly List<string> _scenePaths = new();
-        private Dictionary<string, int> _buildSceneData;
+        private Dictionary<string, int> _buildSceneData = new();
         private string _activeSceneName = "";
+        private bool _scenesDirty = true;
 
         protected override string Name => "Scene Selection";
         protected override string Tooltip => "Select a scene from the 'Assets/' folder.";
@@ -19,21 +20,29 @@ namespace Blackbox.Editor.ToolBar.ToolbarElements {
         public override void OnInit() {
             EditorSceneManager.sceneOpened -= OnSceneChanged;
             EditorSceneManager.sceneOpened += OnSceneChanged;
-            EditorBuildSettings.sceneListChanged -= OnRefresh;
-            EditorBuildSettings.sceneListChanged += OnRefresh;
-            EditorApplication.projectChanged -= OnRefresh;
-            EditorApplication.projectChanged += OnRefresh;
-            RefreshScenesList();
+            EditorBuildSettings.sceneListChanged -= OnSceneListChanged;
+            EditorBuildSettings.sceneListChanged += OnSceneListChanged;
+            EditorApplication.projectChanged -= OnSceneListChanged;
+            EditorApplication.projectChanged += OnSceneListChanged;
+
+            _activeSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         }
 
         private void OnSceneChanged(Scene scene, OpenSceneMode mode) {
-            RefreshScenesList();
+            _activeSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             RequestRefresh();
         }
 
-        private void OnRefresh() {
-            RefreshScenesList();
-            RequestRefresh();
+        // Cheap on purpose: this fires on every asset change, so it only flags the list
+        // as stale. The expensive rebuild happens when the dropdown is opened.
+        private void OnSceneListChanged() {
+            _scenesDirty = true;
+
+            string name = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (name != _activeSceneName) {
+                _activeSceneName = name;
+                RequestRefresh();
+            }
         }
 
         public override IEnumerable<MainToolbarElement> GetDescriptors() {
@@ -44,6 +53,11 @@ namespace Blackbox.Editor.ToolBar.ToolbarElements {
         }
 
         private GenericMenu BuildSceneMenu() {
+            if (_scenesDirty) {
+                RefreshScenesList();
+                _scenesDirty = false;
+            }
+
             var menu = new GenericMenu();
 
             if (_scenePaths.Count == 0) {
@@ -107,8 +121,6 @@ namespace Blackbox.Editor.ToolBar.ToolbarElements {
                 int dB = b.Count(static c => c == '/');
                 return dA != dB ? dA.CompareTo(dB) : string.Compare(a, b, StringComparison.Ordinal);
             });
-
-            _activeSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         }
 
         private static void OpenScene(string path) {

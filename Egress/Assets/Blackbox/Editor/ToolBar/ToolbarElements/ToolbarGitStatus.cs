@@ -8,34 +8,35 @@ using UnityEngine;
 
 namespace Blackbox.Editor.ToolBar.ToolbarElements {
     internal sealed class ToolbarGitStatus : BaseToolbarElement {
-        private bool _isGitReady;
+        private bool _statusLoaded;
+        private bool _isGitReady = true;
         private string _rootRepoPath;
-        private List<string> _subRepoPaths;
-        private string _buttonText;
-        private string _buttonTooltip;
+        private List<string> _subRepoPaths = new();
+        private string _buttonText = " Git";
+        private string _buttonTooltip = "View and switch Git branches. A '*' indicates uncommitted changes.";
         private Texture2D _buttonIcon;
 
         protected override string Name => "Git Status";
         protected override string Tooltip => "View and switch Git branches. A '*' indicates uncommitted changes.";
 
-        public override void OnInit() {
+        // No OnInit: nothing runs on domain reload. The scan happens when the menu is opened.
+
+        public override IEnumerable<MainToolbarElement> GetDescriptors() {
+            _buttonIcon ??= EditorGUIUtility.IconContent("d_CacheServerConnected").image as Texture2D;
+            yield return new MainToolbarDropdown(
+                new MainToolbarContent(_buttonText, _buttonIcon, _buttonTooltip),
+                rect => BuildGitMenu().DropDown(rect)) { enabled = _isGitReady };
+        }
+
+        private void ScanRepositories() {
+            _statusLoaded = true;
             _isGitReady = GitUtils.IsGitInstalled;
-            RefreshStatus();
 
-            EditorApplication.projectChanged -= OnProjectChanged;
-            EditorApplication.projectChanged += OnProjectChanged;
-        }
-
-        private void OnProjectChanged() {
-            RefreshStatus();
-            RequestRefresh();
-        }
-
-        private void RefreshStatus() {
             if (!_isGitReady) {
                 _buttonText = "Git: N/A";
                 _buttonIcon = EditorGUIUtility.IconContent("console.warnicon.sml").image as Texture2D;
                 _buttonTooltip = "Git command not found. Is Git installed and in your system's PATH?";
+                RequestRefresh();
                 return;
             }
 
@@ -57,16 +58,14 @@ namespace Blackbox.Editor.ToolBar.ToolbarElements {
                 _buttonIcon = EditorGUIUtility.IconContent("d_CacheServerDisconnected").image as Texture2D;
                 _buttonTooltip = "No Git repository found in the project.";
             }
-        }
 
-        public override IEnumerable<MainToolbarElement> GetDescriptors() {
-            yield return new MainToolbarDropdown(
-                new MainToolbarContent(_buttonText, _buttonIcon, _buttonTooltip),
-                rect => BuildGitMenu().DropDown(rect)) { enabled = _isGitReady };
+            RequestRefresh();
         }
 
         private GenericMenu BuildGitMenu() {
             var menu = new GenericMenu();
+
+            if (!_statusLoaded) ScanRepositories();
 
             if (!_isGitReady) {
                 menu.AddDisabledItem(new GUIContent("Git not found on this system"));
@@ -105,6 +104,9 @@ namespace Blackbox.Editor.ToolBar.ToolbarElements {
 
             if (menu.GetItemCount() == 0)
                 menu.AddDisabledItem(new GUIContent("No Git repository found"));
+
+            menu.AddSeparator("");
+            menu.AddItem(new GUIContent("Refresh"), false, ScanRepositories);
 
             return menu;
         }

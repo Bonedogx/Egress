@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="SkunkWorksWindow.uss" />
+  <ui:ScrollView class="sw-root">
+    <ui:VisualElement class="sw-header">
+      <ui:Label text="VISGROUPS" class="sw-title" />
+    </ui:VisualElement>
+
+    <ui:VisualElement class="sw-section">
+      <ui:Label text="NEW GROUP" class="sw-section-title" />
+      <ui:TextField name="groupNameField" label="Name" />
+      <ui:Button name="createButton" text="Create From Selection" class="sw-mode-button" />
+    </ui:VisualElement>
+
+    <ui:VisualElement class="sw-section">
+      <ui:Label text="YOUR GROUPS" class="sw-section-title" />
+      <ui:VisualElement name="customList" />
+    </ui:VisualElement>
+
+    <ui:VisualElement class="sw-section">
+      <ui:Label text="AUTOMATIC" class="sw-section-title" />
+      <ui:VisualElement name="autoList" />
+    </ui:VisualElement>
+
+    <ui:VisualElement class="sw-row">
+      <ui:Button name="hideSelectedButton" text="Hide Selected" class="sw-mode-button sw-op-button" />
+      <ui:Button name="showAllButton" text="Show All" class="sw-mode-button sw-op-button" />
+    </ui:VisualElement>
+
+    <ui:Label text="Hidden objects are hidden in the Scene view only. They still cut, collide and appear in the game." class="sw-status" />
+  </ui:ScrollView>
+</ui:UXML>

@@ -1,0 +1,65 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="SkunkWorksWindow.uss" />
+  <ui:VisualElement name="root" class="sw-root">
+    <ui:VisualElement class="sw-header">
+      <ui:Label text="SKUNKWORKS" class="sw-title" />
+    </ui:VisualElement>
+
+    <ui:Button name="toolButton" text="Activate Tool" class="sw-tool-button" />
+
+    <ui:VisualElement class="sw-section">
+      <ui:Label text="MODES" class="sw-section-title" />
+      <ui:VisualElement name="modeList" />
+    </ui:VisualElement>
+
+    <ui:VisualElement class="sw-section">
+      <ui:Label text="BRUSHES" class="sw-section-title" />
+      <ui:VisualElement class="sw-row">
+        <ui:Button name="opAddButton" text="Add" class="sw-mode-button sw-op-button" />
+        <ui:Button name="opSubtractButton" text="Subtract" class="sw-mode-button sw-op-button" />
+      </ui:VisualElement>
+      <ui:VisualElement class="sw-row">
+        <ui:Button name="roleGeometryButton" text="Geometry" class="sw-mode-button sw-op-button" />
+        <ui:Button name="roleCollisionButton" text="Collision" class="sw-mode-button sw-op-button" />
+        <ui:Button name="roleTriggerButton" text="Trigger" class="sw-mode-button sw-op-button" />
+      </ui:VisualElement>
+      <ui:Toggle name="collidesToggle" label="New brushes collide" tooltip="Geometry brushes get a MeshCollider that matches their cut shape. Collision-only brushes always collide." />
+      <ui:Button name="rebuildButton" text="Rebuild All Cuts" class="sw-mode-button" />
+      <ui:Toggle name="uncutToggle" label="Uncut when selected" tooltip="While a cut solid is selected, show its uncut mesh so it can be edited. The cut returns when you deselect." />
+    </ui:VisualElement>
+
+    <ui:VisualElement class="sw-section">
+      <ui:Label text="GRID" class="sw-section-title" />
+      <ui:VisualElement class="sw-row">
+        <ui:Button name="gridDownButton" text="-" class="sw-icon-button" />
+        <ui:Label name="gridSizeLabel" class="sw-grid-size" />
+        <ui:Button name="gridUpButton" text="+" class="sw-icon-button" />
+      </ui:VisualElement>
+      <ui:Toggle name="snapToggle" label="Snap to Grid" />
+    </ui:VisualElement>
+
+    <ui:VisualElement class="sw-section">
+      <ui:Label text="PLANE HEIGHT" class="sw-section-title" />
+      <ui:VisualElement class="sw-row">
+        <ui:Button name="planeDownButton" text="-" class="sw-icon-button" />
+        <ui:FloatField name="planeField" class="sw-plane-field" />
+        <ui:Button name="planeUpButton" text="+" class="sw-icon-button" />
+      </ui:VisualElement>
+      <ui:Button name="planeResetButton" text="Reset to 0" class="sw-mode-button" />
+    </ui:VisualElement>
+
+    <ui:VisualElement class="sw-section">
+      <ui:Label text="OPENING" class="sw-section-title" />
+      <ui:DropdownField name="openingPresetDropdown" label="Preset" />
+      <ui:VisualElement name="openingPrefabHolder" />
+      <ui:Toggle name="openingFitToggle" label="Fit depth to wall" tooltip="Set the opening's depth to the wall thickness and limit the cut to that wall." />
+    </ui:VisualElement>
+
+    <ui:VisualElement class="sw-section">
+      <ui:Label text="ENTITY" class="sw-section-title" />
+      <ui:DropdownField name="entityTypeDropdown" label="Type" />
+    </ui:VisualElement>
+
+    <ui:Label name="statusLabel" class="sw-status" />
+  </ui:VisualElement>
+</ui:UXML>

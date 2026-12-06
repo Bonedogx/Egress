@@ -135,7 +135,7 @@ namespace Blackbox.Editor.SmartMouse {
         /// Icon shown when the overlay is collapsed to a toolbar button. Swap the icon name for custom
         /// art once it exists - this uses a built-in editor icon as a placeholder.
         /// </summary>
-        public new Texture2D CollapsedIcon => EditorGUIUtility.IconContent("d_ViewToolMove").image as Texture2D;
+        public Texture2D CollapsedIcon => EditorGUIUtility.IconContent("d_ViewToolMove").image as Texture2D;
         #endregion
 
         #region Private API

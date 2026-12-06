@@ -3,21 +3,21 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using Blackbox.Logger;
+using Blackbox.Core.Logger;
 using UnityEngine;
 
 namespace Blackbox.Editor.ToolBar.Utils {
     public static class GitUtils {
-        private static bool? isGitInstalled;
+        private static bool? _isGitInstalled;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState() {
-            isGitInstalled = null;
+            _isGitInstalled = null;
         }
 
         public static bool IsGitInstalled {
             get {
-                if (isGitInstalled == null) {
+                if (_isGitInstalled == null) {
                     try {
                         var process = new Process {
                             StartInfo = new ProcessStartInfo {
@@ -31,14 +31,14 @@ namespace Blackbox.Editor.ToolBar.Utils {
                         };
                         process.Start();
                         process.WaitForExit();
-                        isGitInstalled = process.ExitCode == 0;
+                        _isGitInstalled = process.ExitCode == 0;
                     }
                     catch {
-                        isGitInstalled = false;
+                        _isGitInstalled = false;
                     }
                 }
 
-                return isGitInstalled.Value;
+                return _isGitInstalled.Value;
             }
         }
 

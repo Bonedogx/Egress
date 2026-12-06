@@ -11,5 +11,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 88df797ac3d41624e9181f92c24e4e4d, type: 3}
   m_Name: SceneNotes
-  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.SceneNotes.Data.SceneNotesManager
+  m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.SceneNotes.Data.SceneNotesManager
   allScenesData: []

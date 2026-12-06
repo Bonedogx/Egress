@@ -1,0 +1,52 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="SkunkWorksWindow.uss" />
+  <ui:ScrollView class="sw-root">
+    <ui:VisualElement class="sw-header">
+      <ui:Label text="SURFACE" class="sw-title" />
+    </ui:VisualElement>
+
+    <ui:Label name="selectionLabel" class="sw-status" />
+
+    <ui:VisualElement name="editRoot">
+      <ui:VisualElement class="sw-section">
+        <ui:Label text="TEXTURE" class="sw-section-title" />
+        <ui:FloatField name="shiftU" label="Shift U" />
+        <ui:FloatField name="shiftV" label="Shift V" />
+        <ui:FloatField name="scaleU" label="Scale U" />
+        <ui:FloatField name="scaleV" label="Scale V" />
+        <ui:FloatField name="rotationField" label="Rotation" />
+        <ui:VisualElement class="sw-row">
+          <ui:Button name="rotateMinusButton" text="-90" class="sw-mode-button sw-op-button" />
+          <ui:Button name="rotatePlusButton" text="+90" class="sw-mode-button sw-op-button" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:VisualElement class="sw-section">
+        <ui:Label text="ALIGNMENT" class="sw-section-title" />
+        <ui:Toggle name="worldAlignToggle" label="World align" tooltip="Textures line up across touching brushes, like Hammer's world alignment." />
+        <ui:Toggle name="flipUToggle" label="Flip U" />
+        <ui:Toggle name="flipVToggle" label="Flip V" />
+        <ui:Toggle name="swapToggle" label="Swap U/V" />
+        <ui:VisualElement class="sw-row">
+          <ui:Button name="fitButton" text="Fit to face" class="sw-mode-button sw-op-button" />
+          <ui:Button name="tileButton" text="Tile" class="sw-mode-button sw-op-button" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:VisualElement class="sw-section">
+        <ui:Label text="MATERIAL" class="sw-section-title" />
+        <ui:VisualElement name="materialHolder" />
+        <ui:Button name="applyMaterialButton" text="Apply Material" class="sw-mode-button" />
+      </ui:VisualElement>
+
+      <ui:VisualElement class="sw-section">
+        <ui:Label text="SURFACE" class="sw-section-title" />
+        <ui:VisualElement class="sw-row">
+          <ui:Button name="copyButton" text="Copy" class="sw-mode-button sw-op-button" />
+          <ui:Button name="pasteButton" text="Paste" class="sw-mode-button sw-op-button" />
+          <ui:Button name="resetButton" text="Reset" class="sw-mode-button sw-op-button" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:ScrollView>
+</ui:UXML>

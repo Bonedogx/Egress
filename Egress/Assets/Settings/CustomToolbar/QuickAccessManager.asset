@@ -11,27 +11,27 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c6417e61def84b509c2c48a03f15cbec, type: 3}
   m_Name: QuickAccessManager
-  m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
+  m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: Coffin
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Coffin
-    scenePath: Assets/Egress/Prefabs/Character Prefabs/Coffin.prefab
-  - displayName: Cube
-    scenePath: Assets/Egress/Prefabs/Character Prefabs/Coffin.prefab
-  - displayName: Coffin
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Coffin
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Cube
-    scenePath: Assets/Egress/Scenes/Gym.unity
-  - displayName: Y Bot Variant
+  - displayName: PlayerMovementInput
     scenePath: 
-  - displayName: Coffin
+  - displayName: PlayerMovementInput
     scenePath: 
-  - displayName: Character Prefabs
+  - displayName: Input
     scenePath: 
-  - displayName: Prefabs
+  - displayName: PlayerControls
+    scenePath: 
+  - displayName: PlayerControls
+    scenePath: 
+  - displayName: PlayerControls
+    scenePath: 
+  - displayName: InputSystem_Actions
+    scenePath: 
+  - displayName: Input
+    scenePath: 
+  - displayName: Gameplay
+    scenePath: 
+  - displayName: Scripts
+    scenePath: 
+  - displayName: Scenes
     scenePath: 

@@ -197,7 +197,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
   events:
   - eventName: EWalkingFootStep
-    triggerTime: 0.324
+    triggerTime: 0
     targetClipName: Walking
     minWeight: 0
   - eventName: EWalkingFootStep
@@ -420,7 +420,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
   events:
   - eventName: ELeftStrafeWalkingFootStep
-    triggerTime: 0.343
+    triggerTime: 0.256
     targetClipName: Left Strafe Walking
     minWeight: 0
   - eventName: ELeftStrafeWalkingFootStep
@@ -441,7 +441,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
   events:
   - eventName: ERightStrafeWalkingFootStep
-    triggerTime: 0.218
+    triggerTime: 0
     targetClipName: Right Strafe Walking
     minWeight: 0
   - eventName: ERightStrafeWalkingFootStep
@@ -483,10 +483,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.AnimationEvents.AnimationEventStateBehaviour
   events:
   - eventName: ELeftStrafeFootStep
-    triggerTime: 0.392
+    triggerTime: 0.388
     targetClipName: Left Strafe
     minWeight: 0
   - eventName: ELeftStrafeFootStep
-    triggerTime: 0.946
+    triggerTime: 0.927
     targetClipName: Left Strafe
     minWeight: 0

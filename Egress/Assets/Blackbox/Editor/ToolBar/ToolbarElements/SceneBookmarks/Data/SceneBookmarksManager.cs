@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Blackbox.Logger;
+using Blackbox.Core.Logger;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;

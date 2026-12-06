@@ -1,0 +1,20 @@
+{
+    "name": "Blackbox.Pathfinding.Editor",
+    "references": [
+        "Blackbox.Pathfinding.Runtime",
+        "Blackbox.Pathfinding.Core",
+        "Blackbox.Core",
+        "Blackbox.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

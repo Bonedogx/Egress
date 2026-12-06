@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using Blackbox.Core.Logger;
 using Blackbox.Editor.ToolBar.Utils;
-using Blackbox.Logger;
 using UnityEditor;
 using UnityEngine;
 using UnityEditor.Toolbars;

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Blackbox.Core.Logger;
 using Blackbox.Editor.ToolBar.Core.Data;
 using Blackbox.Editor.ToolBar.Settings;
 using Blackbox.Editor.ToolBar.ToolbarElements;
 using Blackbox.Editor.ToolBar.Utils;
-using Blackbox.Logger;
 using UnityEditor;
 using UnityEditor.Toolbars;
 using UnityEngine;
