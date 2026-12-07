@@ -37,6 +37,9 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions{
         _input.Dispose();
         _input = null;
         CursorLock(false);
+        
+        OnMovePoll = Vector2.zero;
+        OnLookPoll = Vector2.zero;
     }
 
     public void CursorLock(bool value) {
@@ -44,7 +47,7 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions{
     }
 
     public void OnDestroy() {
-        _input.Dispose();
+        UnBind();
     }
 
     #endregion
