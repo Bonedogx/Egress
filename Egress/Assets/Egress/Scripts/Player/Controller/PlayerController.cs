@@ -12,6 +12,10 @@ namespace Egress.Scripts.Player.Controller {
         [SerializeField] private PlayerControllerData data;
         [SerializeField] private PlayerInputReader inputReader;
         [SerializeField] private Transform cameraOrientation;
+        
+        [Header("Debug")]
+        [SerializeField] private bool drawControllerGizmos = true;
+        [SerializeField] private bool drawCollisionCasts = false;
 
         #endregion
 
@@ -67,6 +71,7 @@ namespace Egress.Scripts.Player.Controller {
 
             inputReader.OnJumpEvent += HandleJumpInput;
             inputReader.OnCrouchEvent += HandleCrouchInput;
+            inputReader.OnSprintEvent += HandleSprintInput;
             inputReader.Bind();
         }
 
@@ -82,6 +87,9 @@ namespace Egress.Scripts.Player.Controller {
         private void OnDisable() {
             if (inputReader != null) {
                 inputReader.OnJumpEvent -= HandleJumpInput;
+                inputReader.OnCrouchEvent -= HandleCrouchInput;
+                inputReader.OnSprintEvent -= HandleSprintInput;
+
                 inputReader.UnBind();
             }
 
@@ -89,12 +97,8 @@ namespace Egress.Scripts.Player.Controller {
 
             if (_context != null) {
                 _context.LookInput = Vector2.zero;
-            }
-            
-            inputReader.OnCrouchEvent -= HandleCrouchInput;
-
-            if (_context != null) {
                 _context.CrouchHeld = false;
+                _context.SprintHeld = false;
             }
         }
 
@@ -170,6 +174,13 @@ namespace Egress.Scripts.Player.Controller {
 
             _context.CrouchHeld = pressed;
         }
+        
+        private void HandleSprintInput(bool pressed) {
+            if (_context == null)
+                return;
+
+            _context.SprintHeld = pressed;
+        }
 
         #endregion
 
@@ -191,6 +202,29 @@ namespace Egress.Scripts.Player.Controller {
             return _motor != null && _motor.TryJump();
         }
 
+        #endregion
+        
+        #region Debug
+        
+        private void OnDrawGizmosSelected() {
+            if (!drawControllerGizmos)
+                return;
+
+            _motor?.DrawGizmos(drawCollisionCasts);
+
+            // Forward sensor is configured but isn't currently used
+            // by the motor, so show it as a reference probe.
+            if (data != null) {
+                Gizmos.color = Color.gray;
+
+                Vector3 origin = transform.position;
+                Vector3 end = origin + transform.forward * data.forwardProbeDistance;
+
+                Gizmos.DrawLine(origin, end);
+                Gizmos.DrawWireSphere(end, 0.035f);
+            }
+        }
+        
         #endregion
     }
 }

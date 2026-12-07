@@ -1,4 +1,3 @@
-
 using System;
 using Blackbox.Core.Utils;
 using UnityEngine;
@@ -26,6 +25,41 @@ namespace Egress.Scripts.Player.Controller {
 
         #endregion
 
+        #region Debug Fields
+
+        private struct CapsuleCastDebug {
+            public Vector3 Point1;
+            public Vector3 Point2;
+            public float Radius;
+            public Vector3 Direction;
+            public float Distance;
+            public bool HasHit;
+            public RaycastHit Hit;
+        }
+
+        private readonly CapsuleCastDebug[] _collisionDebugCasts;
+        private int _collisionDebugCount;
+
+        // Ground probe.
+        private Vector3 _groundProbeOrigin;
+        private Vector3 _groundProbeDirection;
+        private float _groundProbeDistance;
+        private bool _groundProbeHit;
+        private bool _groundProbeWalkable;
+        private Vector3 _groundProbeHitPoint;
+        private Vector3 _groundProbeNormal;
+
+        // Ceiling probe.
+        private bool _ceilingProbeValid;
+        private Vector3 _ceilingProbeOrigin;
+        private Vector3 _ceilingProbeDirection;
+        private float _ceilingProbeDistance;
+        private bool _ceilingProbeHit;
+        private Vector3 _ceilingProbeHitPoint;
+        private Vector3 _ceilingProbeNormal;
+
+        #endregion
+
         #region Public Properties
 
         public CharacterMotorState State { get; private set; }
@@ -42,8 +76,12 @@ namespace Egress.Scripts.Player.Controller {
             _capsule = context.Capsule;
             _transform = context.Transform;
 
+            _collisionDebugCasts = new CapsuleCastDebug[
+                Mathf.Max(1, _data.maxCollisionIterations)
+            ];
+
             ConfigureRigidbody();
-            
+
             _standingCapsuleHeight = _capsule.height;
             _standingCapsuleCenter = _capsule.center;
 
@@ -65,7 +103,7 @@ namespace Egress.Scripts.Player.Controller {
                 Vector3.zero,
                 null
             );
-            
+
             UpdateGrounding();
             PublishState();
         }
@@ -158,7 +196,7 @@ namespace Egress.Scripts.Player.Controller {
             UpdateGrounding();
             PublishState();
         }
-        
+
         public bool TrySetCrouched(bool crouched) {
             if (crouched) {
                 if (_ctx.IsCrouching)
@@ -180,7 +218,7 @@ namespace Egress.Scripts.Player.Controller {
                 Vector3 crouchCenter = _standingCapsuleCenter;
 
                 // Preserve the bottom of the original capsule.
-                crouchCenter.y +=
+                crouchCenter.y -=
                     (_standingCapsuleHeight - targetHeight) * 0.5f;
 
                 _capsule.height = targetHeight;
@@ -325,6 +363,9 @@ namespace Egress.Scripts.Player.Controller {
             Quaternion rotation,
             Vector3 displacement) {
 
+            // Only display the casts from the latest movement tick.
+            _collisionDebugCount = 0;
+
             Vector3 remainingDisplacement = displacement;
             Vector3 actualDisplacement = Vector3.zero;
 
@@ -344,14 +385,28 @@ namespace Egress.Scripts.Player.Controller {
                     out float radius
                 );
 
-                if (!TryGetClosestHit(
+                float castDistance = distance + _data.skinWidth;
+
+                bool hasHit = TryGetClosestHit(
                     point1,
                     point2,
                     radius,
                     direction,
-                    distance + _data.skinWidth,
-                    out RaycastHit hit)) {
+                    castDistance,
+                    out RaycastHit hit
+                );
 
+                RecordCollisionCast(
+                    point1,
+                    point2,
+                    radius,
+                    direction,
+                    castDistance,
+                    hasHit,
+                    hit
+                );
+
+                if (!hasHit) {
                     actualDisplacement += remainingDisplacement;
                     break;
                 }
@@ -389,22 +444,14 @@ namespace Egress.Scripts.Player.Controller {
         private void UpdateGrounding() {
             bool wasGrounded = State.IsGrounded;
 
-            GetCapsulePoints(
-                _rigidbody.position,
-                _rigidbody.rotation,
-                out Vector3 point1,
-                out Vector3 point2,
-                out float radius
-            );
+            GetCapsulePoints(_rigidbody.position, _rigidbody.rotation, out _, out Vector3 point2, out float radius);
 
-            // point2 is the center of the lower capsule hemisphere.
-            // Move down by the radius to get the bottom of the capsule.
-            Vector3 capsuleBottom = point2 - Vector3.up * radius;
+            Vector3 capsuleUp = _rigidbody.rotation * Vector3.up;
 
-            // Raise the origin slightly so the ray begins above
-            // the capsule's bottom surface.
+            Vector3 capsuleBottom = point2 - capsuleUp * radius;
+
             Vector3 rayOrigin =
-                capsuleBottom + Vector3.up * _data.skinWidth;
+                capsuleBottom + capsuleUp * _data.skinWidth;
 
             RaycastSensor groundSensor = _ctx.GroundSensor;
 
@@ -438,6 +485,17 @@ namespace Egress.Scripts.Player.Controller {
 
             bool walkableSlope = foundGround &&
                 Vector3.Dot(groundNormal, Vector3.up) >= minimumGroundDot;
+
+            // Cache the latest ground probe for gizmos.
+            _groundProbeOrigin = rayOrigin;
+            _groundProbeDirection = -capsuleUp;
+            _groundProbeDistance = groundSensor.castLength;
+            _groundProbeHit = foundGround;
+            _groundProbeWalkable = walkableSlope;
+            _groundProbeHitPoint = foundGround
+                ? groundSensor.GetPosition()
+                : Vector3.zero;
+            _groundProbeNormal = groundNormal;
 
             // A positive velocity along the ground normal means
             // the character is moving away from the surface.
@@ -633,13 +691,25 @@ namespace Egress.Scripts.Player.Controller {
             _ctx.GroundPoint = State.GroundPoint;
             _ctx.GroundCollider = State.GroundCollider;
         }
-        
+
+        #endregion
+
+        #region Crouching
+
         private bool HasStandingClearance() {
             // No clearance check is needed if we're already standing.
+            _ceilingProbeValid = false;
+
             if (!_ctx.IsCrouching)
                 return true;
 
-            GetCapsulePoints(_rigidbody.position, _rigidbody.rotation, out Vector3 point1, out _, out float radius);
+            GetCapsulePoints(
+                _rigidbody.position,
+                _rigidbody.rotation,
+                out Vector3 point1,
+                out _,
+                out float radius
+            );
 
             Vector3 up = _rigidbody.rotation * Vector3.up;
 
@@ -661,16 +731,373 @@ namespace Egress.Scripts.Player.Controller {
             );
 
             ceilingSensor.layerMask = _data.collisionMask;
-            ceilingSensor.castLength = requiredClearance + _data.skinWidth;
+            ceilingSensor.castLength =
+                requiredClearance + _data.skinWidth;
 
             // Start just outside the current capsule.
-            ceilingSensor.SetCastOrigin(
-                crouchTop + up * _data.skinWidth
-            );
+            Vector3 rayOrigin = crouchTop + up * _data.skinWidth;
 
+            ceilingSensor.SetCastOrigin(rayOrigin);
             ceilingSensor.Cast();
 
-            return !ceilingSensor.HasDetectedHit();
+            bool hasHit = ceilingSensor.HasDetectedHit();
+
+            // Cache the latest ceiling probe for gizmos.
+            _ceilingProbeValid = true;
+            _ceilingProbeOrigin = rayOrigin;
+            _ceilingProbeDirection = _transform.up;
+            _ceilingProbeDistance = ceilingSensor.castLength;
+            _ceilingProbeHit = hasHit;
+            _ceilingProbeHitPoint = hasHit
+                ? ceilingSensor.GetPosition()
+                : Vector3.zero;
+            _ceilingProbeNormal = hasHit
+                ? ceilingSensor.GetNormal()
+                : Vector3.up;
+
+            return !hasHit;
+        }
+
+        #endregion
+
+        #region Debug Recording
+
+        private void RecordCollisionCast(
+            Vector3 point1,
+            Vector3 point2,
+            float radius,
+            Vector3 direction,
+            float distance,
+            bool hasHit,
+            RaycastHit hit) {
+
+            if (_collisionDebugCount >= _collisionDebugCasts.Length)
+                return;
+
+            _collisionDebugCasts[_collisionDebugCount] = new CapsuleCastDebug {
+                Point1 = point1,
+                Point2 = point2,
+                Radius = radius,
+                Direction = direction,
+                Distance = distance,
+                HasHit = hasHit,
+                Hit = hit
+            };
+
+            _collisionDebugCount++;
+        }
+
+        #endregion
+
+        #region Gizmos
+
+        public void DrawGizmos(bool drawCollisionCasts = false) {
+            if (_rigidbody == null || _capsule == null)
+                return;
+
+            Color previousColor = Gizmos.color;
+
+            // Current character capsule.
+            GetCapsulePoints(
+                _rigidbody.position,
+                _rigidbody.rotation,
+                out Vector3 point1,
+                out Vector3 point2,
+                out float radius
+            );
+
+            Gizmos.color = _ctx.IsCrouching
+                ? Color.cyan
+                : Color.white;
+
+            DrawWireCapsule(point1, point2, radius);
+
+            // Standing capsule preview while crouched.
+            if (_ctx.IsCrouching) {
+                GetCapsulePoints(
+                    _rigidbody.position,
+                    _rigidbody.rotation,
+                    _standingCapsuleHeight,
+                    _standingCapsuleCenter,
+                    out Vector3 standingPoint1,
+                    out Vector3 standingPoint2,
+                    out float standingRadius
+                );
+
+                Gizmos.color = new Color(1f, 0.65f, 0.1f);
+                DrawWireCapsule(
+                    standingPoint1,
+                    standingPoint2,
+                    standingRadius
+                );
+            }
+
+            // Ground probe.
+            Color groundColor;
+
+            if (!_groundProbeHit) {
+                groundColor = Color.red;
+            }
+            else if (_groundProbeWalkable) {
+                groundColor = Color.green;
+            }
+            else {
+                groundColor = Color.yellow;
+            }
+
+            DrawDebugRay(
+                _groundProbeOrigin,
+                _groundProbeDirection,
+                _groundProbeDistance,
+                groundColor,
+                _groundProbeHit,
+                _groundProbeHitPoint
+            );
+
+            if (_groundProbeHit) {
+                Gizmos.color = Color.magenta;
+
+                DrawArrow(
+                    _groundProbeHitPoint,
+                    _groundProbeNormal * 0.5f,
+                    0.12f
+                );
+            }
+
+            // Ceiling clearance probe.
+            if (_ceilingProbeValid) {
+                Color ceilingColor = _ceilingProbeHit
+                    ? Color.red
+                    : Color.cyan;
+
+                DrawDebugRay(
+                    _ceilingProbeOrigin,
+                    _ceilingProbeDirection,
+                    _ceilingProbeDistance,
+                    ceilingColor,
+                    _ceilingProbeHit,
+                    _ceilingProbeHitPoint
+                );
+
+                if (_ceilingProbeHit) {
+                    Gizmos.color = Color.magenta;
+
+                    DrawArrow(
+                        _ceilingProbeHitPoint,
+                        _ceilingProbeNormal * 0.35f,
+                        0.1f
+                    );
+                }
+            }
+
+            // Velocity.
+            Gizmos.color = Color.blue;
+
+            DrawArrow(
+                _rigidbody.position + Vector3.up * 0.15f,
+                _velocity * 0.2f,
+                0.15f
+            );
+
+            // Movement input.
+            if (_ctx.MoveInput.sqrMagnitude > 0.0001f) {
+                Gizmos.color = Color.yellow;
+
+                DrawArrow(
+                    _rigidbody.position + Vector3.up * 0.1f,
+                    _ctx.MoveInput.normalized * 0.75f,
+                    0.15f
+                );
+            }
+
+            // Facing direction.
+            if (_hasFacingDirection) {
+                Gizmos.color = Color.white;
+
+                DrawArrow(
+                    _rigidbody.position + Vector3.up * 0.2f,
+                    _facingDirection * 0.8f,
+                    0.15f
+                );
+            }
+
+            // Optional capsule casts used for collision resolution.
+            if (drawCollisionCasts) {
+                DrawCollisionGizmos();
+            }
+
+            Gizmos.color = previousColor;
+        }
+
+        private void DrawCollisionGizmos() {
+            for (int i = 0; i < _collisionDebugCount; i++) {
+                CapsuleCastDebug cast = _collisionDebugCasts[i];
+
+                Color castColor = cast.HasHit
+                    ? Color.red
+                    : new Color(0.6f, 0.6f, 0.6f, 0.5f);
+
+                Vector3 endPoint1 =
+                    cast.Point1 + cast.Direction * cast.Distance;
+
+                Vector3 endPoint2 =
+                    cast.Point2 + cast.Direction * cast.Distance;
+
+                // Starting capsule.
+                Gizmos.color = castColor;
+
+                DrawWireCapsule(
+                    cast.Point1,
+                    cast.Point2,
+                    cast.Radius
+                );
+
+                // Ending capsule.
+                DrawWireCapsule(
+                    endPoint1,
+                    endPoint2,
+                    cast.Radius
+                );
+
+                // Connect the start and end positions to show
+                // the direction and distance of the cast.
+                Gizmos.DrawLine(cast.Point1, endPoint1);
+                Gizmos.DrawLine(cast.Point2, endPoint2);
+
+                // Display the collision result.
+                if (cast.HasHit) {
+                    Gizmos.color = Color.red;
+
+                    Gizmos.DrawSphere(
+                        cast.Hit.point,
+                        0.06f
+                    );
+
+                    Gizmos.color = Color.magenta;
+
+                    DrawArrow(
+                        cast.Hit.point,
+                        cast.Hit.normal * 0.4f,
+                        0.1f
+                    );
+                }
+            }
+        }
+
+        private void DrawDebugRay(
+            Vector3 origin,
+            Vector3 direction,
+            float distance,
+            Color color,
+            bool hasHit,
+            Vector3 hitPoint) {
+
+            Gizmos.color = color;
+
+            Vector3 endPoint = origin + direction.normalized * distance;
+
+            Gizmos.DrawLine(origin, endPoint);
+            Gizmos.DrawSphere(origin, 0.025f);
+
+            if (hasHit) {
+                Gizmos.DrawSphere(hitPoint, 0.06f);
+                Gizmos.DrawLine(origin, hitPoint);
+            }
+        }
+
+        private void DrawWireCapsule(
+            Vector3 point1,
+            Vector3 point2,
+            float radius) {
+
+            // Draw the two hemispheres.
+            Gizmos.DrawWireSphere(point1, radius);
+            Gizmos.DrawWireSphere(point2, radius);
+
+            // Draw four lines connecting the hemispheres.
+            Vector3 axis = (point1 - point2).normalized;
+
+            Vector3 right = Vector3.Cross(axis, Vector3.right);
+
+            if (right.sqrMagnitude < 0.001f) {
+                right = Vector3.Cross(axis, Vector3.forward);
+            }
+
+            right.Normalize();
+
+            Vector3 forward = Vector3.Cross(axis, right).normalized;
+
+            Vector3 rightOffset = right * radius;
+            Vector3 forwardOffset = forward * radius;
+
+            Gizmos.DrawLine(
+                point1 + rightOffset,
+                point2 + rightOffset
+            );
+
+            Gizmos.DrawLine(
+                point1 - rightOffset,
+                point2 - rightOffset
+            );
+
+            Gizmos.DrawLine(
+                point1 + forwardOffset,
+                point2 + forwardOffset
+            );
+
+            Gizmos.DrawLine(
+                point1 - forwardOffset,
+                point2 - forwardOffset
+            );
+        }
+
+        private void DrawArrow(
+            Vector3 origin,
+            Vector3 vector,
+            float headLength) {
+
+            if (vector.sqrMagnitude <= 0.0001f)
+                return;
+
+            Vector3 direction = vector.normalized;
+            Vector3 endPoint = origin + vector;
+
+            Gizmos.DrawLine(origin, endPoint);
+
+            float arrowHeadSize = Mathf.Min(
+                headLength,
+                vector.magnitude * 0.35f
+            );
+
+            Vector3 side = Vector3.Cross(direction, Vector3.up);
+
+            if (side.sqrMagnitude < 0.001f) {
+                side = Vector3.Cross(direction, Vector3.right);
+            }
+
+            side.Normalize();
+
+            Vector3 back = -direction;
+
+            Vector3 left = (
+                back * Mathf.Cos(25f * Mathf.Deg2Rad) +
+                side * Mathf.Sin(25f * Mathf.Deg2Rad)
+            ).normalized;
+
+            Vector3 right = (
+                back * Mathf.Cos(25f * Mathf.Deg2Rad) -
+                side * Mathf.Sin(25f * Mathf.Deg2Rad)
+            ).normalized;
+
+            Gizmos.DrawLine(
+                endPoint,
+                endPoint + left * arrowHeadSize
+            );
+
+            Gizmos.DrawLine(
+                endPoint,
+                endPoint + right * arrowHeadSize
+            );
         }
 
         #endregion

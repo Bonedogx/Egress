@@ -20,6 +20,10 @@ namespace Egress.Scripts.Player.States.Locomotion {
                 return Grounded.Idle;
             }
 
+            if (Context.SprintHeld) {
+                return Grounded.Sprinting;
+            }
+
             return null;
         }
     }

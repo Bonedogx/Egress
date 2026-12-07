@@ -26,21 +26,18 @@ namespace Egress.Scripts.Player.Controller {
         #region Runtime Movement Data
 
         public Vector3 Velocity { get; set; }
-
         public Vector3 MoveInput { get; set; }
         public Vector2 LookInput { get; set; }
-
         public Vector3 FacingDirection { get; set; }
-
         public bool IsGrounded { get; set; }
         public Vector3 GroundNormal { get; set; } = Vector3.up;
         public Vector3 GroundPoint { get; set; }
         public Collider GroundCollider { get; set; }
-
         public bool IsJumping { get; set; }
-        
         public bool CrouchHeld { get; set; }
         public bool IsCrouching { get; set; }
+        public bool SprintHeld { get; set; }
+        public bool IsSprinting { get; set; }
 
         #endregion
 

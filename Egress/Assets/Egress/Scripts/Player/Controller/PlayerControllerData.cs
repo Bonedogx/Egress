@@ -17,6 +17,9 @@ namespace Egress.Scripts.Player.Controller {
         public float groundAcceleration = 25f;
         public float airAcceleration = 8f;
         
+        [Header("Sprinting")]
+        [Min(0f)] public float sprintSpeed = 7.5f;
+        
         [Header("Crouching")]
         [Min(0.1f)] public float crouchHeight = 1.1f;
         [Min(0f)] public float crouchMoveSpeed = 2.5f;

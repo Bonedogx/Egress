@@ -17,7 +17,9 @@ namespace Egress.Scripts.Player.States.Locomotion {
             }
 
             if (Context.MoveInput.sqrMagnitude > 0.0001f) {
-                return Grounded.Moving;
+                return Context.SprintHeld
+                    ? Grounded.Sprinting
+                    : Grounded.Moving;
             }
 
             return null;

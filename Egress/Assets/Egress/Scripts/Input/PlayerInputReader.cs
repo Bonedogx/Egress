@@ -12,6 +12,7 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions{
     
     public event Action<bool> OnJumpEvent;
     public event Action<bool> OnCrouchEvent;
+    public event Action<bool> OnSprintEvent;
     
     #endregion
     
@@ -54,12 +55,10 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions{
     
     #region IPlayerActions Implementation
     public void OnMove(InputAction.CallbackContext context) => OnMovePoll = context.ReadValue<Vector2>();
-
     public void OnLook(InputAction.CallbackContext context) => OnLookPoll = context.ReadValue<Vector2>();
-
     public void OnJump(InputAction.CallbackContext context) => InvokeBoolAction(context, OnJumpEvent);
-
     public void OnCrouch(InputAction.CallbackContext context) => InvokeBoolAction(context, OnCrouchEvent);
+    public void OnSprint(InputAction.CallbackContext context) => InvokeBoolAction(context, OnSprintEvent);
     #endregion
     
     #region Private API
