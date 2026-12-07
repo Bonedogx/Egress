@@ -13,25 +13,25 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
+  - displayName: Blackbox
+    scenePath: 
+  - displayName: Blackbox
+    scenePath: 
+  - displayName: LedgeDetector
+    scenePath: 
+  - displayName: Movement
+    scenePath: 
+  - displayName: Runtime
+    scenePath: 
+  - displayName: Core
+    scenePath: 
+  - displayName: Blackbox
+    scenePath: 
+  - displayName: Player
+    scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: PlayerMovementInput
     scenePath: 
   - displayName: PlayerMovementInput
     scenePath: 
   - displayName: Input
-    scenePath: 
-  - displayName: PlayerControls
-    scenePath: 
-  - displayName: PlayerControls
-    scenePath: 
-  - displayName: PlayerControls
-    scenePath: 
-  - displayName: InputSystem_Actions
-    scenePath: 
-  - displayName: Input
-    scenePath: 
-  - displayName: Gameplay
-    scenePath: 
-  - displayName: Scripts
-    scenePath: 
-  - displayName: Scenes
     scenePath: 
