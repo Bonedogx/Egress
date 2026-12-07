@@ -2,22 +2,16 @@ using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Player.Controller;
 
 namespace Egress.Scripts.Player.States.Locomotion {
-    public sealed class FallingState : State {
-        private readonly PlayerCtx _ctx;
-
+    public sealed class FallingState : PlayerLocomotionState {
         private AirborneState Airborne => (AirborneState)Parent;
 
         public FallingState(
             PlayerCtx context,
             AirborneState parent
-        ) : base(null, parent) {
-            _ctx = context;
-        }
+        ) : base(context, parent) { }
 
         protected override State GetTransition() {
-            // Allows a coyote-time jump to return the player
-            // to the rising state.
-            if (_ctx.IsJumping || _ctx.Velocity.y > 0.01f) {
+            if (Context.IsJumping || Context.Velocity.y > 0.01f) {
                 return Airborne.Rising;
             }
 

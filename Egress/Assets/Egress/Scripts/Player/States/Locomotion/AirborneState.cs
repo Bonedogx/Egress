@@ -27,6 +27,12 @@ namespace Egress.Scripts.Player.States.Locomotion {
         }
 
         protected override State GetTransition() {
+            // Try to restore standing height when crouch is released.
+            // If there is no room, the player remains crouched.
+            if (_ctx.IsCrouching && !_ctx.CrouchHeld) {
+                _ctx.Motor.TrySetCrouched(false);
+            }
+
             // Landing.
             if (_ctx.Motor.State.IsGrounded && !_ctx.IsJumping) {
                 return Root.Grounded;
@@ -36,7 +42,6 @@ namespace Egress.Scripts.Player.States.Locomotion {
             // the motor's coyote-time window.
             if (_ctx.JumpBuffer.HasBuffer &&
                 _ctx.Motor.TryJump()) {
-
                 _ctx.JumpBuffer.Consume();
             }
 

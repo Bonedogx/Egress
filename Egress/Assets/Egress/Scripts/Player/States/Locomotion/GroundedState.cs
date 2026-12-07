@@ -7,38 +7,48 @@ namespace Egress.Scripts.Player.States.Locomotion {
 
         public readonly IdleState Idle;
         public readonly MovingState Moving;
+        public readonly CrouchingState Crouching;
 
         private PlayerRootState Root => (PlayerRootState)Parent;
 
-        public GroundedState(
-            PlayerCtx context,
-            PlayerRootState parent
-        ) : base(null, parent) {
+        public GroundedState(PlayerCtx context, PlayerRootState parent) : base(null, parent) {
             _ctx = context;
 
             Idle = new IdleState(context, this);
             Moving = new MovingState(context, this);
+            Crouching = new CrouchingState(context, this);
         }
 
         protected override State GetInitialState() {
+            if (_ctx.IsCrouching)
+                return Crouching;
+
             return _ctx.MoveInput.sqrMagnitude > 0.0001f
                 ? Moving
                 : Idle;
         }
 
         protected override State GetTransition() {
-            // Jumping or leaving the ground.
+            // Leaving the ground.
             if (!_ctx.Motor.State.IsGrounded || _ctx.IsJumping) {
+                // If crouch is no longer held, attempt to restore
+                // the standing capsule before entering the air.
+                if (!_ctx.CrouchHeld)
+                    _ctx.Motor.TrySetCrouched(false);
+
                 return Root.Airborne;
             }
 
-            // Consume a buffered jump only when the motor
-            // successfully accepts the jump request.
-            if (_ctx.JumpBuffer.HasBuffer &&
-                _ctx.Motor.TryJump()) {
+            // Jumping requires enough room to restore standing height.
+            if (_ctx.JumpBuffer.HasBuffer) {
+                bool canJumpFromCurrentStance =
+                    !_ctx.IsCrouching ||
+                    _ctx.Motor.TrySetCrouched(false);
 
-                _ctx.JumpBuffer.Consume();
-                return Root.Airborne;
+                if (canJumpFromCurrentStance && _ctx.Motor.TryJump()) {
+                    _ctx.JumpBuffer.Consume();
+                    return Root.Airborne;
+                }
             }
 
             return null;

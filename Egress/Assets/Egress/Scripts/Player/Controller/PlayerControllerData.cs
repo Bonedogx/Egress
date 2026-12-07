@@ -16,6 +16,10 @@ namespace Egress.Scripts.Player.Controller {
         public float moveSpeed = 5f;
         public float groundAcceleration = 25f;
         public float airAcceleration = 8f;
+        
+        [Header("Crouching")]
+        [Min(0.1f)] public float crouchHeight = 1.1f;
+        [Min(0f)] public float crouchMoveSpeed = 2.5f;
 
         [Header("Rotation")] 
         public float rotationSpeed = 720f;
@@ -30,7 +34,7 @@ namespace Egress.Scripts.Player.Controller {
         [Header("Grounding")] public float slopeLimit = 50f;
         public float groundProbeDistance = 0.2f;
         public float skinWidth = 0.02f;
-
+        
         
         [Header("Collision")]
         public LayerMask collisionMask = ~0;

@@ -38,6 +38,9 @@ namespace Egress.Scripts.Player.Controller {
         public Collider GroundCollider { get; set; }
 
         public bool IsJumping { get; set; }
+        
+        public bool CrouchHeld { get; set; }
+        public bool IsCrouching { get; set; }
 
         #endregion
 

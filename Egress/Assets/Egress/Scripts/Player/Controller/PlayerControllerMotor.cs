@@ -21,6 +21,9 @@ namespace Egress.Scripts.Player.Controller {
         private bool _hasFacingDirection;
         private bool _jumpStartedSinceGroundCheck;
 
+        private readonly float _standingCapsuleHeight;
+        private readonly Vector3 _standingCapsuleCenter;
+
         #endregion
 
         #region Public Properties
@@ -40,6 +43,9 @@ namespace Egress.Scripts.Player.Controller {
             _transform = context.Transform;
 
             ConfigureRigidbody();
+            
+            _standingCapsuleHeight = _capsule.height;
+            _standingCapsuleCenter = _capsule.center;
 
             _ctx.GroundSensor.SetCastDirection(
                 RaycastSensor.CastDirection.Down
@@ -59,6 +65,9 @@ namespace Egress.Scripts.Player.Controller {
                 Vector3.zero,
                 null
             );
+            
+            UpdateGrounding();
+            PublishState();
         }
 
         #endregion
@@ -131,10 +140,7 @@ namespace Egress.Scripts.Player.Controller {
 
             UpdateGrounding();
 
-            bool jumped = TryConsumeJumpBuffer();
-
             UpdateRotation(deltaTime);
-
             UpdateVelocity(deltaTime, State.IsGrounded);
 
             Vector3 displacement = _velocity * deltaTime;
@@ -152,6 +158,51 @@ namespace Egress.Scripts.Player.Controller {
             UpdateGrounding();
             PublishState();
         }
+        
+        public bool TrySetCrouched(bool crouched) {
+            if (crouched) {
+                if (_ctx.IsCrouching)
+                    return true;
+
+                float minimumHeight = _capsule.radius * 2f;
+
+                float targetHeight = Mathf.Clamp(
+                    _data.crouchHeight,
+                    minimumHeight,
+                    _standingCapsuleHeight
+                );
+
+                // Don't enter a crouch stance if the configured
+                // height is effectively the same as standing.
+                if (targetHeight >= _standingCapsuleHeight - 0.001f)
+                    return false;
+
+                Vector3 crouchCenter = _standingCapsuleCenter;
+
+                // Preserve the bottom of the original capsule.
+                crouchCenter.y +=
+                    (_standingCapsuleHeight - targetHeight) * 0.5f;
+
+                _capsule.height = targetHeight;
+                _capsule.center = crouchCenter;
+
+                _ctx.IsCrouching = true;
+                return true;
+            }
+
+            if (!_ctx.IsCrouching)
+                return true;
+
+            // Do not stand up through ceilings or other obstacles.
+            if (!HasStandingClearance())
+                return false;
+
+            _capsule.height = _standingCapsuleHeight;
+            _capsule.center = _standingCapsuleCenter;
+
+            _ctx.IsCrouching = false;
+            return true;
+        }
 
         #endregion
 
@@ -165,17 +216,6 @@ namespace Egress.Scripts.Player.Controller {
                 !_ctx.CoyoteTimer.isFinished;
 
             return grounded || withinCoyoteTime;
-        }
-
-        private bool TryConsumeJumpBuffer() {
-            if (!CanJump())
-                return false;
-
-            if (!_ctx.JumpBuffer.TryConsume())
-                return false;
-
-            ApplyJump();
-            return true;
         }
 
         private void ApplyJump() {
@@ -225,8 +265,11 @@ namespace Egress.Scripts.Player.Controller {
                 desiredDirection.Normalize();
             }
 
-            Vector3 desiredVelocity =
-                desiredDirection * _data.moveSpeed;
+            float targetSpeed = _ctx.IsCrouching
+                ? _data.crouchMoveSpeed
+                : _data.moveSpeed;
+
+            Vector3 desiredVelocity = desiredDirection * targetSpeed;
 
             // Keep current movement tangent to the slope.
             Vector3 currentGroundVelocity = Vector3.ProjectOnPlane(
@@ -528,16 +571,36 @@ namespace Egress.Scripts.Player.Controller {
             out Vector3 point2,
             out float radius) {
 
+            GetCapsulePoints(
+                position,
+                rotation,
+                _capsule.height,
+                _capsule.center,
+                out point1,
+                out point2,
+                out radius
+            );
+        }
+
+        private void GetCapsulePoints(
+            Vector3 position,
+            Quaternion rotation,
+            float capsuleHeight,
+            Vector3 capsuleCenter,
+            out Vector3 point1,
+            out Vector3 point2,
+            out float radius) {
+
             Vector3 scale = _transform.lossyScale;
 
             Vector3 center = position +
-                rotation * Vector3.Scale(_capsule.center, scale);
+                             rotation * Vector3.Scale(capsuleCenter, scale);
 
             radius = _capsule.radius *
-                Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+                     Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
 
             float height = Mathf.Max(
-                _capsule.height * Mathf.Abs(scale.y),
+                capsuleHeight * Mathf.Abs(scale.y),
                 radius * 2f
             );
 
@@ -569,6 +632,45 @@ namespace Egress.Scripts.Player.Controller {
             _ctx.GroundNormal = State.GroundNormal;
             _ctx.GroundPoint = State.GroundPoint;
             _ctx.GroundCollider = State.GroundCollider;
+        }
+        
+        private bool HasStandingClearance() {
+            // No clearance check is needed if we're already standing.
+            if (!_ctx.IsCrouching)
+                return true;
+
+            GetCapsulePoints(_rigidbody.position, _rigidbody.rotation, out Vector3 point1, out _, out float radius);
+
+            Vector3 up = _rigidbody.rotation * Vector3.up;
+
+            // Find the topmost point of the current crouched capsule.
+            Vector3 crouchTop = point1 + up * radius;
+
+            // Calculate how much additional height is needed to stand.
+            float requiredClearance =
+                (_standingCapsuleHeight - _capsule.height) *
+                Mathf.Abs(_transform.lossyScale.y);
+
+            if (requiredClearance <= 0.001f)
+                return true;
+
+            RaycastSensor ceilingSensor = _ctx.CeilingSensor;
+
+            ceilingSensor.SetCastDirection(
+                RaycastSensor.CastDirection.Up
+            );
+
+            ceilingSensor.layerMask = _data.collisionMask;
+            ceilingSensor.castLength = requiredClearance + _data.skinWidth;
+
+            // Start just outside the current capsule.
+            ceilingSensor.SetCastOrigin(
+                crouchTop + up * _data.skinWidth
+            );
+
+            ceilingSensor.Cast();
+
+            return !ceilingSensor.HasDetectedHit();
         }
 
         #endregion

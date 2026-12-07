@@ -66,6 +66,7 @@ namespace Egress.Scripts.Player.Controller {
             }
 
             inputReader.OnJumpEvent += HandleJumpInput;
+            inputReader.OnCrouchEvent += HandleCrouchInput;
             inputReader.Bind();
         }
 
@@ -88,6 +89,12 @@ namespace Egress.Scripts.Player.Controller {
 
             if (_context != null) {
                 _context.LookInput = Vector2.zero;
+            }
+            
+            inputReader.OnCrouchEvent -= HandleCrouchInput;
+
+            if (_context != null) {
+                _context.CrouchHeld = false;
             }
         }
 
@@ -156,6 +163,13 @@ namespace Egress.Scripts.Player.Controller {
 
             _context.JumpBuffer.Set();
         }
+        
+        private void HandleCrouchInput(bool pressed) {
+            if (_context == null)
+                return;
+
+            _context.CrouchHeld = pressed;
+        }
 
         #endregion
 
@@ -167,6 +181,10 @@ namespace Egress.Scripts.Player.Controller {
 
         public void SetFacingDirection(Vector3 direction) {
             _motor?.SetFacingDirection(direction);
+        }
+        
+        public bool TrySetCrouched(bool crouched) {
+            return _motor != null && _motor.TrySetCrouched(crouched);
         }
 
         public bool TryJump() {

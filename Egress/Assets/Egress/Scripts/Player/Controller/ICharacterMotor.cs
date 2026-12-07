@@ -23,5 +23,11 @@ namespace Egress.Scripts.Player.Controller {
         /// Returns false if jumping is currently unavailable.
         /// </summary>
         bool TryJump();
+        
+        /// <summary>
+        /// Requests a change in crouching stance.
+        /// Returns false if the requested stance cannot be applied.
+        /// </summary>
+        bool TrySetCrouched(bool crouched);
     }
 }
