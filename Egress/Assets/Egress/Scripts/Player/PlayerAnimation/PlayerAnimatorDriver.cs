@@ -15,6 +15,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Private Fields
         private Animator _animator;
         private PlayerController _controller;
+        private PlayerCtx Context => _controller.Context;
         
         // Parameters
         private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");

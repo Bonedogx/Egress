@@ -1,5 +1,7 @@
 
+using System;
 using Blackbox.Core.Attributes;
+using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Player.States.Locomotion;
 using UnityEngine;
 
@@ -19,15 +21,9 @@ namespace Egress.Scripts.Player.Controller {
         [SerializeField] private bool drawCollisionCasts = false;
 
         #endregion
-        
-        #region Public Fields
-        
-        public PlayerCtx context;
-        
-        #endregion
 
         #region Private Fields
-
+        private PlayerCtx _context;
         private Rigidbody _rigidbody;
         private CapsuleCollider _capsule;
         private PlayerControllerMotor _motor;
@@ -38,7 +34,14 @@ namespace Egress.Scripts.Player.Controller {
         #region Public Properties
 
         public CharacterMotorState State => _motor != null ? _motor.State : default;
+        public PlayerCtx Context => _context;
 
+        #endregion
+        
+        #region Public Events
+        
+        public event Action<State, State> OnActiveStateChanged;
+        
         #endregion
 
         #region Unity Lifecycle
@@ -53,18 +56,18 @@ namespace Egress.Scripts.Player.Controller {
             _rigidbody = GetComponent<Rigidbody>();
             _capsule = GetComponent<CapsuleCollider>();
 
-            context = new PlayerCtx(
+            _context = new PlayerCtx(
                 data,
                 transform,
                 _rigidbody,
                 _capsule
             );
 
-            _motor = new PlayerControllerMotor(context);
-            context.Motor = _motor;
+            _motor = new PlayerControllerMotor(_context);
+            _context.Motor = _motor;
 
             // Build the HSM after the motor is assigned.
-            _locomotion = new PlayerLocomotionStateMachine(context);
+            _locomotion = new PlayerLocomotionStateMachine(_context);
         }
 
         private void OnEnable() {
@@ -99,15 +102,15 @@ namespace Egress.Scripts.Player.Controller {
 
             _motor?.SetMovementInput(Vector3.zero);
 
-            if (context != null) {
-                context.LookInput = Vector2.zero;
-                context.CrouchHeld = false;
-                context.SprintHeld = false;
+            if (_context != null) {
+                _context.LookInput = Vector2.zero;
+                _context.CrouchHeld = false;
+                _context.SprintHeld = false;
             }
         }
 
         private void OnDestroy() {
-            context?.Dispose();
+            _context?.Dispose();
         }
 
         #endregion
@@ -120,7 +123,7 @@ namespace Egress.Scripts.Player.Controller {
 
             Vector2 moveInput = inputReader.OnMovePoll;
 
-            context.LookInput = inputReader.OnLookPoll;
+            _context.LookInput = inputReader.OnLookPoll;
 
             Vector3 worldMovement = GetCameraRelativeMovement(moveInput);
 
@@ -166,24 +169,24 @@ namespace Egress.Scripts.Player.Controller {
         }
 
         private void HandleJumpInput(bool pressed) {
-            if (!pressed || context == null)
+            if (!pressed || _context == null)
                 return;
 
-            context.JumpBuffer.Set();
+            _context.JumpBuffer.Set();
         }
         
         private void HandleCrouchInput(bool pressed) {
-            if (context == null)
+            if (_context == null)
                 return;
 
-            context.CrouchHeld = pressed;
+            _context.CrouchHeld = pressed;
         }
         
         private void HandleSprintInput(bool pressed) {
-            if (context == null)
+            if (_context == null)
                 return;
 
-            context.SprintHeld = pressed;
+            _context.SprintHeld = pressed;
         }
 
         #endregion
