@@ -39,8 +39,8 @@ namespace Egress.Scripts.Player.Controller {
         #endregion
         
         #region Public Events
-        
-        public event Action<State, State> OnActiveStateChanged;
+
+        public event Action<State, State> OnLocomotionStateChanged;
         
         #endregion
 
@@ -56,18 +56,14 @@ namespace Egress.Scripts.Player.Controller {
             _rigidbody = GetComponent<Rigidbody>();
             _capsule = GetComponent<CapsuleCollider>();
 
-            _context = new PlayerCtx(
-                data,
-                transform,
-                _rigidbody,
-                _capsule
-            );
+            _context = new PlayerCtx(data, transform, _rigidbody, _capsule);
 
             _motor = new PlayerControllerMotor(_context);
             _context.Motor = _motor;
 
             // Build the HSM after the motor is assigned.
             _locomotion = new PlayerLocomotionStateMachine(_context);
+            _locomotion.OnActiveStateChanged += HandleLocomotionStateChanged;
         }
 
         private void OnEnable() {
@@ -110,12 +106,13 @@ namespace Egress.Scripts.Player.Controller {
         }
 
         private void OnDestroy() {
+            if (_locomotion != null) _locomotion.OnActiveStateChanged -= HandleLocomotionStateChanged;
             _context?.Dispose();
         }
 
         #endregion
 
-        #region Input
+        #region Private API
 
         private void ReadInput() {
             if (inputReader == null || _motor == null)
@@ -138,32 +135,19 @@ namespace Egress.Scripts.Player.Controller {
             if (input.sqrMagnitude <= 0.0001f)
                 return Vector3.zero;
 
-            Transform orientation = cameraOrientation != null
-                ? cameraOrientation
-                : transform;
+            Transform orientation = cameraOrientation != null ? cameraOrientation : transform;
 
-            Vector3 forward = Vector3.ProjectOnPlane(
-                orientation.forward,
-                Vector3.up
-            );
+            Vector3 forward = Vector3.ProjectOnPlane(orientation.forward, Vector3.up);
 
             if (forward.sqrMagnitude <= 0.0001f) {
-                forward = Vector3.ProjectOnPlane(
-                    transform.forward,
-                    Vector3.up
-                );
+                forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
             }
 
             forward.Normalize();
 
-            Vector3 right = Vector3.Cross(
-                Vector3.up,
-                forward
-            ).normalized;
+            Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
 
-            Vector3 direction =
-                forward * input.y +
-                right * input.x;
+            Vector3 direction = forward * input.y + right * input.x;
 
             return Vector3.ClampMagnitude(direction, 1f);
         }
@@ -187,6 +171,10 @@ namespace Egress.Scripts.Player.Controller {
                 return;
 
             _context.SprintHeld = pressed;
+        }
+        
+        private void HandleLocomotionStateChanged(State previousState, State currentState) {
+            OnLocomotionStateChanged?.Invoke(previousState, currentState);
         }
 
         #endregion

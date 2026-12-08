@@ -36,10 +36,7 @@ namespace Egress.Scripts.Player.States.Locomotion {
             State previousState = _lastActiveState;
             _lastActiveState = currentState;
 
-            OnActiveStateChanged?.Invoke(
-                previousState,
-                currentState
-            );
+            OnActiveStateChanged?.Invoke(previousState, currentState);
         }
     }
 }
