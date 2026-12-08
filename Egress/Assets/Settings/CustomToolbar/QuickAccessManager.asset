@@ -13,25 +13,51 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: Blackbox
+  - displayName: Blend Tree
     scenePath: 
-  - displayName: Blackbox
+  - displayName: mixamo.com
     scenePath: 
-  - displayName: LedgeDetector
+  - displayName: walk right
     scenePath: 
-  - displayName: Movement
+  - displayName: walk left
     scenePath: 
-  - displayName: Runtime
+  - displayName: walk forward right
     scenePath: 
-  - displayName: Core
+  - displayName: walk forward left
     scenePath: 
-  - displayName: Blackbox
+  - displayName: walk forward
     scenePath: 
-  - displayName: Player
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: PlayerMovementInput
+  - displayName: walk crouching right
     scenePath: 
-  - displayName: PlayerMovementInput
+  - displayName: walk crouching left
     scenePath: 
-  - displayName: Input
+  - displayName: walk crouching forward right
+    scenePath: 
+  - displayName: walk crouching forward left
+    scenePath: 
+  - displayName: Pro Rifle Pack
+    scenePath: 
+  - displayName: Other Pack
+    scenePath: 
+  - displayName: Locomotion Pack
+    scenePath: 
+  - displayName: Base Layer
+    scenePath: 
+  - displayName: idle (5)
+    scenePath: 
+  - displayName: idle (4)
+    scenePath: 
+  - displayName: idle (3)
+    scenePath: 
+  - displayName: idle (2)
+    scenePath: 
+  - displayName: idle
+    scenePath: 
+  - displayName: hard landing
+    scenePath: 
+  - displayName: FallingToRoll
+    scenePath: 
+  - displayName: falling idle
+    scenePath: 
+  - displayName: crouched sneaking right
     scenePath: 

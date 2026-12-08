@@ -19,14 +19,17 @@ MonoBehaviour:
   moveSpeed: 5
   groundAcceleration: 25
   airAcceleration: 8
+  sprintSpeed: 7.5
+  crouchHeight: 1.1
+  crouchMoveSpeed: 2.5
   rotationSpeed: 720
   jumpHeight: 1.5
   gravity: -25
   terminalVelocity: 40
   slopeLimit: 50
-  groundProbeDistance: 0.2
+  groundProbeDistance: 0.1
   skinWidth: 0.02
   collisionMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 192
   maxCollisionIterations: 3

@@ -303,9 +303,17 @@ namespace Egress.Scripts.Player.Controller {
                 desiredDirection.Normalize();
             }
 
-            float targetSpeed = _ctx.IsCrouching
-                ? _data.crouchMoveSpeed
-                : _data.moveSpeed;
+            float targetSpeed;
+
+            if (_ctx.IsCrouching) {
+                targetSpeed = _data.crouchMoveSpeed;
+            }
+            else if (_ctx.IsSprinting) {
+                targetSpeed = _data.sprintSpeed;
+            }
+            else {
+                targetSpeed = _data.moveSpeed;
+            }
 
             Vector3 desiredVelocity = desiredDirection * targetSpeed;
 
