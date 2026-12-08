@@ -9,8 +9,8 @@ namespace Egress.Scripts.Player.Controller {
     /// Shared runtime context for the player controller and its HSM states.
     /// Holds references, runtime values, input buffers, timers and sensors.
     /// </summary>
-    public sealed class PlayerCtx : IDisposable {
-
+    [Serializable]
+    public class PlayerCtx : IDisposable {
         #region References
 
         public PlayerControllerData Data { get; }
