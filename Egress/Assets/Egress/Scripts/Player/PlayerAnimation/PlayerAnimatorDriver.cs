@@ -1,68 +1,143 @@
+
+using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Player.Controller;
-using JetBrains.Annotations;
+using Egress.Scripts.Player.States.Locomotion;
 using UnityEngine;
 
 namespace Egress.Scripts.Player.PlayerAnimation {
-    public class PlayerAnimatorDriver : MonoBehaviour{
+    [RequireComponent(typeof(PlayerAnimationPlayer))]
+    public class PlayerAnimatorDriver : MonoBehaviour {
         #region Inspector Fields
 
-        [SerializeField] private float crossFadeDuration = 0.25f;
-        [SerializeField] private float movementDamping = 0.1f;
-        [SerializeField] private float verticalVelocityDamping = 0.05f;
+        [SerializeField, Min(0f)]
+        private float crossFadeDuration = 0.25f;
 
         #endregion
-        
+
         #region Private Fields
-        private Animator _animator;
+
         private PlayerController _controller;
+        private PlayerAnimationPlayer _animationPlayer;
+
+        private State _activeState;
+
         private PlayerCtx Context => _controller.Context;
-        
-        // Parameters
-        private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
-        private static readonly int MoveXHash = Animator.StringToHash("MoveX");
-        private static readonly int MoveYHash = Animator.StringToHash("MoveY");
-        
-        //Lose Animations
-        private static readonly int Idle1Hash = Animator.StringToHash("Idle1");
-        private static readonly int Idle2Hash = Animator.StringToHash("Idle2");
-        private static readonly int Idle3Hash = Animator.StringToHash("Idle3");
-        private static readonly int WallMantleHash = Animator.StringToHash("WallMantle");
-        private static readonly int VaultingJump1Hash = Animator.StringToHash("VaultingJump1");
-        private static readonly int VaultingJump2Hash = Animator.StringToHash("VaultingJump2");
-        private static readonly int RunToStopHash = Animator.StringToHash("RunToStop");
-        private static readonly int QuickRollHash = Animator.StringToHash("QuickRoll");
-        private static readonly int DropKickHash = Animator.StringToHash("DropKick");
-        private static readonly int FlipKickHash = Animator.StringToHash("FlipKick");
-        private static readonly int WallKickHash = Animator.StringToHash("WallKick");
-        private static readonly int FlyingPunchHash = Animator.StringToHash("FlyingPunch");
-        private static readonly int InvertedDoubleKick = Animator.StringToHash("InvertedDoubleKick");
-        private static readonly int SwimmingHash = Animator.StringToHash("Swimming");
-        private static readonly int SpinFlipKickHash = Animator.StringToHash("SpinFlipKick");
-        private static readonly int FallingToStopHash = Animator.StringToHash("FallingToStop");
-        private static readonly int FallingToRollHash = Animator.StringToHash("FallingToRoll");
-        private static readonly int CrouchCoverToStandingHash = Animator.StringToHash("CrouchCoverToStanding");
-        private static readonly int StandingCoverToStandingHash = Animator.StringToHash("StandingCoverToStanding");
-        private static readonly int FallingIdleHash = Animator.StringToHash("FallingIdle");
-        private static readonly int JumpingUpHash = Animator.StringToHash("JumpingUp");
-        
-        // Blend Trees
-        private static readonly int MoveBlendTreeHash = Animator.StringToHash("Base Layer.Move Blend Tree");
-        private static readonly int CrouchCoverBlendTreeHash = Animator.StringToHash("Base Layer.Crouch Cover Blend Tree");
-        private static readonly int StandingCoverBlendTreeHash = Animator.StringToHash("Base Layer.Standing Cover Blend Tree");
 
         #endregion
-        
+
         #region Unity Lifecycle
 
         private void Awake() {
-            _animator = GetComponent<Animator>();
             _controller = GetComponentInParent<PlayerController>();
+            _animationPlayer = GetComponent<PlayerAnimationPlayer>();
+
+            if (_controller == null) {
+                Debug.LogError(
+                    "PlayerController could not be found.",
+                    this
+                );
+
+                enabled = false;
+                return;
+            }
+
+            if (_animationPlayer == null) {
+                Debug.LogError(
+                    "PlayerAnimationPlayer could not be found.",
+                    this
+                );
+
+                enabled = false;
+            }
+        }
+
+        private void OnEnable() {
+            if (_controller == null)
+                return;
+
+            _controller.OnLocomotionStateChanged += HandleStateChanged;
+        }
+
+        private void OnDisable() {
+            if (_controller != null) {
+                _controller.OnLocomotionStateChanged -= HandleStateChanged;
+            }
+
+            _activeState = null;
         }
 
         private void Update() {
-            
+            UpdateCrouchAnimation();
         }
-        
+
+        #endregion
+
+        #region State Handling
+
+        private void HandleStateChanged(
+            State previousState,
+            State currentState
+        ) {
+            if (currentState == null)
+                return;
+
+            _activeState = currentState;
+
+            PlayStateAnimation(currentState);
+        }
+
+        private void PlayStateAnimation(State state) {
+            if (state is IdleState) {
+                Play(PlayerAnimationId.Idle);
+            }
+            else if (state is MovingState) {
+                Play(PlayerAnimationId.Walk);
+            }
+            else if (state is SprintingState) {
+                Play(PlayerAnimationId.Run);
+            }
+            else if (state is CrouchingState) {
+                PlayCrouchAnimation();
+            }
+            else if (state is RisingState) {
+                Play(PlayerAnimationId.JumpStart);
+            }
+            else if (state is FallingState) {
+                Play(PlayerAnimationId.FallLoop);
+            }
+        }
+
+        #endregion
+
+        #region Animation Selection
+
+        private void UpdateCrouchAnimation() {
+            if (!(_activeState is CrouchingState))
+                return;
+
+            PlayCrouchAnimation();
+        }
+
+        private void PlayCrouchAnimation() {
+            bool isMoving = Context.MoveInput.sqrMagnitude > 0.0001f;
+
+            Play(
+                isMoving
+                    ? PlayerAnimationId.CrouchWalk
+                    : PlayerAnimationId.CrouchIdle
+            );
+        }
+
+        private void Play(PlayerAnimationId animationId) {
+            if (_animationPlayer == null)
+                return;
+
+            _animationPlayer.Play(
+                animationId,
+                crossFadeDuration
+            );
+        }
+
         #endregion
     }
 }

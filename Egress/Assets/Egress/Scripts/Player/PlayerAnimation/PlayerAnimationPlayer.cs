@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.Animations;
+using UnityEngine.Animations.Rigging;
 using UnityEngine.Playables;
 
 namespace Egress.Scripts.Player.PlayerAnimation {
@@ -20,6 +21,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Private Fields
 
         private Animator _animator;
+        private RigBuilder _rigBuilder;
 
         private PlayableGraph _graph;
         private AnimationMixerPlayable _mixer;
@@ -51,6 +53,12 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         private void Awake() {
             _animator = GetComponent<Animator>();
+            _rigBuilder = GetComponent<RigBuilder>();
+
+            if (_rigBuilder == null) {
+                Debug.LogError("RigBuilder is missing from the Animator GameObject.", this);
+                return;
+            }
 
             if (disableRootMotion)
                 _animator.applyRootMotion = false;
@@ -60,9 +68,18 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             CreateGraph();
         }
 
-        private void Update() {
+        private void LateUpdate() {
+            if (!_graph.IsValid())
+                return;
+
             UpdateCrossFade(Time.deltaTime);
             UpdateLooping();
+
+            // Push target and constraint changes into the animation stream.
+            _rigBuilder.SyncLayers();
+
+            // Evaluate the animation and IK graph once.
+            _graph.Evaluate(Time.deltaTime);
         }
 
         private void OnDisable() {
@@ -78,18 +95,32 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Graph
 
         private void CreateGraph() {
-            if (_graph.IsValid() || _animator == null)
+            if (_graph.IsValid() || _animator == null || _rigBuilder == null)
                 return;
 
+            // Prevent RigBuilder from managing a separate animation graph.
+            _rigBuilder.enabled = false;
+
             _graph = PlayableGraph.Create("Player Animation Graph");
-            _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+            _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
 
             _mixer = AnimationMixerPlayable.Create(_graph, 2, true);
 
-            AnimationPlayableOutput output = 
-                AnimationPlayableOutput.Create(_graph, "Player Animation Output", _animator);
+            AnimationPlayableOutput output =
+                AnimationPlayableOutput.Create(
+                    _graph,
+                    "Player Animation Output",
+                    _animator
+                );
 
             output.SetSourcePlayable(_mixer);
+
+            // Append the Animation Rigging nodes to our existing graph.
+            if (!_rigBuilder.Build(_graph)) {
+                Debug.LogError("Failed to build Animation Rigging into Player Animation Graph.", this);
+                _graph.Destroy();
+                return;
+            }
 
             _graph.Play();
         }

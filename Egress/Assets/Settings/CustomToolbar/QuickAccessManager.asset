@@ -13,51 +13,43 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: Blend Tree
-    scenePath: 
-  - displayName: mixamo.com
-    scenePath: 
-  - displayName: walk right
-    scenePath: 
-  - displayName: walk left
-    scenePath: 
-  - displayName: walk forward right
-    scenePath: 
-  - displayName: walk forward left
-    scenePath: 
-  - displayName: walk forward
-    scenePath: 
-  - displayName: walk crouching right
-    scenePath: 
-  - displayName: walk crouching left
-    scenePath: 
-  - displayName: walk crouching forward right
-    scenePath: 
-  - displayName: walk crouching forward left
-    scenePath: 
-  - displayName: Pro Rifle Pack
-    scenePath: 
-  - displayName: Other Pack
-    scenePath: 
-  - displayName: Locomotion Pack
-    scenePath: 
-  - displayName: Base Layer
-    scenePath: 
-  - displayName: idle (5)
-    scenePath: 
-  - displayName: idle (4)
-    scenePath: 
-  - displayName: idle (3)
-    scenePath: 
-  - displayName: idle (2)
-    scenePath: 
-  - displayName: idle
-    scenePath: 
-  - displayName: hard landing
-    scenePath: 
-  - displayName: FallingToRoll
-    scenePath: 
-  - displayName: falling idle
-    scenePath: 
-  - displayName: crouched sneaking right
-    scenePath: 
+  - displayName: LeftKneeHint
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: LeftFootTarget
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: RightFootIK
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: LeftFootIK
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Alpha_Surface
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Player
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Stairs
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Brush
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: RightKneeHint
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Brush
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Stairs (1)
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Player
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: TestAnimation (1)
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: TestAnimation
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Y Bot
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: RightFootIK
+    scenePath: Assets/Egress/Scenes/GYM.unity
