@@ -1,225 +1,158 @@
-
-using System;
 using Blackbox.Core.Attributes;
+using Blackbox.Runtime.Services.Service_Locator;
 using Blackbox.Runtime.StateMachines.HSM.Core;
-using Egress.Scripts.Player.States.Locomotion;
+using Egress.Scripts.Player.States;
+using SkunkWorks.Runtime;
 using UnityEngine;
 
 namespace Egress.Scripts.Player.Controller {
-    [RequireComponent(typeof(Rigidbody))]
-    [RequireComponent(typeof(CapsuleCollider))]
-    public class PlayerController : MonoBehaviour, ICharacterMotor {
+    [RequireComponent(typeof(CapsuleCollider), typeof(Rigidbody))]
+    public class PlayerController : MonoBehaviour {
         #region Inspector Fields
-
+        [Title("Player Controller")]
         [Header("References")]
-        [SerializeField] private PlayerControllerData data;
+        [Tooltip("Input reader Scriptable Object")]
+        [Required("Assign Input SO here!")]
         [SerializeField] private PlayerInputReader inputReader;
-        [SerializeField] private Transform cameraOrientation;
-        
-        [Header("Debug")]
-        [SerializeField] private bool drawControllerGizmos = true;
-        [SerializeField] private bool drawCollisionCasts = false;
 
+        [Required("Assign Controller Data SO here!")]
+        [Tooltip("Player Controller Data Scriptable Object")]
+        [SerializeField] private PlayerControllerData data;
+
+        [Tooltip("Transform the player faces and moves relative to (the Main Camera). Falls back to Camera.main.")]
+        [SerializeField] private Transform orientation;
+
+        [Header("Capsule Followers (optional)")]
+        [Tooltip("Eye-height child that the camera tracks. Moves down when the capsule shrinks.")]
+        [SerializeField] private Transform cameraTarget;
+        [Tooltip("Visible capsule mesh (a default Unity capsule, child of the player). Scaled to match the collider. " +
+                 "Its own collider is removed at startup: a second collider scaled every step pushes the body off the ground.")]
+        [SerializeField] private Transform capsuleVisual;
+
+        [Header("Debug")]
+        [Tooltip("Read-only: the active state path, root to leaf.")]
+        [SerializeField, ReadOnly] private string currentState;
+        [Tooltip("Logs a warning with capsule numbers every time the ground is lost without a jump or dive.")]
+        [SerializeField] private bool logUnexpectedGroundLoss;
         #endregion
 
         #region Private Fields
-        private PlayerCtx _context;
-        private Rigidbody _rigidbody;
-        private CapsuleCollider _capsule;
-        private PlayerControllerMotor _motor;
-        
-        private PlayerLocomotionStateMachine _locomotion;
-        #endregion
-
-        #region Public Properties
-
-        public CharacterMotorState State => _motor != null ? _motor.State : default;
-        public PlayerCtx Context => _context;
-
-        #endregion
-        
-        #region Public Events
-
-        public event Action<State, State> OnLocomotionStateChanged;
-        
+        public PlayerCtx _ctx;
+        private StateMachine _machine;
+        private State _lastLeaf;
+        private bool _wasGrounded;
         #endregion
 
         #region Unity Lifecycle
-
         private void Awake() {
-            if (data == null) {
-                Debug.LogError("PlayerControllerData is missing.", this);
-                enabled = false;
-                return;
+            var rb = GetComponent<Rigidbody>();
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.useGravity = true; // Unity gravity; PlayerMotor only adds the extra fall gravity
+
+            // The visual is only a picture. A collider on it becomes part of the Rigidbody and fights the real capsule.
+            if (capsuleVisual != null) {
+                foreach (Collider c in capsuleVisual.GetComponentsInChildren<Collider>()) Destroy(c);
             }
 
-            _rigidbody = GetComponent<Rigidbody>();
-            _capsule = GetComponent<CapsuleCollider>();
-
-            _context = new PlayerCtx(data, transform, _rigidbody, _capsule);
-
-            _motor = new PlayerControllerMotor(_context);
-            _context.Motor = _motor;
-
-            // Build the HSM after the motor is assigned.
-            _locomotion = new PlayerLocomotionStateMachine(_context);
-            _locomotion.OnActiveStateChanged += HandleLocomotionStateChanged;
+            Transform cam = orientation != null ? orientation : Camera.main.transform;
+            _ctx = new PlayerCtx(this, data, rb, GetComponent<CapsuleCollider>(), cam) {
+                CameraTarget = cameraTarget,
+                CapsuleVisual = capsuleVisual
+            };
+            _ctx.Motor.SnapCapsule(); // height + center correct from frame one
+            _machine = new StateMachineBuilder(new PlayerRoot(_ctx)).Build();
         }
 
         private void OnEnable() {
-            if (inputReader == null) {
-                Debug.LogError("PlayerInputReader is missing.", this);
-                return;
-            }
-
-            inputReader.OnJumpEvent += HandleJumpInput;
-            inputReader.OnCrouchEvent += HandleCrouchInput;
-            inputReader.OnSprintEvent += HandleSprintInput;
             inputReader.Bind();
+            inputReader.OnJumpEvent += OnJump;
+            inputReader.OnCrouchEvent += OnCrouch;
+            inputReader.OnSprintEvent += OnSprint;
+        }
+
+        private void Start() {
+            _ctx.UpdateSensors(); // so the machine starts in Grounded or Airborne correctly
+            _machine.Start();
+            UpdateDebugState();
+            ServiceLocator.Global.Register(this);
         }
 
         private void Update() {
-            ReadInput();
-            _locomotion?.Tick(Time.deltaTime);
+            _ctx.MoveInput = inputReader.OnMovePoll;
         }
 
         private void FixedUpdate() {
-            _motor?.Tick(Time.fixedDeltaTime);
+            float dt = Time.fixedDeltaTime;
+
+            _ctx.UpdateSensors();
+            CheckGroundLoss();
+            _ctx.Motor.FaceCamera();
+            _machine.Tick(dt);
+            _ctx.Motor.ResizeCapsule(dt); // after the tick, so a state's new target height applies this same step
+            UpdateDebugState();
         }
 
         private void OnDisable() {
-            if (inputReader != null) {
-                inputReader.OnJumpEvent -= HandleJumpInput;
-                inputReader.OnCrouchEvent -= HandleCrouchInput;
-                inputReader.OnSprintEvent -= HandleSprintInput;
-
-                inputReader.UnBind();
-            }
-
-            _motor?.SetMovementInput(Vector3.zero);
-
-            if (_context != null) {
-                _context.LookInput = Vector2.zero;
-                _context.CrouchHeld = false;
-                _context.SprintHeld = false;
-            }
+            inputReader.OnJumpEvent -= OnJump;
+            inputReader.OnCrouchEvent -= OnCrouch;
+            inputReader.OnSprintEvent -= OnSprint;
+            inputReader.UnBind();
         }
 
-        private void OnDestroy() {
-            if (_locomotion != null) _locomotion.OnActiveStateChanged -= HandleLocomotionStateChanged;
-            _context?.Dispose();
-        }
-
+        private void OnDestroy() => _ctx?.Dispose();
         #endregion
 
-        #region Private API
-
-        private void ReadInput() {
-            if (inputReader == null || _motor == null)
-                return;
-
-            Vector2 moveInput = inputReader.OnMovePoll;
-
-            _context.LookInput = inputReader.OnLookPoll;
-
-            Vector3 worldMovement = GetCameraRelativeMovement(moveInput);
-
-            _motor.SetMovementInput(worldMovement);
-
-            if (worldMovement.sqrMagnitude > 0.0001f) {
-                _motor.SetFacingDirection(worldMovement);
-            }
-        }
-
-        private Vector3 GetCameraRelativeMovement(Vector2 input) {
-            if (input.sqrMagnitude <= 0.0001f)
-                return Vector3.zero;
-
-            Transform orientation = cameraOrientation != null ? cameraOrientation : transform;
-
-            Vector3 forward = Vector3.ProjectOnPlane(orientation.forward, Vector3.up);
-
-            if (forward.sqrMagnitude <= 0.0001f) {
-                forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
-            }
-
-            forward.Normalize();
-
-            Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
-
-            Vector3 direction = forward * input.y + right * input.x;
-
-            return Vector3.ClampMagnitude(direction, 1f);
-        }
-
-        private void HandleJumpInput(bool pressed) {
-            if (!pressed || _context == null)
-                return;
-
-            _context.JumpBuffer.Set();
-        }
-        
-        private void HandleCrouchInput(bool pressed) {
-            if (_context == null)
-                return;
-
-            _context.CrouchHeld = pressed;
-        }
-        
-        private void HandleSprintInput(bool pressed) {
-            if (_context == null)
-                return;
-
-            _context.SprintHeld = pressed;
-        }
-        
-        private void HandleLocomotionStateChanged(State previousState, State currentState) {
-            OnLocomotionStateChanged?.Invoke(previousState, currentState);
-        }
-
+        #region Public API
+        public void SetDead(bool dead) => _ctx.IsDead = dead;
         #endregion
 
-        #region ICharacterMotor
+        #region Input
+        private void OnSprint(bool held) => _ctx.SprintHeld = held;
 
-        public void SetMovementInput(Vector3 direction) {
-            _motor?.SetMovementInput(direction);
+        private void OnJump(bool held) {
+            _ctx.JumpHeld = held;
+            if (held) _ctx.JumpBuffer.Set();
         }
 
-        public void SetFacingDirection(Vector3 direction) {
-            _motor?.SetFacingDirection(direction);
+        private void OnCrouch(bool held) {
+            _ctx.CrouchHeld = held;
+            if (held) _ctx.CrouchBuffer.Set();
         }
-        
-        public bool TrySetCrouched(bool crouched) {
-            return _motor != null && _motor.TrySetCrouched(crouched);
-        }
-
-        public bool TryJump() {
-            return _motor != null && _motor.TryJump();
-        }
-
         #endregion
-        
+
         #region Debug
-        
-        private void OnDrawGizmosSelected() {
-            if (!drawControllerGizmos)
-                return;
-
-            _motor?.DrawGizmos(drawCollisionCasts);
-
-            // Forward sensor is configured but isn't currently used
-            // by the motor, so show it as a reference probe.
-            if (data != null) {
-                Gizmos.color = Color.gray;
-
-                Vector3 origin = transform.position;
-                Vector3 end = origin + transform.forward * data.forwardProbeDistance;
-
-                Gizmos.DrawLine(origin, end);
-                Gizmos.DrawWireSphere(end, 0.035f);
+        // Turn on "Log Unexpected Ground Loss" and crouch / slide. The line tells you which of the usual suspects it is:
+        //  - capBottomAboveFeet not ~0       -> collider height/center don't match the pivot
+        //  - rayHit=False with vy ~ 0        -> the ray genuinely misses (mask / origin / length)
+        //  - rayHit=True                     -> slope check (slope above Max Slope Angle) or the ground lock
+        private void CheckGroundLoss() {
+            bool grounded = _ctx.IsGrounded;
+            if (logUnexpectedGroundLoss && _wasGrounded && !grounded && !_ctx.GroundLockTimer.isRunning) {
+                CapsuleCollider cap = _ctx.CapCollider;
+                Debug.LogWarning(
+                    $"[Ground lost] state={currentState} capH={cap.height:F2} capCenterY={cap.center.y:F2} " +
+                    $"capBottomAboveFeet={cap.bounds.min.y - transform.position.y:F3} vy={_ctx.Velocity.y:F2} " +
+                    $"rayHit={_ctx.GroundSensor.HasDetectedHit()} slope={_ctx.SlopeAngle:F1}", this);
             }
+            _wasGrounded = grounded;
         }
-        
+
+        // Only rebuilds the string when the active leaf changes, so it costs nothing on a normal frame.
+        private void UpdateDebugState() {
+            State leaf = _machine.Root.Leaf();
+            if (leaf == _lastLeaf) return;
+            _lastLeaf = leaf;
+
+            // PathToRoot walks leaf -> root, so prepend to end up with root -> leaf.
+            string path = string.Empty;
+            foreach (State state in leaf.PathToRoot()) {
+                string name = state.GetType().Name.Replace("State", string.Empty);
+                path = path.Length == 0 ? name : name + " > " + path;
+            }
+
+            currentState = path;
+        }
         #endregion
     }
 }

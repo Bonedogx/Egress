@@ -9,27 +9,72 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6d178e473ec745118216d30342add349, type: 3}
+  m_Script: {fileID: 11500000, guid: abff11bdf29b41e0975c4de9b99c61e7, type: 3}
   m_Name: PlayerControllerData
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.Controller.PlayerControllerData
-  jumpBufferTime: 0.12
+  walkSpeed: 5
+  sprintSpeed: 12
+  crouchSpeed: 3
+  acceleration: 50
+  deceleration: 60
+  moveDeadzone: 0.1
+  aimingSpeedMultiplier: 0.7
+  momentumDecay: 8
+  overspeedTolerance: 0.5
+  maxMomentumSpeed: 18
+  airAcceleration: 25
+  airWishSpeed: 6
+  jumpHeight: 1.2
+  fallGravityMultiplier: 1.6
+  terminalVelocity: 50
+  jumpCutMultiplier: 0.5
   coyoteTime: 0.12
-  forwardProbeDistance: 0.75
-  ceilingProbeDistance: 0.3
-  moveSpeed: 5
-  groundAcceleration: 25
-  airAcceleration: 8
-  sprintSpeed: 7.5
-  crouchHeight: 1.1
-  crouchMoveSpeed: 2.5
-  rotationSpeed: 720
-  jumpHeight: 1.5
-  gravity: -25
-  terminalVelocity: 40
-  slopeLimit: 50
-  groundProbeDistance: 0.1
-  skinWidth: 0.02
-  collisionMask:
+  jumpBufferTime: 0.12
+  jumpGroundLockTime: 0.1
+  crouchBufferTime: 0.12
+  slideMinEntrySpeed: 5.5
+  slideSpeed: 8
+  slideAcceleration: 60
+  slideDeceleration: 20
+  slideTime: 1.75
+  maxSlideSpeed: 14
+  slideMinSlopeAngle: 6
+  slideSlopeAcceleration: 2.5
+  slideSteerSpeed: 60
+  slideMinSpeed: 2.5
+  slideCooldown: 0.4
+  diveFromSprint: 0
+  diveMinEntrySpeed: 8
+  diveSpeed: 30
+  diveUpSpeed: 3
+  diveDownSpeed: 6
+  diveAirControl: 0.1
+  diveMinAirTime: 0.15
+  diveSkidDeceleration: 30
+  diveRecoveryTime: 0.5
+  mantleMinHeight: 0.6
+  mantleMaxHeight: 1.9
+  mantleReach: 0.6
+  mantleDuration: 0.5
+  mantleRiseFraction: 0.6
+  standHeight: 2
+  crouchHeight: 1
+  eyeOffsetFromTop: 0.15
+  proneHeight: 0.7
+  capsuleResizeSpeed: 8
+  groundMask:
     serializedVersion: 2
-    m_Bits: 192
-  maxCollisionIterations: 3
+    m_Bits: 4294967295
+  groundCheckStartHeight: 0.3
+  groundCheckTolerance: 0.1
+  maxSlopeAngle: 50
+  groundGraceTime: 0.05
+  headMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  headCheckSkin: 0.05
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  wallCheckHeight: 0.9
+  wallCheckDistance: 0.3
