@@ -1,76 +1,120 @@
-using System;
+
+using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Player.Controller;
-using TMPro;
+using Egress.Scripts.Player.States;
 using UnityEngine;
 
 namespace Egress.Scripts.Player.PlayerAnimation {
     [RequireComponent(typeof(Animator))]
     public class PlayerAnimationDriver : MonoBehaviour {
         #region Inspector Fields
-        
+
         [SerializeField] private float crossFadeDuration = 0.2f;
-        
+        [SerializeField] private float movementDampTime = 0.1f;
+
         #endregion
-        
+
         #region Private Fields
 
         private Animator _animator;
         private PlayerController _playerController;
+        private PlayerCtx _ctx;
+
+        private State _lastState;
+
         #endregion
-        
+
         #region Animation Hashes
 
-        private int MoveBlendHash = Animator.StringToHash("Base Layer.Move Blend Tree");
-        private int Idle1Hash = Animator.StringToHash("Idle1");
-        private int Idle2Hash = Animator.StringToHash("Idle2");
-        private int Idle3Hash = Animator.StringToHash("Idle3");
-        private int WallMantleHash = Animator.StringToHash("WallMantle");
-        private int VaultingJump1Hash = Animator.StringToHash("VaultingJump1");
-        private int VaultingJump2Hash = Animator.StringToHash("VaultingJump2");
-        private int VaultingJump3Hash = Animator.StringToHash("VaultingJump3");
-        private int RunToStop = Animator.StringToHash("RunToStop");
-        private int QuickRollHash = Animator.StringToHash("QuickRoll");
-        private int DropKickHash = Animator.StringToHash("DropKick");
-        private int FlipKickHash = Animator.StringToHash("FlipKick");
-        private int WallKickHash = Animator.StringToHash("WallKick");
-        private int FlyingPunchHash = Animator.StringToHash("FlyingPunch");
-        private int InvertedDoubleKickHash = Animator.StringToHash("InvertedDoubleKick");
-        private int SwimmingHash = Animator.StringToHash("Swimming");
-        private int SpinFlipKickHash = Animator.StringToHash("SpinFlipKick");
-        private int FallingToStop = Animator.StringToHash("FallingToStop");
-        private int CrouchCoverToStandingHash = Animator.StringToHash("CrouchCoverToStanding");
-        private int StandingCoverToStandingHash = Animator.StringToHash("StandingCoverToStanding");
-        private int FallingIdleHash = Animator.StringToHash("FallingIdle");
-        private int JumpingUpHash = Animator.StringToHash("JumpingUp");
+        private static readonly int MoveBlendHash = Animator.StringToHash("Base Layer.Move Blend Tree");
+        private static readonly int JumpingUpHash = Animator.StringToHash("Base Layer.JumpingUp");
+        private static readonly int FallingIdleHash = Animator.StringToHash("Base Layer.FallingIdle");
+        private static readonly int WallMantleHash = Animator.StringToHash("Base Layer.WallMantle");
+        private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
+        private static readonly int MoveXHash = Animator.StringToHash("MoveX");
+        private static readonly int MoveYHash = Animator.StringToHash("MoveY");
+
         #endregion
-        
+
         #region Unity Lifecycle
 
         private void Awake() {
             _animator = GetComponent<Animator>();
-        }
 
-        private void Start() {
             _playerController = GetComponentInParent<PlayerController>();
-            CrossFadeTo(Idle1Hash);
+
+            if (_playerController == null) {
+                Debug.LogError("PlayerAnimationDriver requires a PlayerController in its parent hierarchy.", this);
+
+                enabled = false;
+                return;
+            }
+
+            _ctx = _playerController._ctx;
         }
 
         private void Update() {
-            
+            UpdateMovementParameters();
+            UpdateStateAnimation();
         }
+
         #endregion
-        
-        #region Private API
+
+        #region Movement
+
+        private void UpdateMovementParameters() {
+            if (_ctx == null)
+                return;
+
+            Vector2 input = _ctx.MoveInput;
+
+            _animator.SetFloat(MoveXHash, input.x, movementDampTime, Time.deltaTime);
+
+            _animator.SetFloat(MoveYHash, input.y, movementDampTime, Time.deltaTime);
+
+            float normalizedSpeed = Mathf.Clamp01(_ctx.HorizontalSpeed / _ctx.Data.sprintSpeed);
+
+            _animator.SetFloat(MoveSpeedHash, normalizedSpeed, movementDampTime, Time.deltaTime);
+        }
+
+        #endregion
+
+        #region State Animation
+
+        private void UpdateStateAnimation() {
+            State currentState = _playerController.CurrentState;
+
+            if (currentState == null || currentState == _lastState)
+                return;
+
+            _lastState = currentState;
+
+            HandleStateChanged(currentState);
+        }
+
+        private void HandleStateChanged(State state) {
+            if (state is WalkingState || state is SprintingState) {
+                CrossFadeTo(MoveBlendHash);
+            }
+            else if (state is JumpingState) {
+                CrossFadeTo(JumpingUpHash);
+            }
+            else if (state is FallingState) {
+                CrossFadeTo(FallingIdleHash);
+            }
+            else if (state is MantlingState) {
+                CrossFadeTo(WallMantleHash);
+            }
+        }
+
+        #endregion
+
+        #region Animation Playback
 
         private void CrossFadeTo(int animationHash) {
             _animator.CrossFade(animationHash, crossFadeDuration);
-            
         }
 
-        private void PlayClip(int clipHash) {
-            _animator.Play(clipHash);
-        }
-        
         #endregion
     }
 }

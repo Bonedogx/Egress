@@ -2,7 +2,6 @@ using Blackbox.Core.Attributes;
 using Blackbox.Runtime.Services.Service_Locator;
 using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Player.States;
-using SkunkWorks.Runtime;
 using UnityEngine;
 
 namespace Egress.Scripts.Player.Controller {
@@ -104,6 +103,8 @@ namespace Egress.Scripts.Player.Controller {
         #endregion
 
         #region Public API
+        public State CurrentState => _machine?.Root.Leaf();
+        
         public void SetDead(bool dead) => _ctx.IsDead = dead;
         #endregion
 

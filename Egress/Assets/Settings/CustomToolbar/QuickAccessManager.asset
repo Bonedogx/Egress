@@ -13,43 +13,39 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: LeftKneeHint
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: LeftFootTarget
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: RightFootIK
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: LeftFootIK
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Y Bot
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Alpha_Surface
-    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Wall Run
+    scenePath: 
+  - displayName: WallMantle
+    scenePath: 
+  - displayName: jumping up
+    scenePath: 
+  - displayName: Action Adventure Pack
+    scenePath: 
+  - displayName: YBot
+    scenePath: 
+  - displayName: Animation
+    scenePath: 
+  - displayName: Art
+    scenePath: 
   - displayName: Player
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Stairs
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Brush
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: RightKneeHint
-    scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: Y Bot
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Brush
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Stairs (1)
+  - displayName: CameraTarget
     scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: Player
     scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: Y Bot
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: TestAnimation (1)
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Y Bot
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: TestAnimation
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Y Bot
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: RightFootIK
-    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: PlayerAnimationDriver
+    scenePath: 
+  - displayName: PlayerAnimation
+    scenePath: 
+  - displayName: Player
+    scenePath: 
+  - displayName: Scripts
+    scenePath: 
+  - displayName: Egress
+    scenePath: 
+  - displayName: PlayerControllerData
+    scenePath: 

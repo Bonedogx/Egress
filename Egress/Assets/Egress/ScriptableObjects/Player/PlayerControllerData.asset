@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abff11bdf29b41e0975c4de9b99c61e7, type: 3}
   m_Name: PlayerControllerData
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.Controller.PlayerControllerData
-  walkSpeed: 5
-  sprintSpeed: 12
-  crouchSpeed: 3
-  acceleration: 50
+  walkSpeed: 3.21
+  sprintSpeed: 6
+  crouchSpeed: 2.85
+  acceleration: 34.7
   deceleration: 60
   moveDeadzone: 0.1
   aimingSpeedMultiplier: 0.7
@@ -64,9 +64,9 @@ MonoBehaviour:
   capsuleResizeSpeed: 8
   groundMask:
     serializedVersion: 2
-    m_Bits: 4294967295
-  groundCheckStartHeight: 0.3
-  groundCheckTolerance: 0.1
+    m_Bits: 64
+  groundCheckStartHeight: 0.2
+  groundCheckTolerance: 0.05
   maxSlopeAngle: 50
   groundGraceTime: 0.05
   headMask:
