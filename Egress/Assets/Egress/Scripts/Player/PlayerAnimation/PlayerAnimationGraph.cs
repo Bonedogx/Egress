@@ -1,3 +1,4 @@
+
 using Blackbox.Core.Logger;
 using UnityEngine;
 using UnityEngine.Animations;
@@ -6,64 +7,79 @@ using UnityEngine.Playables;
 namespace Egress.Scripts.Player.PlayerAnimation {
     public class PlayerAnimationGraph {
         private PlayableGraph _graph;
-        
+
         private AnimationMixerPlayable _rootMixer;
         private AnimationMixerPlayable _locomotionMixer;
 
-        private Animator _animator;
-        
         public bool IsValid => _graph.IsValid();
-        
+
         #region Public API
+
         public void Initialize(Animator animator, PlayerAnimationSet animationSet) {
+            Dispose();
+
             if (animator == null) {
-                CustomLogger.LogError(true, "PlayerAnimationGraph requires an Animator");
+                CustomLogger.LogError(true, "PlayerAnimationGraph requires an Animator.");
                 return;
             }
 
             if (animationSet == null) {
-                CustomLogger.LogError(true, "PlayerAnimationSet requires a PlayerAnimationSet");
+                CustomLogger.LogError(true,"PlayerAnimationGraph requires a PlayerAnimationSet.");
                 return;
             }
-            
-            _animator = animator;
-            
+
+            AnimationClip idleClip =
+                animationSet.idle1 != null ? animationSet.idle1 :
+                animationSet.idle2 != null ? animationSet.idle2 :
+                animationSet.idle3;
+
+            if (idleClip == null ||
+                animationSet.walkForward == null ||
+                animationSet.runForward == null) {
+
+                Debug.LogError(
+                    "PlayerAnimationGraph requires an idle, walk forward, and run forward clip."
+                );
+                return;
+            }
+
             _graph = PlayableGraph.Create("Player Animation Graph");
             _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
 
-            _rootMixer = AnimationMixerPlayable.Create(_graph, 3);
-            
-            //Mixer 0 = Idle, 1 = Walk, 2 = Run
-            AnimationClip idleClip 
-                = animationSet.idle1 != null ? animationSet.idle1 
-                : animationSet.idle2 != null ? animationSet.idle2 
-                : animationSet.idle3;
+            // Root mixer will eventually combine all animation branches.
+            _rootMixer = AnimationMixerPlayable.Create(_graph, 1);
+
+            // Locomotion mixer:
+            // 0 = Idle
+            // 1 = Walk
+            // 2 = Run
+            _locomotionMixer = AnimationMixerPlayable.Create(_graph, 3);
 
             ConnectClip(idleClip, 0);
             ConnectClip(animationSet.walkForward, 1);
             ConnectClip(animationSet.runForward, 2);
-            
+
+            // Connect locomotion to the root mixer.
             _graph.Connect(_locomotionMixer, 0, _rootMixer, 0);
             _rootMixer.SetInputWeight(0, 1f);
 
-            AnimationPlayableOutput output 
-                = AnimationPlayableOutput.Create(_graph, "Player Animation Output", animator);
+            // Output the root mixer to the character.
+            AnimationPlayableOutput output =
+                AnimationPlayableOutput.Create(
+                    _graph,
+                    "Player Animation Output",
+                    animator
+                );
 
             output.SetSourcePlayable(_rootMixer);
 
             _graph.Play();
 
-            // Start with the idle pose.
             UpdateLocomotion(0f, 1f, 2f);
         }
-        
-        public void UpdateLocomotion(
-            float horizontalSpeed,
-            float walkSpeed,
-            float sprintSpeed
-        ) {
-            if (!IsValid)
-                return;
+
+        public void UpdateLocomotion(float horizontalSpeed, float walkSpeed, float sprintSpeed) {
+            if (!IsValid) return;
 
             walkSpeed = Mathf.Max(walkSpeed, 0.01f);
             sprintSpeed = Mathf.Max(sprintSpeed, walkSpeed + 0.01f);
@@ -75,22 +91,22 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             float runWeight;
 
             if (speed <= walkSpeed) {
-                float walkBlend = Mathf.InverseLerp(0f, walkSpeed, speed);
+                float blend = Mathf.InverseLerp(0f, walkSpeed, speed);
 
-                idleWeight = 1f - walkBlend;
-                walkWeight = walkBlend;
+                idleWeight = 1f - blend;
+                walkWeight = blend;
                 runWeight = 0f;
             }
             else {
-                float runBlend = Mathf.InverseLerp(
+                float blend = Mathf.InverseLerp(
                     walkSpeed,
                     sprintSpeed,
                     speed
                 );
 
                 idleWeight = 0f;
-                walkWeight = 1f - runBlend;
-                runWeight = runBlend;
+                walkWeight = 1f - blend;
+                runWeight = blend;
             }
 
             _locomotionMixer.SetInputWeight(0, idleWeight);
@@ -99,27 +115,25 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         }
 
         public void Dispose() {
-            if (_graph.IsValid()) {
+            if (_graph.IsValid())
                 _graph.Destroy();
-            }
-            
-            _animator = null;
+
+            _rootMixer = default;
+            _locomotionMixer = default;
         }
+
         #endregion
-        
+
         #region Private API
+
         private void ConnectClip(AnimationClip clip, int inputIndex) {
-            if (clip == null) {
-                CustomLogger.LogError(true, "No Animation assigned to locomotion input ");
-                return;
-            }
-            
-            AnimationClipPlayable clipPlayable =
+            AnimationClipPlayable playable =
                 AnimationClipPlayable.Create(_graph, clip);
 
-            _graph.Connect(clipPlayable, 0, _locomotionMixer, inputIndex);
+            _graph.Connect(playable, 0, _locomotionMixer, inputIndex);
             _locomotionMixer.SetInputWeight(inputIndex, 0f);
         }
+
         #endregion
     }
 }
