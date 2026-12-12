@@ -1,6 +1,7 @@
-
 using Blackbox.Core.Logger;
+using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Player.Controller;
+using Egress.Scripts.Player.States;
 using UnityEngine;
 
 namespace Egress.Scripts.Player.PlayerAnimation {
@@ -20,6 +21,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         private PlayerCtx _ctx;
 
         private PlayerAnimationGraph _animationGraph;
+        
+        private State _lastState;
         #endregion
         
         #region Unity Lifecycle
@@ -62,7 +65,13 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         }
 
         private void Update() {
+            if (_ctx == null || _animationGraph == null)
+                return;
+
             UpdateLocomotion();
+            UpdateStateAnimation();
+
+            _animationGraph.Update(Time.deltaTime);
         }
 
         private void OnDestroy() {
@@ -83,7 +92,25 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 _ctx.Data.sprintSpeed
             );
         }
+        
+        private void UpdateStateAnimation() {
+            State currentState = _playerController.CurrentState;
 
+            if (currentState == null || currentState == _lastState)
+                return;
+
+            _lastState = currentState;
+
+            if (currentState is JumpingState) {
+                _animationGraph.PlayJumping();
+            }
+            else if (currentState is FallingState) {
+                _animationGraph.PlayFalling();
+            }
+            else if (currentState is WalkingState || currentState is SprintingState) {
+                _animationGraph.PlayLocomotion();
+            }
+        }
         #endregion
     }
 }

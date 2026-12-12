@@ -13,39 +13,63 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: PlayerAnimationData
+  - displayName: Systems BootStrapper
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Master
     scenePath: 
-  - displayName: PlayerAnimation
+  - displayName: Music
     scenePath: 
-  - displayName: Player
+  - displayName: SFX
     scenePath: 
-  - displayName: Scripts
+  - displayName: Mixer
     scenePath: 
-  - displayName: Idle2
+  - displayName: Audio
     scenePath: 
-  - displayName: idle_loop_fit
+  - displayName: Egress
     scenePath: 
-  - displayName: Action
+  - displayName: MusicManager
+    scenePath: 
+  - displayName: Scene System Object
+    scenePath: 
+  - displayName: Prefabs
+    scenePath: 
+  - displayName: Blackbox
+    scenePath: 
+  - displayName: GameSystemsConfig
+    scenePath: 
+  - displayName: Systems
+    scenePath: 
+  - displayName: New Variables Group Asset
+    scenePath: 
+  - displayName: ScriptableObjects
+    scenePath: 
+  - displayName: Directional Light
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Main Camera
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Scenes
+    scenePath: 
+  - displayName: SceneBootstrapSettings
+    scenePath: 
+  - displayName: actionforge_85_clips_unity_fit_inplace(1)
+    scenePath: 
+  - displayName: PlayerAnimationSet
     scenePath: 
   - displayName: actionforge_85_clips_unity_fit_inplace(1)
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Player
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: actionforge_94_clips_unity_fit_inplace_anim_only
-    scenePath: 
   - displayName: actionforge_85_clips_unity_fit_inplace(1)
     scenePath: 
-  - displayName: Action
+  - displayName: PlayerControllerData
     scenePath: 
-  - displayName: YBotAnimationController
+  - displayName: Player
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: sprint right_fit
     scenePath: 
-  - displayName: Pro Rifle Pack
-    scenePath: 
-  - displayName: Other Pack
-    scenePath: 
-  - displayName: Locomotion Pack
-    scenePath: 
-  - displayName: Action Adventure Pack
-    scenePath: 
-  - displayName: YBot
+  - displayName: actionforge_85_clips_unity_fit_inplace(1)
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: CinemachineCamera
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: PlayerAnimationSet
     scenePath: 

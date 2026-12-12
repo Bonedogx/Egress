@@ -46,4 +46,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Audio.MusicManager
   autoUnparentOnAwake: 0
   initialPlaylist: []
-  musicMixerGroup: {fileID: -8326285512254521333, guid: f26ca43dd62e71a48b91c016843f7862, type: 2}
+  musicMixerGroup: {fileID: 4762668894309414874, guid: 60387e6b3f151ef409822c6238b91da9, type: 2}

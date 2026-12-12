@@ -12,17 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d88ff0dc2e54a55a26e7bf38e5b8521, type: 3}
   m_Name: PlayerAnimationSet
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerAnimation.PlayerAnimationSet
-  idle1: {fileID: 0}
-  idle2: {fileID: 0}
-  idle3: {fileID: 0}
-  walkForward: {fileID: 0}
-  walkBackward: {fileID: 0}
-  walkLeft: {fileID: 0}
-  walkRight: {fileID: 0}
-  runForward: {fileID: 0}
-  runBackward: {fileID: 0}
-  runLeft: {fileID: 0}
-  runRight: {fileID: 0}
-  jumping: {fileID: 0}
-  falling: {fileID: 0}
-  mantle: {fileID: 0}
+  idle1: {fileID: 9069421890449838909, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  idle2: {fileID: 6514938248040386934, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  idle3: {fileID: 2609930479838977734, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  walkForward: {fileID: -9158236541136898465, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  walkLeft: {fileID: 8996210669083499496, guid: 750d665b92f497e4ba7d5561f7683b02, type: 3}
+  walkRight: {fileID: 5047515893534737703, guid: 750d665b92f497e4ba7d5561f7683b02, type: 3}
+  runForward: {fileID: -5733344259260451406, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  runLeft: {fileID: 4000101901153533822, guid: 750d665b92f497e4ba7d5561f7683b02, type: 3}
+  runRight: {fileID: -2922141014672085319, guid: 750d665b92f497e4ba7d5561f7683b02, type: 3}
+  jumping: {fileID: 1690364469249170721, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  falling: {fileID: 3569831920898192270, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  mantle: {fileID: -8543809094100606818, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}

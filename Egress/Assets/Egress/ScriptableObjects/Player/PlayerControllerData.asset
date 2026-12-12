@@ -13,12 +13,13 @@ MonoBehaviour:
   m_Name: PlayerControllerData
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.Controller.PlayerControllerData
   walkSpeed: 3.21
-  sprintSpeed: 6
+  sprintSpeed: 8
   crouchSpeed: 2.85
   acceleration: 34.7
   deceleration: 60
   moveDeadzone: 0.1
   aimingSpeedMultiplier: 0.7
+  turnSpeed: 540
   momentumDecay: 8
   overspeedTolerance: 0.5
   maxMomentumSpeed: 18
@@ -60,7 +61,7 @@ MonoBehaviour:
   standHeight: 2
   crouchHeight: 1
   eyeOffsetFromTop: 0.15
-  proneHeight: 0.7
+  proneHeight: 0.5
   capsuleResizeSpeed: 8
   groundMask:
     serializedVersion: 2
