@@ -190,30 +190,37 @@ namespace Egress.Scripts.Player.Controller {
         #region Air
 
         /// <summary>
-        /// Airborne step (jumping, falling, diving). Momentum is kept, input only strafes it.
-        /// control scales the strafing: 1 = normal air control, 0 = locked trajectory (dive).
+        /// Airborne movement for jumping and falling.
+        /// Momentum is preserved while input provides normal air strafing.
         /// </summary>
-        public void Air(float dt, float control = 1f) {
+        public void Air(float dt) {
             Vector3 vel = _rb.linearVelocity;
 
-            // Unity applies normal gravity; falling gets extra on top so jumps feel snappy.
+            // Unity applies normal gravity; falling gets additional gravity.
             if (vel.y < 0f)
-                _rb.AddForce(Physics.gravity * (_data.fallGravityMultiplier - 1f), ForceMode.Acceleration);
+                _rb.AddForce(
+                    Physics.gravity * (_data.fallGravityMultiplier - 1f),
+                    ForceMode.Acceleration
+                );
+
             vel.y = Mathf.Max(vel.y, -_data.terminalVelocity);
 
-            // Air strafe: add speed toward the stick, but only up to airWishSpeed along that direction.
-            // Pushing sideways to your momentum is what curves it and gains speed; pushing with it adds nothing.
+            // Air strafe.
             Vector3 wish = Wish();
-            if (control > 0f && wish.sqrMagnitude > 0.0001f) {
+
+            if (wish.sqrMagnitude > 0.0001f) {
                 Vector3 dir = wish.normalized;
                 float alongWish = Vector3.Dot(vel, dir);
-                float add = Mathf.Clamp(_data.airWishSpeed * wish.magnitude - alongWish, 0f,
-                    _data.airAcceleration * control * dt);
+
+                float add = Mathf.Clamp(_data.airWishSpeed * wish.magnitude - alongWish,
+                    0f, _data.airAcceleration * dt);
+
                 vel += dir * add;
             }
 
-            // Hard cap so strafing and bunny hopping can't run away.
+            // Hard cap horizontal momentum.
             Vector3 flat = Vector3.ClampMagnitude(new Vector3(vel.x, 0f, vel.z), _data.maxMomentumSpeed);
+
             _rb.linearVelocity = new Vector3(flat.x, vel.y, flat.z);
         }
 
@@ -236,23 +243,23 @@ namespace Egress.Scripts.Player.Controller {
             _rb.linearVelocity = vel;
         }
 
-        /// <summary>
-        /// One-shot when the dive starts. Always goes where the body faces (the camera yaw), keeping more speed if
-        /// already faster. From the ground it kicks you up into a short arc (dolphin dive); from the air it drives
-        /// you down and forward.
-        /// </summary>
-        public void StartDive() {
-            bool fromGround = _ctx.IsGrounded;
-
-            float speed = Mathf.Min(Mathf.Max(_ctx.HorizontalSpeed, _data.diveSpeed), _data.maxMomentumSpeed);
-            float vertical = fromGround ? _data.diveUpSpeed : -_data.diveDownSpeed;
-            _rb.linearVelocity = _rb.transform.forward * speed + Vector3.up * vertical;
-
-            if (fromGround) {
-                _ctx.IsGrounded = false;
-                _ctx.GroundLockTimer.Start(); // same trick as Jump: don't re-ground on the launch step
-            }
-        }
+        // /// <summary>
+        // /// One-shot when the dive starts. Always goes where the body faces (the camera yaw), keeping more speed if
+        // /// already faster. From the ground it kicks you up into a short arc (dolphin dive); from the air it drives
+        // /// you down and forward.
+        // /// </summary>
+        // public void StartDive() {
+        //     bool fromGround = _ctx.IsGrounded;
+        //
+        //     float speed = Mathf.Min(Mathf.Max(_ctx.HorizontalSpeed, _data.diveSpeed), _data.maxMomentumSpeed);
+        //     float vertical = fromGround ? _data.diveUpSpeed : -_data.diveDownSpeed;
+        //     _rb.linearVelocity = _rb.transform.forward * speed + Vector3.up * vertical;
+        //
+        //     if (fromGround) {
+        //         _ctx.IsGrounded = false;
+        //         _ctx.GroundLockTimer.Start(); // same trick as Jump: don't re-ground on the launch step
+        //     }
+        // }
 
         #endregion
 

@@ -25,7 +25,6 @@ namespace Egress.Scripts.Player.Controller {
         public CountdownTimer GroundGraceTimer;   // short "still grounded" window after the ray loses the floor
         public CountdownTimer SlideTimer;         // hold phase of the current slide
         public CountdownTimer SlideCooldownTimer; // blocks slide spam
-        public CountdownTimer DiveRecoveryTimer;  // stuck on the ground after a dive landing
         public StopwatchTimer AirTime;
 
         public TimedInputBuffer JumpBuffer = new();
@@ -65,7 +64,7 @@ namespace Egress.Scripts.Player.Controller {
         public float TargetHeight;
         public void SetStandHeight() => TargetHeight = Data.standHeight;
         public void SetCrouchHeight() => TargetHeight = Data.crouchHeight;
-        public void SetProneHeight() => TargetHeight = Data.proneHeight;
+        // public void SetProneHeight() => TargetHeight = Data.proneHeight;
         #endregion
 
         #region Derived Values
@@ -80,9 +79,6 @@ namespace Egress.Scripts.Player.Controller {
 
         // Each of these reads as the question a state asks in GetTransition.
         public bool WantsSlide => CrouchBuffer.HasBuffer && CanSlide;
-        public bool WantsDive => CrouchBuffer.HasBuffer && !IsGrounded && AirTime.CurrentTime >= Data.diveMinAirTime;
-        public bool WantsGroundDive =>
-            Data.diveFromSprint && CrouchBuffer.HasBuffer && IsGrounded && HorizontalSpeed >= Data.diveMinEntrySpeed;
         public bool WantsMantle => Ledge.Found; // Ledge is only searched for while jump is held or buffered
 
         public bool IsSlidingDownhill {
@@ -178,7 +174,6 @@ namespace Egress.Scripts.Player.Controller {
             GroundGraceTimer = new CountdownTimer(Data.groundGraceTime);
             SlideTimer = new CountdownTimer(Data.slideTime);
             SlideCooldownTimer = new CountdownTimer(Data.slideCooldown);
-            DiveRecoveryTimer = new CountdownTimer(Data.diveRecoveryTime);
             AirTime = new StopwatchTimer();
         }
 
@@ -221,7 +216,6 @@ namespace Egress.Scripts.Player.Controller {
             GroundGraceTimer?.Dispose();
             SlideTimer?.Dispose();
             SlideCooldownTimer?.Dispose();
-            DiveRecoveryTimer?.Dispose();
             AirTime?.Dispose();
         }
         #endregion

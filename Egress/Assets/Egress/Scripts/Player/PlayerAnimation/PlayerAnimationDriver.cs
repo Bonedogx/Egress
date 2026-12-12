@@ -104,8 +104,28 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             if (currentState == null || currentState == _lastState)
                 return;
 
+            bool wasSliding = _lastState is SlidingState;
+
             _lastState = currentState;
 
+            // Handle transitions out of SlidingState.
+            if (wasSliding) {
+                if (currentState is MantlingState) {
+                    // A mantle takes priority over the slide exit.
+                    _animationGraph.PlayMantle();
+                }
+                else if (currentState is CrouchingState) {
+                    _animationGraph.PlaySlideExit(true);
+                }
+                else if (currentState is WalkingState ||
+                         currentState is SprintingState) {
+                    _animationGraph.PlaySlideExit(false);
+                }
+
+                return;
+            }
+
+            // Handle normal state entries.
             if (currentState is MantlingState) {
                 _animationGraph.PlayMantle();
             }
@@ -115,11 +135,15 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             else if (currentState is FallingState) {
                 _animationGraph.PlayFalling();
             }
+            else if (currentState is SlidingState) {
+                _animationGraph.PlaySliding();
+            }
+            else if (currentState is CrouchingState) {
+                _animationGraph.PlayCrouching();
+            }
             else if (currentState is WalkingState ||
                      currentState is SprintingState) {
                 _animationGraph.PlayLocomotion();
-            }else if (currentState is CrouchingState) {
-                _animationGraph.PlayCrouching();
             }
         }
         #endregion

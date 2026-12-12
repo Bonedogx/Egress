@@ -118,37 +118,7 @@ namespace Egress.Scripts.Player.Controller {
         public float slideMinSpeed = 2.5f;
 
         [Min(0f)] public float slideCooldown = 0.4f;
-
-        [Header("Dive (Black Ops dolphin dive)")]
-        [Tooltip(
-            "Crouch press while sprinting on the ground launches a dive instead of a slide. The air dive (crouch while airborne) always works.")]
-        public bool diveFromSprint = false;
-
-        [Tooltip("Ground speed needed to dive from a sprint.")] [Range(0f, 15f)]
-        public float diveMinEntrySpeed = 8f;
-
-        [Tooltip("Horizontal launch speed (you keep more if you were already faster).")] [Range(5f, 20f)]
-        public float diveSpeed = 30f;
-
-        [Tooltip("Upward kick when the dive starts from the ground. Sets the height of the arc.")] [Range(0f, 8f)]
-        public float diveUpSpeed = 3f;
-
-        [Tooltip("Downward speed when the dive starts in the air.")] [Range(1f, 15f)]
-        public float diveDownSpeed = 6f;
-
-        [Tooltip("0 = locked trajectory (Black Ops), 1 = full air strafing.")] [Range(0f, 1f)]
-        public float diveAirControl = 0.1f;
-
-        [Tooltip(
-            "The player must be airborne this long before a crouch press becomes an air dive. An earlier press just buffers a slide for landing.")]
-        [Range(0f, 0.5f)]
-        public float diveMinAirTime = 0.15f;
-
-        [Tooltip("How fast the landing skid bleeds speed (m/s per second). Higher = shorter slide.")] [Min(0f)]
-        public float diveSkidDeceleration = 30f;
-
-        [Tooltip("Seconds you are stuck on the ground after landing before you can get up.")] [Range(0.1f, 2f)]
-        public float diveRecoveryTime = 0.5f;
+        
         #endregion
         
         #region Mantle Data
@@ -175,8 +145,8 @@ namespace Egress.Scripts.Player.Controller {
         [Min(0.5f)] public float crouchHeight = 1f;
         [Min(0f)] public float eyeOffsetFromTop = 0.15f;
 
-        [Tooltip("Capsule is not allowed below 2 x radius, so a prone height under that is clamped.")] [Min(0.5f)]
-        public float proneHeight = 0.7f;
+        // [Tooltip("Capsule is not allowed below 2 x radius, so a prone height under that is clamped.")] [Min(0.5f)]
+        // public float proneHeight = 0.7f;
 
         [Tooltip("How fast the capsule (and the camera with it) changes height, in meters per second.")] [Min(0f)]
         public float capsuleResizeSpeed = 8f;

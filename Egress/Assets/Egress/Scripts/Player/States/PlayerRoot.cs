@@ -17,7 +17,6 @@ namespace Egress.Scripts.Player.States {
         public AirborneState Airborne => Alive.Airborne;
         public FallingState Falling => Airborne.Falling;
         public JumpingState Jumping => Airborne.Jumping;
-        public DivingState Diving => Airborne.Diving;
 
         public PlayerRoot(PlayerCtx ctx) : base(null, null) {
             Alive = new AliveState(this, ctx, this);

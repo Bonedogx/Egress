@@ -31,8 +31,7 @@ namespace Egress.Scripts.Player.States {
         }
 
         protected override State GetTransition() {
-            if (ctx.WantsMantle) return root.Grounded; // Grounded.GetInitialState picks Mantling
-            if (ctx.WantsDive) return root.Diving;
+            if (ctx.WantsMantle) return root.Grounded;
             return ctx.Velocity.y <= 0f ? root.Falling : null;
         }
     }

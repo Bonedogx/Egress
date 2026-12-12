@@ -15,7 +15,6 @@ namespace Egress.Scripts.Player.States {
 
         protected override void OnEnter() {
             ctx.JumpBuffer.Consume();
-            ctx.DiveLandPending = false; // a dive that ends in a mantle must not skid on the next landing
             ctx.SetCrouchHeight();
             _elapsed = 0f;
 

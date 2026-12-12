@@ -15,11 +15,12 @@ namespace Egress.Scripts.Player.States {
         protected override void OnUpdate(float deltaTime) => ctx.Motor.Air(deltaTime);
 
         protected override State GetTransition() {
-            if (ctx.WantsMantle) return root.Grounded; // Grounded.GetInitialState picks Mantling
-            if (ctx.WantsDive) return root.Diving;
+            if (ctx.WantsMantle) return root.Grounded;
 
             // Coyote jump: a buffered press while the coyote window is still open.
-            if (ctx.JumpBuffer.HasBuffer && ctx.CoyoteTimer.isRunning) return root.Jumping;
+            if (ctx.JumpBuffer.HasBuffer && ctx.CoyoteTimer.isRunning)
+                return root.Jumping;
+
             return null;
         }
     }
