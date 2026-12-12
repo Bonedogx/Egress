@@ -1,3 +1,4 @@
+using System;
 using Blackbox.Core.Attributes;
 using Blackbox.Runtime.Services.Service_Locator;
 using Blackbox.Runtime.StateMachines.HSM.Core;
@@ -41,6 +42,8 @@ namespace Egress.Scripts.Player.Controller {
         private State _lastLeaf;
         private bool _wasGrounded;
         #endregion
+        
+        public event Action InteractRequested;
 
         #region Unity Lifecycle
         private void Awake() {
@@ -68,6 +71,8 @@ namespace Egress.Scripts.Player.Controller {
             inputReader.OnJumpEvent += OnJump;
             inputReader.OnCrouchEvent += OnCrouch;
             inputReader.OnSprintEvent += OnSprint;
+            inputReader.OnInteractEvent += OnInteract;
+            inputReader.OnInteractEvent -= OnInteract;
         }
 
         private void Start() {
@@ -120,6 +125,8 @@ namespace Egress.Scripts.Player.Controller {
             _ctx.CrouchHeld = held;
             if (held) _ctx.CrouchBuffer.Set();
         }
+        
+        private void OnInteract() => InteractRequested?.Invoke();
         #endregion
 
         #region Debug

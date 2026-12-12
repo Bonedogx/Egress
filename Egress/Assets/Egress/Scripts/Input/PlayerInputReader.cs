@@ -1,29 +1,26 @@
+
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 [CreateAssetMenu(fileName = "PlayerInputReader", menuName = "Scriptable Objects/PlayerInputReader")]
-public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions{
-    
-    #region Pubilc Events & Properties
+public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions {
 
+    #region Public Events & Properties
     public Vector2 OnMovePoll { get; private set; }
     public Vector2 OnLookPoll { get; private set; }
-    
+
     public event Action<bool> OnJumpEvent;
     public event Action<bool> OnCrouchEvent;
     public event Action<bool> OnSprintEvent;
-    
+    public event Action OnInteractEvent;
     #endregion
-    
+
     #region Private Fields
-
     private InputControls _input;
-
     #endregion
-    
-    #region Public API
 
+    #region Public API
     public void Bind() {
         UnBind();
         _input = new InputControls();
@@ -34,11 +31,13 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions{
 
     public void UnBind() {
         if (_input == null) return;
+
         DisablePlayerInput();
         _input.Dispose();
         _input = null;
+
         CursorLock(false);
-        
+
         OnMovePoll = Vector2.zero;
         OnLookPoll = Vector2.zero;
     }
@@ -50,38 +49,48 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions{
     public void OnDestroy() {
         UnBind();
     }
-
     #endregion
-    
+
     #region IPlayerActions Implementation
-    public void OnMove(InputAction.CallbackContext context) => OnMovePoll = context.ReadValue<Vector2>();
-    public void OnLook(InputAction.CallbackContext context) => OnLookPoll = context.ReadValue<Vector2>();
-    public void OnJump(InputAction.CallbackContext context) => InvokeBoolAction(context, OnJumpEvent);
-    public void OnCrouch(InputAction.CallbackContext context) => InvokeBoolAction(context, OnCrouchEvent);
-    public void OnSprint(InputAction.CallbackContext context) => InvokeBoolAction(context, OnSprintEvent);
-    #endregion
-    
-    #region Private API
+    public void OnMove(InputAction.CallbackContext context) =>
+        OnMovePoll = context.ReadValue<Vector2>();
 
+    public void OnLook(InputAction.CallbackContext context) =>
+        OnLookPoll = context.ReadValue<Vector2>();
+
+    public void OnJump(InputAction.CallbackContext context) =>
+        InvokeBoolAction(context, OnJumpEvent);
+
+    public void OnCrouch(InputAction.CallbackContext context) =>
+        InvokeBoolAction(context, OnCrouchEvent);
+
+    public void OnSprint(InputAction.CallbackContext context) =>
+        InvokeBoolAction(context, OnSprintEvent);
+
+    public void OnInteract(InputAction.CallbackContext context) {
+        if (context.performed)
+            OnInteractEvent?.Invoke();
+    }
+    #endregion
+
+    #region Private API
     private void InvokeBoolAction(InputAction.CallbackContext context, Action<bool> @event) {
         if (context.performed) {
             @event?.Invoke(true);
-        }else if (context.canceled) {
+        }
+        else if (context.canceled) {
             @event?.Invoke(false);
         }
     }
 
     private void EnablePlayerInput() {
-        if (!_input.Player.enabled) {
+        if (!_input.Player.enabled)
             _input.Player.Enable();
-        }
     }
 
     private void DisablePlayerInput() {
-        if (_input.Player.enabled) {
+        if (_input.Player.enabled)
             _input.Player.Disable();
-        }
     }
-    
     #endregion
 }
