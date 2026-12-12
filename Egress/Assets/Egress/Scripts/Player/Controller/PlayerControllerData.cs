@@ -28,6 +28,11 @@ namespace Egress.Scripts.Player.Controller {
         public float moveDeadzone = 0.1f;
 
         [Range(0.2f, 1f)] public float aimingSpeedMultiplier = 0.7f;
+        
+        [Header("Facing")]
+        [Tooltip("How quickly the character rotates toward its movement direction.")]
+        [Range(180f, 1080f)]
+        public float turnSpeed = 540f;
         #endregion
         
         #region Momentum Data

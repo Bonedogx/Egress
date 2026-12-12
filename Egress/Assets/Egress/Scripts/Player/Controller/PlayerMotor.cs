@@ -257,6 +257,27 @@ namespace Egress.Scripts.Player.Controller {
         #endregion
 
         #region Scripted Movement
+        
+        public void FaceMoveDirection(float dt) {
+            if (!_ctx.HasMoveInput)
+                return;
+
+            Vector3 wishDirection = Wish();
+
+            if (wishDirection.sqrMagnitude < 0.0001f)
+                return;
+
+            Quaternion targetRotation =
+                Quaternion.LookRotation(wishDirection, Vector3.up);
+
+            Quaternion rotation = Quaternion.RotateTowards(
+                _rb.rotation,
+                targetRotation,
+                _data.turnSpeed * dt
+            );
+
+            _rb.MoveRotation(rotation);
+        }
 
         /// <summary>
         /// Drives the Rigidbody to a world position by the end of this step (mantle).

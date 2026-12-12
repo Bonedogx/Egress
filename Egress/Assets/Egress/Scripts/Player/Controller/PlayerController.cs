@@ -86,7 +86,7 @@ namespace Egress.Scripts.Player.Controller {
 
             _ctx.UpdateSensors();
             CheckGroundLoss();
-            _ctx.Motor.FaceCamera();
+            _ctx.Motor.FaceMoveDirection(dt);
             _machine.Tick(dt);
             _ctx.Motor.ResizeCapsule(dt); // after the tick, so a state's new target height applies this same step
             UpdateDebugState();
