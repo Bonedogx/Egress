@@ -101,13 +101,17 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             _lastState = currentState;
 
-            if (currentState is JumpingState) {
+            if (currentState is MantlingState) {
+                _animationGraph.PlayMantle();
+            }
+            else if (currentState is JumpingState) {
                 _animationGraph.PlayJumping();
             }
             else if (currentState is FallingState) {
                 _animationGraph.PlayFalling();
             }
-            else if (currentState is WalkingState || currentState is SprintingState) {
+            else if (currentState is WalkingState ||
+                     currentState is SprintingState) {
                 _animationGraph.PlayLocomotion();
             }
         }
