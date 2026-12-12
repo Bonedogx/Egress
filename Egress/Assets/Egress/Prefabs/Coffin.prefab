@@ -472,6 +472,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c6830c8bb614953ac2e54614becf2f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Coffin.CoffinController
+  interactionPrompt: Interact
+  interactionPoint: {fileID: 5538823050636995639}
   currentState: 
 --- !u!1 &2952722389036013597
 GameObject:
