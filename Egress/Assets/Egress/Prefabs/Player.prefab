@@ -1,0 +1,244 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2609116699142500365
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4221656696613497458}
+  - component: {fileID: 8826983777668564064}
+  - component: {fileID: 8232386853233048694}
+  - component: {fileID: 6882276433039327079}
+  m_Layer: 0
+  m_Name: Player
+  m_TagString: Player
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4221656696613497458
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4222339575588041701}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &8826983777668564064
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.3
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!54 &8232386853233048694
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 1
+--- !u!114 &6882276433039327079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65e27b613f8baa648a92309d355f2c82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.Controller.PlayerController
+  inputReader: {fileID: 11400000, guid: 767d25ef2ab6f1f47bc0f1cb218f3bf0, type: 2}
+  data: {fileID: 11400000, guid: 55d6b3e3777eaf94ab73140d56092e82, type: 2}
+  orientation: {fileID: 0}
+  cameraTarget: {fileID: 0}
+  capsuleVisual: {fileID: 0}
+  currentState: 
+  logUnexpectedGroundLoss: 0
+  _ctx:
+    Controller: {fileID: 0}
+    Data: {fileID: 0}
+    Rigidbody: {fileID: 0}
+    CapCollider: {fileID: 0}
+    Orientation: {fileID: 0}
+    CameraTarget: {fileID: 0}
+    CapsuleVisual: {fileID: 0}
+    JumpBuffer:
+      holdTime: 0.12
+      bufferedValue: 0
+    CrouchBuffer:
+      holdTime: 0.12
+      bufferedValue: 0
+    GroundSensor:
+      castLength: 0
+      layerMask:
+        serializedVersion: 2
+        m_Bits: 0
+    HeadSensor:
+      castLength: 0
+      layerMask:
+        serializedVersion: 2
+        m_Bits: 0
+    FrontSensor:
+      castLength: 0
+      layerMask:
+        serializedVersion: 2
+        m_Bits: 0
+    RightSensor:
+      castLength: 0
+      layerMask:
+        serializedVersion: 2
+        m_Bits: 0
+    LeftSensor:
+      castLength: 0
+      layerMask:
+        serializedVersion: 2
+        m_Bits: 0
+    MoveInput: {x: 0, y: 0}
+    JumpHeld: 0
+    CrouchHeld: 0
+    SprintHeld: 0
+    IsGrounded: 0
+    GroundNormal: {x: 0, y: 0, z: 0}
+    HasHeadClearance: 0
+    IsDead: 0
+    DiveLandPending: 0
+    SlideHoldStarted: 0
+    TargetHeight: 0
+--- !u!1001 &4400713945191732238
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4221656696613497458}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_Name
+      value: actionforge_85_clips_unity_fit_inplace(1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1403433766946210598}
+  m_SourcePrefab: {fileID: 100100000, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+--- !u!1 &3590235135662877023 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  m_PrefabInstance: {fileID: 4400713945191732238}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1403433766946210598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3590235135662877023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d5e6c4c731e263428be641c0ddbc726, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerAnimation.PlayerAnimationDriver
+  animationSet: {fileID: 11400000, guid: d00ae3858661d874bb1d025f88e15277, type: 2}
+  showLogs: 1
+--- !u!4 &4222339575588041701 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  m_PrefabInstance: {fileID: 4400713945191732238}
+  m_PrefabAsset: {fileID: 0}

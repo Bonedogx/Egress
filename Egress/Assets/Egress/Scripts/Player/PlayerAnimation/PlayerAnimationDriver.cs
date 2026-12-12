@@ -107,6 +107,12 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             bool wasSliding = _lastState is SlidingState;
 
             _lastState = currentState;
+            
+            if (currentState is DeadState) {
+                _lastState = currentState;
+                _animationGraph.PlayDeath();
+                return;
+            }
 
             // Handle transitions out of SlidingState.
             if (wasSliding) {

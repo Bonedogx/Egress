@@ -35,6 +35,9 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         [Header("Traversal")]
         public AnimationClip mantle;
+        
+        [Header("Death")]
+        public AnimationClip death;
         #endregion
     }
 }

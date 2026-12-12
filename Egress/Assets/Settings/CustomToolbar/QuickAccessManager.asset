@@ -13,63 +13,33 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: Systems BootStrapper
+  - displayName: GameObject
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Cube
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: actionforge_85_clips_unity_fit_inplace(1)
+    scenePath: 
+  - displayName: Boot
     scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Master
+  - displayName: death from the front_fit
     scenePath: 
-  - displayName: Music
-    scenePath: 
-  - displayName: SFX
-    scenePath: 
-  - displayName: Mixer
-    scenePath: 
-  - displayName: Audio
-    scenePath: 
-  - displayName: Egress
-    scenePath: 
-  - displayName: MusicManager
-    scenePath: 
-  - displayName: Scene System Object
-    scenePath: 
-  - displayName: Prefabs
-    scenePath: 
-  - displayName: Blackbox
-    scenePath: 
-  - displayName: GameSystemsConfig
-    scenePath: 
-  - displayName: Systems
-    scenePath: 
-  - displayName: New Variables Group Asset
-    scenePath: 
-  - displayName: ScriptableObjects
-    scenePath: 
-  - displayName: Directional Light
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Main Camera
+  - displayName: Boot
     scenePath: Assets/Egress/Scenes/Boot.unity
   - displayName: Boot
     scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Scenes
-    scenePath: 
-  - displayName: SceneBootstrapSettings
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: actionforge_85_clips_unity_fit_inplace(1)
     scenePath: 
   - displayName: actionforge_85_clips_unity_fit_inplace(1)
     scenePath: 
-  - displayName: PlayerAnimationSet
-    scenePath: 
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
   - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
     scenePath: 
-  - displayName: PlayerControllerData
-    scenePath: 
-  - displayName: Player
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: sprint right_fit
-    scenePath: 
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: CinemachineCamera
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: PlayerAnimationSet
-    scenePath: 
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
