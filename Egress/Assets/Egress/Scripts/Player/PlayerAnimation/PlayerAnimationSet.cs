@@ -19,6 +19,10 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         public AnimationClip runForward;
         public AnimationClip runLeft;
         public AnimationClip runRight;
+        
+        [Header("Locomotion - Crouching")]
+        public AnimationClip crouchIdle;
+        public AnimationClip crouchWalk;
 
         [Header("Airborne")]
         public AnimationClip jumping;

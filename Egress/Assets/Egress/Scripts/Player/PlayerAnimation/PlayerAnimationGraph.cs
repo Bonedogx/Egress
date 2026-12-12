@@ -7,33 +7,55 @@ using UnityEngine.Playables;
 namespace Egress.Scripts.Player.PlayerAnimation {
     public class PlayerAnimationGraph {
         #region Private Fields
+
         private PlayableGraph _graph;
 
         private AnimationMixerPlayable _rootMixer;
         private AnimationMixerPlayable _locomotionMixer;
         private AnimationMixerPlayable _airborneMixer;
+        private AnimationMixerPlayable _crouchMixer;
 
         private AnimationClipPlayable _jumpPlayable;
         private AnimationClipPlayable _fallPlayable;
         private AnimationClipPlayable _mantlePlayable;
 
+        private AnimationClipPlayable _crouchIdlePlayable;
+        private AnimationClipPlayable _crouchWalkPlayable;
+
         // Root branch weights:
         // X = Locomotion
         // Y = Airborne
         // Z = Mantle
-        private Vector3 _branchWeights;
-        private Vector3 _transitionStartWeights;
-        private Vector3 _targetBranchWeights;
+        // W = Crouching
+
+        private static readonly Vector4 LocomotionBranch =
+            new Vector4(1f, 0f, 0f, 0f);
+
+        private static readonly Vector4 AirborneBranch =
+            new Vector4(0f, 1f, 0f, 0f);
+
+        private static readonly Vector4 MantleBranch =
+            new Vector4(0f, 0f, 1f, 0f);
+
+        private static readonly Vector4 CrouchBranch =
+            new Vector4(0f, 0f, 0f, 1f);
+
+        private Vector4 _branchWeights;
+        private Vector4 _transitionStartWeights;
+        private Vector4 _targetBranchWeights;
 
         private float _branchBlendProgress;
 
         private const float BranchBlendDuration = 0.15f;
+
         #endregion
-        
+
         #region Public Properties
+
         public bool IsValid => _graph.IsValid();
+
         #endregion
-        
+
         #region Public API
 
         public void Initialize(Animator animator, PlayerAnimationSet animationSet) {
@@ -68,6 +90,12 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 return;
             }
 
+            if (animationSet.crouchIdle == null ||
+                animationSet.crouchWalk == null) {
+                Debug.LogError("Crouching clips must be assigned.");
+                return;
+            }
+
             _graph = PlayableGraph.Create("Player Animation Graph");
             _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
 
@@ -75,7 +103,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             // 0 = Locomotion
             // 1 = Airborne
             // 2 = Mantle
-            _rootMixer = AnimationMixerPlayable.Create(_graph, 3);
+            // 3 = Crouching
+            _rootMixer = AnimationMixerPlayable.Create(_graph, 4);
 
             // Locomotion:
             // 0 = Idle
@@ -87,6 +116,11 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             // 0 = Jumping
             // 1 = Falling
             _airborneMixer = AnimationMixerPlayable.Create(_graph, 2);
+
+            // Crouching:
+            // 0 = Crouch Idle
+            // 1 = Crouch Walk
+            _crouchMixer = AnimationMixerPlayable.Create(_graph, 2);
 
             // Create locomotion clips.
             ConnectClip(idleClip, _locomotionMixer, 0);
@@ -113,15 +147,29 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _mantlePlayable.SetTime(0);
             _mantlePlayable.SetDone(false);
 
-            // Connect all branches to the root mixer.
+            // Create crouching clips.
+            _crouchIdlePlayable = AnimationClipPlayable.Create(
+                _graph, animationSet.crouchIdle);
+
+            _crouchWalkPlayable = AnimationClipPlayable.Create(
+                _graph, animationSet.crouchWalk);
+
+            _graph.Connect(_crouchIdlePlayable, 0, _crouchMixer, 0);
+            _graph.Connect(_crouchWalkPlayable, 0, _crouchMixer, 1);
+
+            _crouchMixer.SetInputWeight(0, 1f);
+            _crouchMixer.SetInputWeight(1, 0f);
+
+            // Connect branches to root.
             _graph.Connect(_locomotionMixer, 0, _rootMixer, 0);
             _graph.Connect(_airborneMixer, 0, _rootMixer, 1);
             _graph.Connect(_mantlePlayable, 0, _rootMixer, 2);
+            _graph.Connect(_crouchMixer, 0, _rootMixer, 3);
 
             // Start with locomotion active.
-            _branchWeights = Vector3.right;
-            _transitionStartWeights = Vector3.right;
-            _targetBranchWeights = Vector3.right;
+            _branchWeights = LocomotionBranch;
+            _transitionStartWeights = LocomotionBranch;
+            _targetBranchWeights = LocomotionBranch;
             _branchBlendProgress = 1f;
 
             ApplyBranchWeights();
@@ -139,6 +187,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _graph.Play();
 
             UpdateLocomotion(0f, 1f, 2f);
+            UpdateCrouching(0f, 1f);
         }
 
         public void Update(float deltaTime) {
@@ -154,7 +203,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 deltaTime / BranchBlendDuration
             );
 
-            _branchWeights = Vector3.Lerp(
+            _branchWeights = Vector4.Lerp(
                 _transitionStartWeights,
                 _targetBranchWeights,
                 _branchBlendProgress
@@ -172,7 +221,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _airborneMixer.SetInputWeight(0, 1f);
             _airborneMixer.SetInputWeight(1, 0f);
 
-            TransitionToBranch(Vector3.up);
+            TransitionToBranch(AirborneBranch);
         }
 
         public void PlayFalling() {
@@ -184,7 +233,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _airborneMixer.SetInputWeight(0, 0f);
             _airborneMixer.SetInputWeight(1, 1f);
 
-            TransitionToBranch(Vector3.up);
+            TransitionToBranch(AirborneBranch);
         }
 
         public void PlayMantle() {
@@ -194,14 +243,24 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _mantlePlayable.SetTime(0);
             _mantlePlayable.SetDone(false);
 
-            TransitionToBranch(Vector3.forward);
+            TransitionToBranch(MantleBranch);
+        }
+
+        public void PlayCrouching() {
+            if (!IsValid)
+                return;
+
+            _crouchIdlePlayable.SetTime(0);
+            _crouchWalkPlayable.SetTime(0);
+
+            TransitionToBranch(CrouchBranch);
         }
 
         public void PlayLocomotion() {
             if (!IsValid)
                 return;
 
-            TransitionToBranch(Vector3.right);
+            TransitionToBranch(LocomotionBranch);
         }
 
         public void UpdateLocomotion(
@@ -245,6 +304,29 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _locomotionMixer.SetInputWeight(2, runWeight);
         }
 
+        public void UpdateCrouching(
+            float horizontalSpeed,
+            float crouchSpeed
+        ) {
+            if (!IsValid)
+                return;
+
+            crouchSpeed = Mathf.Max(crouchSpeed, 0.01f);
+
+            float speed = Mathf.Max(0f, horizontalSpeed);
+
+            float walkWeight = Mathf.InverseLerp(
+                0f,
+                crouchSpeed,
+                speed
+            );
+
+            float idleWeight = 1f - walkWeight;
+
+            _crouchMixer.SetInputWeight(0, idleWeight);
+            _crouchMixer.SetInputWeight(1, walkWeight);
+        }
+
         public void Dispose() {
             if (_graph.IsValid())
                 _graph.Destroy();
@@ -252,14 +334,18 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _rootMixer = default;
             _locomotionMixer = default;
             _airborneMixer = default;
+            _crouchMixer = default;
 
             _jumpPlayable = default;
             _fallPlayable = default;
             _mantlePlayable = default;
 
-            _branchWeights = Vector3.zero;
-            _transitionStartWeights = Vector3.zero;
-            _targetBranchWeights = Vector3.zero;
+            _crouchIdlePlayable = default;
+            _crouchWalkPlayable = default;
+
+            _branchWeights = Vector4.zero;
+            _transitionStartWeights = Vector4.zero;
+            _targetBranchWeights = Vector4.zero;
             _branchBlendProgress = 0f;
         }
 
@@ -267,7 +353,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         #region Private API
 
-        private void TransitionToBranch(Vector3 targetWeights) {
+        private void TransitionToBranch(Vector4 targetWeights) {
             if (_targetBranchWeights == targetWeights)
                 return;
 
@@ -280,6 +366,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _rootMixer.SetInputWeight(0, _branchWeights.x);
             _rootMixer.SetInputWeight(1, _branchWeights.y);
             _rootMixer.SetInputWeight(2, _branchWeights.z);
+            _rootMixer.SetInputWeight(3, _branchWeights.w);
         }
 
         private void ConnectClip(

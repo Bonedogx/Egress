@@ -91,6 +91,11 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 _ctx.Data.walkSpeed,
                 _ctx.Data.sprintSpeed
             );
+
+            _animationGraph.UpdateCrouching(
+                _ctx.HorizontalSpeed,
+                _ctx.Data.crouchSpeed
+            );
         }
         
         private void UpdateStateAnimation() {
@@ -113,6 +118,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             else if (currentState is WalkingState ||
                      currentState is SprintingState) {
                 _animationGraph.PlayLocomotion();
+            }else if (currentState is CrouchingState) {
+                _animationGraph.PlayCrouching();
             }
         }
         #endregion
