@@ -65,8 +65,8 @@ MonoBehaviour:
   groundMask:
     serializedVersion: 2
     m_Bits: 64
-  groundCheckStartHeight: 0.2
-  groundCheckTolerance: 0.05
+  groundCheckStartHeight: 1
+  groundCheckTolerance: 0.02
   maxSlopeAngle: 50
   groundGraceTime: 0.05
   headMask:

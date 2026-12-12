@@ -22,9 +22,9 @@ namespace Egress.Scripts.Player.Controller {
         /// correct from frame one (pivot at feet), whatever the prefab was saved with.
         /// </summary>
         public void SnapCapsule() {
-            float h = Mathf.Max(_ctx.TargetHeight, 2f * _ctx.CapCollider.radius);
-            ApplyCollider(h);
-            ApplyFollowers(h);
+            float height = Mathf.Max(_ctx.TargetHeight, 1f * _ctx.CapCollider.radius);
+            ApplyCollider(height);
+            ApplyFollowers(height);
         }
 
         /// <summary>
@@ -44,10 +44,27 @@ namespace Egress.Scripts.Player.Controller {
             ApplyFollowers(h);
         }
 
-        private void ApplyCollider(float h) {
+        private void ApplyCollider(float newHeight) {
             CapsuleCollider col = _ctx.CapCollider;
-            col.height = h;
-            col.center = new Vector3(0f, h * 0.5f, 0f); // pivot at feet
+
+            float oldHeight = col.height;
+
+            Vector3 newCenter = new Vector3(
+                0f,
+                newHeight * 0.5f,
+                0f
+            );
+
+            if (newHeight > oldHeight) {
+                // Growing: move the center up BEFORE increasing height.
+                col.center = newCenter;
+                col.height = newHeight;
+            }
+            else {
+                // Shrinking: reduce height BEFORE moving the center down.
+                col.height = newHeight;
+                col.center = newCenter;
+            }
         }
 
         private void ApplyFollowers(float h) {

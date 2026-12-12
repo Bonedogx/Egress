@@ -1,0 +1,31 @@
+using UnityEngine;
+
+namespace Egress.Scripts.Player.PlayerAnimation {
+    [CreateAssetMenu(menuName = "Egress/Player/Animation Set", fileName = "PlayerAnimationSet")]
+    public class PlayerAnimationSet : ScriptableObject{
+        #region Locomotion
+
+        [Header("Locomotion - Idles")] 
+        public AnimationClip idle1;
+        public AnimationClip idle2;
+        public AnimationClip idle3;
+
+        [Header("Locomotion - Walking")] 
+        public AnimationClip walkForward;
+        public AnimationClip walkLeft;
+        public AnimationClip walkRight;
+        
+        [Header("Locomotion - Running")]
+        public AnimationClip runForward;
+        public AnimationClip runLeft;
+        public AnimationClip runRight;
+
+        [Header("Airborne")]
+        public AnimationClip jumping;
+        public AnimationClip falling;
+
+        [Header("Traversal")]
+        public AnimationClip mantle;
+        #endregion
+    }
+}

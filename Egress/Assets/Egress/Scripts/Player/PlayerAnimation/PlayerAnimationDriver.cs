@@ -1,4 +1,5 @@
 
+using System.Collections;
 using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Player.Controller;
 using Egress.Scripts.Player.States;
@@ -40,14 +41,17 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         private void Awake() {
             _animator = GetComponent<Animator>();
+        }
 
-            _playerController = GetComponentInParent<PlayerController>();
+        private IEnumerator Start() {
+            yield return new WaitUntil(() =>_playerController = GetComponentInParent<PlayerController>() );
+            // _playerController = GetComponentInParent<PlayerController>();
 
             if (_playerController == null) {
                 Debug.LogError("PlayerAnimationDriver requires a PlayerController in its parent hierarchy.", this);
 
                 enabled = false;
-                return;
+                yield return null;
             }
 
             _ctx = _playerController._ctx;

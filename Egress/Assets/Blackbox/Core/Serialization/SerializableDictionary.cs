@@ -14,6 +14,7 @@ namespace Blackbox.Core.Serialization {
     /// than throwing, since Inspector edits routinely pass through an invalid intermediate state.
     /// </summary>
     [Serializable]
+    [Obsolete("Unity now has a serialized dictionary by adding the [SerializeField] to a regular dictionary")]
     public class SerializableDictionary<TKey, TValue> : IDictionary<TKey, TValue>, ISerializationCallbackReceiver {
         #region Inspector Fields
         [SerializeField] private List<TKey> keys = new();
