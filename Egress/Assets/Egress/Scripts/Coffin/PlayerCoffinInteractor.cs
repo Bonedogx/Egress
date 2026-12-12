@@ -1,4 +1,4 @@
-
+    
 using Blackbox.Core.Attributes;
 using Egress.Scripts.Player.Controller;
 using UnityEngine;

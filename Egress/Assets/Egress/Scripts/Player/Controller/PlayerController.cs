@@ -72,7 +72,6 @@ namespace Egress.Scripts.Player.Controller {
             inputReader.OnCrouchEvent += OnCrouch;
             inputReader.OnSprintEvent += OnSprint;
             inputReader.OnInteractEvent += OnInteract;
-            inputReader.OnInteractEvent -= OnInteract;
         }
 
         private void Start() {
@@ -101,6 +100,7 @@ namespace Egress.Scripts.Player.Controller {
             inputReader.OnJumpEvent -= OnJump;
             inputReader.OnCrouchEvent -= OnCrouch;
             inputReader.OnSprintEvent -= OnSprint;
+            inputReader.OnInteractEvent -= OnInteract;
             inputReader.UnBind();
         }
 

@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 8826983777668564064}
   - component: {fileID: 8232386853233048694}
   - component: {fileID: 6882276433039327079}
+  - component: {fileID: 5041738411021942258}
+  - component: {fileID: 2837615861360899142}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -154,6 +156,38 @@ MonoBehaviour:
     DiveLandPending: 0
     SlideHoldStarted: 0
     TargetHeight: 0
+--- !u!114 &5041738411021942258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ef294bb25a847fda0156b3ba75ef10f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Interaction.Core.Interactor
+  detectionOrigin: {fileID: 4221656696613497458}
+  detectionRadius: 2.5
+  interactionLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  initialOverlapCapacity: 32
+  showDebug: 0
+  currentTargetName: None
+--- !u!114 &2837615861360899142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c2745a8a37047c5aef24607c78afb13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Interaction.Input.PlayerInteractionInput
 --- !u!1001 &4400713945191732238
 PrefabInstance:
   m_ObjectHideFlags: 0
