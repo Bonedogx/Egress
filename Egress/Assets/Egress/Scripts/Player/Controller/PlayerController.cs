@@ -60,6 +60,12 @@ namespace Egress.Scripts.Player.Controller {
         public event Action DragReleased;
         #endregion
         
+        #region Public Properties
+        
+        public Vector2 TargetSelectionInput => inputReader != null ? inputReader.OnTargetDirectionPoll : Vector2.zero;
+        
+        #endregion
+        
         #region Unity Lifecycle
         private void Awake() {
             var rb = GetComponent<Rigidbody>();

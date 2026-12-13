@@ -9,6 +9,7 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions 
     #region Public Events & Properties
     public Vector2 OnMovePoll { get; private set; }
     public Vector2 OnLookPoll { get; private set; }
+    public Vector2 OnTargetDirectionPoll { get; private set; }
 
     public event Action<bool> OnJumpEvent;
     public event Action<bool> OnCrouchEvent;
@@ -40,6 +41,7 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions 
 
         OnMovePoll = Vector2.zero;
         OnLookPoll = Vector2.zero;
+        OnTargetDirectionPoll = Vector2.zero;
     }
 
     public void CursorLock(bool value) {
@@ -52,11 +54,16 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions 
     #endregion
 
     #region IPlayerActions Implementation
-    public void OnMove(InputAction.CallbackContext context) =>
-        OnMovePoll = context.ReadValue<Vector2>();
 
-    public void OnLook(InputAction.CallbackContext context) =>
-        OnLookPoll = context.ReadValue<Vector2>();
+    public void OnMove(InputAction.CallbackContext context) {
+        OnMovePoll = context.ReadValue<Vector2>();
+        OnTargetDirectionPoll = OnMovePoll;
+    }
+
+    public void OnLook(InputAction.CallbackContext context) {
+        Vector2 value = context.ReadValue<Vector2>();
+        OnLookPoll = value;
+    }
 
     public void OnJump(InputAction.CallbackContext context) =>
         InvokeBoolAction(context, OnJumpEvent);
