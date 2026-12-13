@@ -15,6 +15,10 @@ MonoBehaviour:
   items:
   - displayName: Boot
     scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
   - displayName: CoffinCarySocket
     scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: CoffinDropPoint
@@ -30,24 +34,4 @@ MonoBehaviour:
   - displayName: mixamorig:Spine1
     scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: CarryPoint
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: CoffinCarySocket
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: CoffinDropPoint
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Coffin
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Level
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: CoffinDropPoint
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Player
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: GameObject
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Player
     scenePath: Assets/Egress/Scenes/GYM.unity
