@@ -1,5 +1,6 @@
 using System;
 using Blackbox.Core.Attributes;
+using Blackbox.Core.Timers;
 using Blackbox.Runtime.Services.Service_Locator;
 using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Player.States;
@@ -28,7 +29,11 @@ namespace Egress.Scripts.Player.Controller {
         [Tooltip("Visible capsule mesh (a default Unity capsule, child of the player). Scaled to match the collider. " +
                  "Its own collider is removed at startup: a second collider scaled every step pushes the body off the ground.")]
         [SerializeField] private Transform capsuleVisual;
-
+        
+        [Header("Interaction Input")]
+        [SerializeField, Min(0.1f)] private float interactHoldThreshold = 0.35f;
+        
+        
         [Header("Debug")]
         [Tooltip("Read-only: the active state path, root to leaf.")]
         [SerializeField, ReadOnly] private string currentState;
@@ -37,14 +42,23 @@ namespace Egress.Scripts.Player.Controller {
         #endregion
 
         #region Private Fields
+
+        private CountdownTimer _interactHoldTimer;
+        
         public PlayerCtx _ctx;
         private StateMachine _machine;
         private State _lastLeaf;
+        
         private bool _wasGrounded;
+        private bool _interactHeld;
+        private bool _holdInteractionTriggered;
         #endregion
         
+        #region Public Events
         public event Action InteractRequested;
-
+        public event Action DragRequested;
+        #endregion
+        
         #region Unity Lifecycle
         private void Awake() {
             var rb = GetComponent<Rigidbody>();
@@ -64,6 +78,8 @@ namespace Egress.Scripts.Player.Controller {
             };
             _ctx.Motor.SnapCapsule(); // height + center correct from frame one
             _machine = new StateMachineBuilder(new PlayerRoot(_ctx)).Build();
+            
+            _interactHoldTimer = new CountdownTimer(interactHoldThreshold);
         }
 
         private void OnEnable() {
@@ -83,6 +99,16 @@ namespace Egress.Scripts.Player.Controller {
 
         private void Update() {
             _ctx.MoveInput = inputReader.OnMovePoll;
+
+            if (_interactHeld &&
+                !_holdInteractionTriggered &&
+                _interactHoldTimer.isFinished) {
+
+                _holdInteractionTriggered = true;
+                DragRequested?.Invoke();
+
+                Debug.Log("PlayerController: Drag requested.", this);
+            }
         }
 
         private void FixedUpdate() {
@@ -104,7 +130,11 @@ namespace Egress.Scripts.Player.Controller {
             inputReader.UnBind();
         }
 
-        private void OnDestroy() => _ctx?.Dispose();
+        private void OnDestroy() {
+            _ctx?.Dispose();
+            _interactHoldTimer?.Dispose();
+        }
+
         #endregion
 
         #region Public API
@@ -126,7 +156,26 @@ namespace Egress.Scripts.Player.Controller {
             if (held) _ctx.CrouchBuffer.Set();
         }
         
-        private void OnInteract() => InteractRequested?.Invoke();
+        private void OnInteract(bool held) {
+            if (held) {
+                _interactHeld = true;
+                _holdInteractionTriggered = false;
+
+                _interactHoldTimer.Reset(interactHoldThreshold);
+                _interactHoldTimer.Start();
+
+                return;
+            }
+
+            if (!_interactHeld)
+                return;
+
+            _interactHeld = false;
+            _interactHoldTimer.Stop();
+
+            if (!_holdInteractionTriggered)
+                InteractRequested?.Invoke();
+        }
         #endregion
 
         #region Debug
