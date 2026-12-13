@@ -1,4 +1,3 @@
-
 using Blackbox.Core.Attributes;
 using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Coffin.States;
@@ -7,7 +6,7 @@ using UnityEngine;
 
 namespace Egress.Scripts.Coffin {
     [RequireComponent(typeof(CoffinMotor))]
-    public class CoffinController : InteractableBase {
+    public class CoffinController : InteractableBase, IHoldInteractable {
         #region Inspector Fields
         [Header("Debug")]
         [SerializeField, ReadOnly] private string currentState;
@@ -44,9 +43,13 @@ namespace Egress.Scripts.Coffin {
         #region Interaction API
         public override string InteractionPrompt {
             get {
-                return CurrentState == _root?.Carried
-                    ? "Drop Coffin"
-                    : "Carry Coffin";
+                if (CurrentState == _root?.Carried)
+                    return "Drop Coffin";
+
+                if (CurrentState == _root?.World)
+                    return "Carry Coffin / Hold to Drag";
+
+                return "Coffin Unavailable";
             }
         }
 
@@ -64,13 +67,15 @@ namespace Egress.Scripts.Coffin {
                 return false;
 
             if (CurrentState == _root.World) {
-                return carrier.CanCarry && !_ctx.CarryRequested;
+                return carrier.CanCarry &&
+                       !_ctx.CarryRequested &&
+                       !_ctx.DragRequested;
             }
 
             if (CurrentState == _root.Carried) {
-                return _ctx.IsAttached
-                       && !_ctx.DropRequested
-                       && _ctx.Carrier == carrier;
+                return _ctx.IsAttached &&
+                       !_ctx.DropRequested &&
+                       _ctx.Carrier == carrier;
             }
 
             return false;
@@ -112,6 +117,69 @@ namespace Egress.Scripts.Coffin {
 
             return InteractionResult.Failure(
                 "Invalid coffin interaction state."
+            );
+        }
+
+        public bool CanBeginHoldInteraction(
+            in InteractionContext context
+        ) {
+            return CurrentState == _root?.World &&
+                   CanInteract(in context);
+        }
+
+        public InteractionResult BeginHoldInteraction(
+            in InteractionContext context
+        ) {
+            if (!CanBeginHoldInteraction(in context)) {
+                return InteractionResult.Failure(
+                    "The coffin cannot be dragged right now."
+                );
+            }
+
+            CoffinCarrier carrier =
+                context.ActorTransform.GetComponent<CoffinCarrier>();
+
+            if (!carrier.TryClaim(this)) {
+                return InteractionResult.Failure(
+                    "The player cannot transport another coffin."
+                );
+            }
+
+            _ctx.RequestDrag(carrier);
+
+            return InteractionResult.Success(
+                "Coffin dragging requested."
+            );
+        }
+
+        public InteractionResult EndHoldInteraction(
+            in InteractionContext context
+        ) {
+            if (context.ActorTransform == null) {
+                return InteractionResult.Failure(
+                    "The interaction actor is no longer available."
+                );
+            }
+
+            CoffinCarrier carrier =
+                context.ActorTransform.GetComponent<CoffinCarrier>();
+
+            bool dragPending = _ctx != null && _ctx.DragRequested;
+            bool isDragging = CurrentState == _root?.Dragging;
+
+            if (carrier == null ||
+                _ctx == null ||
+                _ctx.Carrier != carrier ||
+                (!dragPending && !isDragging)) {
+                return InteractionResult.Failure(
+                    "This coffin is not being dragged by this player."
+                );
+            }
+
+            _ctx.RequestStopDragging(carrier);
+
+            return InteractionResult.Success(
+                "Coffin tether release requested."
             );
         }
         #endregion

@@ -5,9 +5,11 @@ namespace Egress.Scripts.Coffin.States {
         public readonly CoffinMotor Motor;
         #endregion
 
-        #region Carry State
+        #region Carrier
         public CoffinCarrier Carrier { get; private set; }
+        #endregion
 
+        #region Carry State
         public bool CarryRequested { get; private set; }
         public bool DropRequested { get; private set; }
         public bool IsAttached { get; private set; }
@@ -38,12 +40,54 @@ namespace Egress.Scripts.Coffin.States {
         public void SetAttached(bool attached) {
             IsAttached = attached;
         }
+        #endregion
 
+        #region Drag State
+        public bool DragRequested { get; private set; }
+        public bool StopDragRequested { get; private set; }
+        public bool IsTethered { get; private set; }
+
+        public void RequestDrag(CoffinCarrier carrier) {
+            if (carrier == null)
+                return;
+
+            Carrier = carrier;
+            DragRequested = true;
+        }
+
+        public void RequestStopDragging(CoffinCarrier carrier) {
+            if (carrier == null ||
+                Carrier != carrier ||
+                (!DragRequested && !IsTethered))
+                return;
+
+            StopDragRequested = true;
+        }
+
+        public void ConsumeDragRequest() {
+            DragRequested = false;
+        }
+
+        public void ConsumeStopDragRequest() {
+            StopDragRequested = false;
+        }
+
+        public void SetTethered(bool tethered) {
+            IsTethered = tethered;
+        }
+        #endregion
+
+        #region Shared Cleanup
         public void ClearCarrier() {
             Carrier = null;
+
             CarryRequested = false;
             DropRequested = false;
             IsAttached = false;
+
+            DragRequested = false;
+            StopDragRequested = false;
+            IsTethered = false;
         }
         #endregion
 

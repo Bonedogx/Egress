@@ -1,4 +1,3 @@
-
 using Blackbox.Core.Logger;
 using UnityEngine;
 
@@ -11,17 +10,32 @@ namespace Egress.Scripts.Coffin {
         [SerializeField] private Transform tetherPoint;
         [SerializeField] private Transform carryPoint;
 
+        [Header("Drag Settings")]
+        [SerializeField, Min(0.1f)] private float dragTetherLength = 1.6f;
+        [SerializeField, Min(0f)] private float dragSpring = 120f;
+        [SerializeField, Min(0f)] private float dragDamper = 20f;
+        
+        [Header("Tether Visual")]
+        [SerializeField] private LineRenderer tetherLine;
+        [SerializeField, Min(2)] private int tetherVisualSegments = 12;
+        [SerializeField, Min(0f)] private float tetherVisualSag = 0.12f;
+        [SerializeField, Min(0.001f)] private float tetherVisualWidth = 0.035f;
+
         [Header("Debug Settings")]
         [SerializeField] private bool showLogs = true;
         #endregion
 
         #region Private Fields
         private Rigidbody _body;
-
+        private SpringJoint _dragJoint;
+        
+        private Transform _tetherActorPoint;
         private Transform _originalParent;
         private bool _wasKinematic;
         private bool _wasDetectCollisions;
+
         private bool _isAttached;
+        private bool _isTethered;
 
         private Collider[] _coffinColliders;
         private Collider[] _actorColliders;
@@ -33,13 +47,20 @@ namespace Egress.Scripts.Coffin {
         public Transform AttachmentPoint => attachmentPoint;
         public Transform TetherPoint => tetherPoint;
         public Transform CarryPoint => carryPoint;
+
         public bool IsAttached => _isAttached;
+        public bool IsTethered => _isTethered;
         #endregion
 
         #region Unity Lifecycle
         private void Awake() {
             _body = GetComponent<Rigidbody>();
             ValidateReferences();
+            SetupTetherVisual();
+        }
+        
+        private void LateUpdate() {
+            UpdateTetherVisual();
         }
         #endregion
 
@@ -131,14 +152,58 @@ namespace Egress.Scripts.Coffin {
             transform.rotation = rotationDelta * transform.rotation;
             transform.position += socket.position - anchor.position;
         }
+        
+        private void SetupTetherVisual() {
+            if (tetherLine == null)
+                return;
+
+            tetherLine.useWorldSpace = true;
+            tetherLine.positionCount =
+                Mathf.Max(2, tetherVisualSegments) + 1;
+
+            tetherLine.startWidth = tetherVisualWidth;
+            tetherLine.endWidth = tetherVisualWidth;
+
+            tetherLine.enabled = false;
+        }
+        
+        private void UpdateTetherVisual() {
+            if (!_isTethered ||
+                tetherLine == null ||
+                tetherPoint == null ||
+                _tetherActorPoint == null)
+                return;
+
+            int segments = Mathf.Max(2, tetherVisualSegments);
+
+            if (tetherLine.positionCount != segments + 1)
+                tetherLine.positionCount = segments + 1;
+
+            Vector3 start = tetherPoint.position;
+            Vector3 end = _tetherActorPoint.position;
+
+            for (int i = 0; i <= segments; i++) {
+                float t = i / (float)segments;
+
+                Vector3 point = Vector3.Lerp(start, end, t);
+
+                // Create a smooth downward sag in the rope.
+                float sag = Mathf.Sin(t * Mathf.PI) * tetherVisualSag;
+
+                point.y -= sag;
+
+                tetherLine.SetPosition(i, point);
+            }
+        }
         #endregion
 
-        #region Public API
+        #region Carry API
         public bool AttachTo(CoffinCarrier carrier) {
             if (_body == null ||
                 carrier == null ||
                 carrier.CarrySocket == null ||
-                _isAttached)
+                _isAttached ||
+                _isTethered)
                 return false;
 
             _originalParent = transform.parent;
@@ -204,7 +269,99 @@ namespace Egress.Scripts.Coffin {
 
             return true;
         }
+        #endregion
 
+        #region Drag API
+        public bool AttachToTether(CoffinCarrier carrier) {
+            if (_body == null || carrier == null || carrier.DropPoint == null 
+                || tetherPoint == null || _isAttached || _isTethered)
+                return false;
+
+            Rigidbody actorBody = carrier.GetComponent<Rigidbody>();
+
+            if (actorBody == null)
+                return false;
+
+            _originalParent = transform.parent;
+            _wasKinematic = _body.isKinematic;
+            _wasDetectCollisions = _body.detectCollisions;
+
+            _body.isKinematic = false;
+            _body.detectCollisions = true;
+            _body.WakeUp();
+
+            IgnoreActorCollisions(carrier);
+
+            _dragJoint = gameObject.AddComponent<SpringJoint>();
+
+            _dragJoint.autoConfigureConnectedAnchor = false;
+            _dragJoint.connectedBody = actorBody;
+
+            // Connect the coffin's tether point to the player's rear drop point.
+            _dragJoint.anchor =
+                transform.InverseTransformPoint(tetherPoint.position);
+
+            _dragJoint.connectedAnchor =
+                actorBody.transform.InverseTransformPoint(
+                    carrier.DropPoint.position
+                );
+
+            _dragJoint.minDistance = 0f;
+            _dragJoint.maxDistance = dragTetherLength;
+            _dragJoint.spring = dragSpring;
+            _dragJoint.damper = dragDamper;
+            _dragJoint.tolerance = 0.05f;
+            _dragJoint.enableCollision = false;
+
+            _isTethered = true;
+
+            Physics.SyncTransforms();
+            
+            _tetherActorPoint = carrier.DropPoint;
+            if (tetherLine != null)
+                tetherLine.enabled = true;
+
+            if (showLogs)
+                Debug.Log("CoffinMotor: Tether attached.", this);
+
+            return true;
+        }
+
+        public bool DetachFromTether() {
+            if (!_isTethered || _body == null)
+                return false;
+
+            if (_dragJoint != null) {
+                Destroy(_dragJoint);
+                _dragJoint = null;
+            }
+
+            RestoreActorCollisions();
+
+            _body.detectCollisions = _wasDetectCollisions;
+            _body.isKinematic = _wasKinematic;
+
+            if (!_body.isKinematic)
+                _body.WakeUp();
+
+            _originalParent = null;
+            _isTethered = false;
+
+            Physics.SyncTransforms();
+            
+            if (tetherLine != null)
+                tetherLine.enabled = false;
+
+            _tetherActorPoint = null;
+
+            if (showLogs)
+                Debug.Log("CoffinMotor: Tether released.", this);
+
+            return true;
+        }
+        #endregion
+
+        #region Physics Helpers
         public void SetPhysicsEnabled(bool enabled) {
             _body.isKinematic = !enabled;
 

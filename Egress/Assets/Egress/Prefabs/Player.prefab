@@ -71,7 +71,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2609116699142500365}
   serializedVersion: 5
-  m_Mass: 1
+  m_Mass: 80
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -107,6 +107,7 @@ MonoBehaviour:
   orientation: {fileID: 0}
   cameraTarget: {fileID: 0}
   capsuleVisual: {fileID: 0}
+  interactHoldThreshold: 0.35
   currentState: 
   logUnexpectedGroundLoss: 0
   _ctx:
@@ -177,7 +178,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   initialOverlapCapacity: 32
-  showDebug: 0
+  showDebug: 1
   currentTargetName: None
 --- !u!114 &2837615861360899142
 MonoBehaviour:
