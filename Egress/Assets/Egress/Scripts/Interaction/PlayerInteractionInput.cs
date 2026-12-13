@@ -19,19 +19,36 @@ namespace Egress.Scripts.Interaction.Input {
         }
 
         private void OnEnable() {
-            if (_playerController != null)
-                _playerController.InteractRequested += HandleInteractRequested;
+            if (_playerController == null)
+                return;
+
+            _playerController.InteractRequested += HandleInteractRequested;
+            _playerController.DragRequested += HandleDragRequested;
+            _playerController.DragReleased += HandleDragReleased;
         }
 
         private void OnDisable() {
-            if (_playerController != null)
+            if (_playerController != null) {
                 _playerController.InteractRequested -= HandleInteractRequested;
+                _playerController.DragRequested -= HandleDragRequested;
+                _playerController.DragReleased -= HandleDragReleased;
+            }
+
+            _interactor?.EndHoldInteraction();
         }
         #endregion
 
         #region Private API
         private void HandleInteractRequested() {
-            InteractionResult result = _interactor.TryInteract();
+            _interactor.TryInteract();
+        }
+
+        private void HandleDragRequested() {
+            _interactor.TryBeginHoldInteraction();
+        }
+
+        private void HandleDragReleased() {
+            _interactor.EndHoldInteraction();
         }
         #endregion
     }

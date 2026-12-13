@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using Blackbox.Core.Attributes;
@@ -10,25 +9,30 @@ namespace Egress.Scripts.Interaction.Core {
     [DisallowMultipleComponent]
     public class Interactor : MonoBehaviour {
         #region Inspector Fields
-        [Header("Detection")]
-        [SerializeField] private Transform detectionOrigin;
+
+        [Header("Detection")] [SerializeField] private Transform detectionOrigin;
         [SerializeField, Min(0.1f)] private float detectionRadius = 2.5f;
         [SerializeField] private LayerMask interactionLayers = ~0;
         [SerializeField, Min(8)] private int initialOverlapCapacity = 32;
 
-        [Header("Debug")]
-        [SerializeField] private bool showDebug;
+        [Header("Debug")] [SerializeField] private bool showDebug;
         [SerializeField, ReadOnly] private string currentTargetName = "None";
+
         #endregion
 
         #region Private Fields
+
         private Collider[] _overlapBuffer;
         private readonly HashSet<IInteractable> _evaluatedTargets = new();
 
         private IInteractable _currentTarget;
+        private IHoldInteractable _activeHoldTarget;
+        private InteractionContext _activeHoldContext;
+
         #endregion
 
         #region Properties
+
         public IInteractable CurrentTarget =>
             IsValidInteractable(_currentTarget) ? _currentTarget : null;
 
@@ -38,9 +42,11 @@ namespace Egress.Scripts.Interaction.Core {
             CurrentTarget != null
                 ? CurrentTarget.InteractionPrompt
                 : string.Empty;
+
         #endregion
 
         #region Unity Lifecycle
+
         private void Awake() {
             _overlapBuffer = new Collider[Mathf.Max(8, initialOverlapCapacity)];
         }
@@ -48,9 +54,11 @@ namespace Egress.Scripts.Interaction.Core {
         private void Update() {
             RefreshTarget();
         }
+
         #endregion
 
         #region Public API
+
         public InteractionResult TryInteract() {
             RefreshTarget();
 
@@ -99,6 +107,92 @@ namespace Egress.Scripts.Interaction.Core {
                     this
                 );
             }
+
+            return result;
+        }
+
+        public InteractionResult TryBeginHoldInteraction() {
+            if (_activeHoldTarget != null) {
+                return InteractionResult.Failure(
+                    "A hold interaction is already active."
+                );
+            }
+
+            RefreshTarget();
+
+            IInteractable target = CurrentTarget;
+            InteractionResult result;
+
+            if (target == null) {
+                result = InteractionResult.Failure(
+                    "No valid hold interaction target."
+                );
+            }
+            else if (!(target is IHoldInteractable holdTarget)) {
+                result = InteractionResult.Failure(
+                    "This object does not support hold interactions."
+                );
+            }
+            else {
+                Transform interactionPoint = GetInteractionPoint(target);
+
+                if (interactionPoint == null) {
+                    result = InteractionResult.Failure(
+                        "Interaction point is missing."
+                    );
+                }
+                else {
+                    InteractionContext context = new InteractionContext(
+                        gameObject,
+                        interactionPoint
+                    );
+
+                    if (!target.CanInteract(in context) ||
+                        !holdTarget.CanBeginHoldInteraction(in context)) {
+                        result = InteractionResult.Failure(
+                            "This object cannot begin a hold interaction."
+                        );
+                    }
+                    else {
+                        result = holdTarget.BeginHoldInteraction(in context);
+
+                        if (result.Succeeded) {
+                            _activeHoldTarget = holdTarget;
+                            _activeHoldContext = context;
+                        }
+                    }
+                }
+            }
+
+            EventBus<InteractionResolvedEvent>.Raise(
+                new InteractionResolvedEvent(this, target, result)
+            );
+
+            return result;
+        }
+
+        public InteractionResult EndHoldInteraction() {
+            IHoldInteractable target = _activeHoldTarget;
+            InteractionContext context = _activeHoldContext;
+
+            // Clear the active reference before invoking the interactable.
+            _activeHoldTarget = null;
+            _activeHoldContext = default;
+
+            Component targetComponent = target as Component;
+
+            if (targetComponent == null) {
+                return InteractionResult.Failure(
+                    "The hold interaction target is no longer available."
+                );
+            }
+
+            InteractionResult result =
+                target.EndHoldInteraction(in context);
+
+            EventBus<InteractionResolvedEvent>.Raise(
+                new InteractionResolvedEvent(this, target, result)
+            );
 
             return result;
         }
@@ -159,9 +253,11 @@ namespace Egress.Scripts.Interaction.Core {
 
             SetCurrentTarget(bestTarget);
         }
+
         #endregion
 
         #region Private API
+
         private int GetOverlapCount(Vector3 position) {
             int hitCount;
 
@@ -245,9 +341,11 @@ namespace Egress.Scripts.Interaction.Core {
                 );
             }
         }
+
         #endregion
 
         #region Debug
+
         private void OnDrawGizmosSelected() {
             Transform origin = detectionOrigin != null
                 ? detectionOrigin
@@ -256,6 +354,7 @@ namespace Egress.Scripts.Interaction.Core {
             Gizmos.color = HasTarget ? Color.green : Color.yellow;
             Gizmos.DrawWireSphere(origin.position, detectionRadius);
         }
+
         #endregion
     }
 }

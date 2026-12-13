@@ -57,6 +57,7 @@ namespace Egress.Scripts.Player.Controller {
         #region Public Events
         public event Action InteractRequested;
         public event Action DragRequested;
+        public event Action DragReleased;
         #endregion
         
         #region Unity Lifecycle
@@ -132,7 +133,9 @@ namespace Egress.Scripts.Player.Controller {
 
         private void OnDestroy() {
             _ctx?.Dispose();
-            _interactHoldTimer?.Dispose();
+            _interactHoldTimer?.Stop();
+            _interactHeld = false;
+            _holdInteractionTriggered = false;
         }
 
         #endregion
@@ -173,7 +176,12 @@ namespace Egress.Scripts.Player.Controller {
             _interactHeld = false;
             _interactHoldTimer.Stop();
 
-            if (!_holdInteractionTriggered)
+            bool wasHoldInteraction = _holdInteractionTriggered;
+            _holdInteractionTriggered = false;
+
+            if (wasHoldInteraction)
+                DragReleased?.Invoke();
+            else
                 InteractRequested?.Invoke();
         }
         #endregion
