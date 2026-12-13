@@ -6,6 +6,7 @@ namespace Egress.Scripts.Coffin {
         #region Inspector Fields
         [Header("Carry References")]
         [SerializeField] private Transform carrySocket;
+        [SerializeField] private Transform dropPoint;
         #endregion
 
         #region Private Fields
@@ -14,13 +15,15 @@ namespace Egress.Scripts.Coffin {
 
         #region Properties
         public Transform CarrySocket => carrySocket;
-
+        public Transform DropPoint => dropPoint;
         public CoffinController CarriedCoffin => _carriedCoffin;
 
         public bool HasCoffin => _carriedCoffin != null;
 
         public bool CanCarry =>
-            carrySocket != null && !HasCoffin;
+            carrySocket != null &&
+            dropPoint != null &&
+            !HasCoffin;
         #endregion
 
         #region Public API

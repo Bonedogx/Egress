@@ -9,7 +9,7 @@ namespace Egress.Scripts.Interaction.Core {
         #endregion
 
         #region Properties
-        public string InteractionPrompt => interactionPrompt;
+        public virtual string InteractionPrompt => interactionPrompt;
 
         public Transform InteractionPoint =>
             interactionPoint != null ? interactionPoint : transform;

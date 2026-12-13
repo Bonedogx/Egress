@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace Egress.Scripts.Coffin.States {
     public class CoffinCtx {
         #region References
@@ -7,24 +5,45 @@ namespace Egress.Scripts.Coffin.States {
         public readonly CoffinMotor Motor;
         #endregion
 
-        #region Interaction
-        public Transform InteractionActor { get; private set; }
-        public bool InteractionRequested { get; private set; }
+        #region Carry State
+        public CoffinCarrier Carrier { get; private set; }
 
-        public void RequestInteraction(Transform actor) {
-            if (actor == null)
+        public bool CarryRequested { get; private set; }
+        public bool DropRequested { get; private set; }
+        public bool IsAttached { get; private set; }
+
+        public void RequestCarry(CoffinCarrier carrier) {
+            if (carrier == null)
                 return;
 
-            InteractionActor = actor;
-            InteractionRequested = true;
+            Carrier = carrier;
+            CarryRequested = true;
         }
 
-        public void ConsumeInteractionRequest() {
-            InteractionRequested = false;
+        public void RequestDrop(CoffinCarrier carrier) {
+            if (carrier == null || Carrier != carrier || !IsAttached)
+                return;
+
+            DropRequested = true;
         }
 
-        public void ClearInteractionActor() {
-            InteractionActor = null;
+        public void ConsumeCarryRequest() {
+            CarryRequested = false;
+        }
+
+        public void ConsumeDropRequest() {
+            DropRequested = false;
+        }
+
+        public void SetAttached(bool attached) {
+            IsAttached = attached;
+        }
+
+        public void ClearCarrier() {
+            Carrier = null;
+            CarryRequested = false;
+            DropRequested = false;
+            IsAttached = false;
         }
         #endregion
 

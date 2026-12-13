@@ -42,12 +42,38 @@ namespace Egress.Scripts.Coffin {
         #endregion
 
         #region Interaction API
+        public override string InteractionPrompt {
+            get {
+                return CurrentState == _root?.Carried
+                    ? "Drop Coffin"
+                    : "Carry Coffin";
+            }
+        }
+
         public override bool CanInteract(in InteractionContext context) {
-            return base.CanInteract(in context)
-                   && context.ActorTransform != null
-                   && _machine != null
-                   && CurrentState == _root.World
-                   && !_ctx.InteractionRequested;
+            if (!base.CanInteract(in context) ||
+                context.ActorTransform == null ||
+                _machine == null ||
+                _ctx == null)
+                return false;
+
+            CoffinCarrier carrier =
+                context.ActorTransform.GetComponent<CoffinCarrier>();
+
+            if (carrier == null)
+                return false;
+
+            if (CurrentState == _root.World) {
+                return carrier.CanCarry && !_ctx.CarryRequested;
+            }
+
+            if (CurrentState == _root.Carried) {
+                return _ctx.IsAttached
+                       && !_ctx.DropRequested
+                       && _ctx.Carrier == carrier;
+            }
+
+            return false;
         }
 
         public override InteractionResult Interact(
@@ -59,10 +85,33 @@ namespace Egress.Scripts.Coffin {
                 );
             }
 
-            _ctx.RequestInteraction(context.ActorTransform);
+            CoffinCarrier carrier =
+                context.ActorTransform.GetComponent<CoffinCarrier>();
 
-            return InteractionResult.Success(
-                "Coffin interaction accepted."
+            if (CurrentState == _root.World) {
+                if (!carrier.TryClaim(this)) {
+                    return InteractionResult.Failure(
+                        "The player cannot carry another coffin."
+                    );
+                }
+
+                _ctx.RequestCarry(carrier);
+
+                return InteractionResult.Success(
+                    "Coffin pickup requested."
+                );
+            }
+
+            if (CurrentState == _root.Carried) {
+                _ctx.RequestDrop(carrier);
+
+                return InteractionResult.Success(
+                    "Coffin drop requested."
+                );
+            }
+
+            return InteractionResult.Failure(
+                "Invalid coffin interaction state."
             );
         }
         #endregion
@@ -70,7 +119,9 @@ namespace Egress.Scripts.Coffin {
         #region Public API
         public State CurrentState => _machine?.Root.Leaf();
 
-        public Transform InteractionActor => _ctx?.InteractionActor;
+        public Transform InteractionActor => _ctx?.Carrier != null
+            ? _ctx.Carrier.transform
+            : null;
         #endregion
 
         #region Debug
