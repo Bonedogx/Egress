@@ -13,33 +13,27 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: GameObject
+  - displayName: Coffin
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Coffin
+    scenePath: Assets/Egress/Prefabs/Coffin.prefab
+  - displayName: TetherPoint
+    scenePath: Assets/Egress/Prefabs/Coffin.prefab
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: TestInteraction
     scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: Cube
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
+  - displayName: Boot
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: Player
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Coffin
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Core
     scenePath: 
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: death from the front_fit
+  - displayName: UI
     scenePath: 
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: 
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: 
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: 
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
