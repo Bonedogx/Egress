@@ -25,29 +25,39 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         private AnimationClipPlayable _slideStartPlayable;
         private AnimationClipPlayable _slideLoopPlayable;
         private AnimationClipPlayable _slideExitPlayable;
-        
+
         private AnimationClipPlayable _deathPlayable;
+        private AnimationClipPlayable _attackPlayable;
 
         private float _deathDuration;
         private float _deathWeight;
         private float _deathStartWeight;
         private float _deathTargetWeight;
+
         private float _slideStartDuration;
         private float _slideExitDuration;
-        
+
+        private float _attackDuration;
+
         private bool _isDeathPlaying;
         private bool _isSlideActive;
         private bool _isSlideStarting;
         private bool _isSlideExiting;
         private bool _slideExitToCrouching;
 
-        private static readonly Vector4 LocomotionBranch = new Vector4(1f, 0f, 0f, 0f);
+        private bool _isAttackPlaying;
 
-        private static readonly Vector4 AirborneBranch = new Vector4(0f, 1f, 0f, 0f);
+        private static readonly Vector4 LocomotionBranch =
+            new Vector4(1f, 0f, 0f, 0f);
 
-        private static readonly Vector4 MantleBranch = new Vector4(0f, 0f, 1f, 0f);
+        private static readonly Vector4 AirborneBranch =
+            new Vector4(0f, 1f, 0f, 0f);
 
-        private static readonly Vector4 CrouchBranch = new Vector4(0f, 0f, 0f, 1f);
+        private static readonly Vector4 MantleBranch =
+            new Vector4(0f, 0f, 1f, 0f);
+
+        private static readonly Vector4 CrouchBranch =
+            new Vector4(0f, 0f, 0f, 1f);
 
         private Vector4 _branchWeights;
         private Vector4 _transitionStartWeights;
@@ -63,16 +73,23 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         public bool IsValid => _graph.IsValid();
 
+        public bool IsAttackPlaying => _isAttackPlaying;
+
         #endregion
 
-        #region Public API
+        #region Initialization
 
-        public void Initialize(Animator animator, PlayerAnimationSet animationSet) {
+        public void Initialize(
+            Animator animator,
+            PlayerAnimationSet animationSet
+        ) {
             Dispose();
 
             if (animator == null || animationSet == null) {
-                CustomLogger.LogError(true,
-                    "PlayerAnimationGraph requires an Animator and AnimationSet.");
+                CustomLogger.LogError(
+                    true,
+                    "PlayerAnimationGraph requires an Animator and AnimationSet."
+                );
                 return;
             }
 
@@ -84,13 +101,17 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             if (idleClip == null ||
                 animationSet.walkForward == null ||
                 animationSet.runForward == null) {
+
                 Debug.LogError("Locomotion clips are missing.");
                 return;
             }
 
             if (animationSet.jumping == null ||
                 animationSet.falling == null) {
-                Debug.LogError("Jumping and falling clips must be assigned.");
+
+                Debug.LogError(
+                    "Jumping and falling clips must be assigned."
+                );
                 return;
             }
 
@@ -101,27 +122,29 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             if (animationSet.crouchIdle == null ||
                 animationSet.crouchWalk == null) {
-                Debug.LogError("Crouching clips must be assigned.");
+
+                Debug.LogError("Crouching clips are missing.");
                 return;
             }
 
             if (animationSet.slideStart == null ||
                 animationSet.slideLoop == null ||
                 animationSet.slideExit == null) {
-                Debug.LogError("Sliding clips must be assigned.");
+
+                Debug.LogError("Sliding clips are missing.");
                 return;
             }
-            
+
             if (animationSet.death == null) {
                 Debug.LogError("Death clip must be assigned.");
                 return;
             }
 
             _deathDuration = animationSet.death.length;
-
             _slideStartDuration = animationSet.slideStart.length;
             _slideExitDuration = animationSet.slideExit.length;
 
+            // Create the graph.
             _graph = PlayableGraph.Create("Player Animation Graph");
             _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
 
@@ -130,17 +153,22 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             // 1 = Airborne
             // 2 = Mantle
             // 3 = Crouching / Sliding
-            _rootMixer = AnimationMixerPlayable.Create(_graph, 5);
+            // 4 = Death
+            // 5 = Attack
+
+            _rootMixer = AnimationMixerPlayable.Create(_graph, 6);
 
             // Locomotion:
             // 0 = Idle
             // 1 = Walk
             // 2 = Run
+
             _locomotionMixer = AnimationMixerPlayable.Create(_graph, 3);
 
             // Airborne:
             // 0 = Jumping
             // 1 = Falling
+
             _airborneMixer = AnimationMixerPlayable.Create(_graph, 2);
 
             // Grounded low-profile:
@@ -149,6 +177,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             // 2 = Slide Start
             // 3 = Slide Loop
             // 4 = Slide Exit
+
             _groundedLowMixer = AnimationMixerPlayable.Create(_graph, 5);
 
             // Locomotion clips.
@@ -158,10 +187,14 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             // Airborne clips.
             _jumpPlayable = AnimationClipPlayable.Create(
-                _graph, animationSet.jumping);
+                _graph,
+                animationSet.jumping
+            );
 
             _fallPlayable = AnimationClipPlayable.Create(
-                _graph, animationSet.falling);
+                _graph,
+                animationSet.falling
+            );
 
             _graph.Connect(_jumpPlayable, 0, _airborneMixer, 0);
             _graph.Connect(_fallPlayable, 0, _airborneMixer, 1);
@@ -169,42 +202,76 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _airborneMixer.SetInputWeight(0, 1f);
             _airborneMixer.SetInputWeight(1, 0f);
 
-            // Mantle clip.
+            // Mantle.
             _mantlePlayable = AnimationClipPlayable.Create(
-                _graph, animationSet.mantle);
+                _graph,
+                animationSet.mantle
+            );
 
             _mantlePlayable.SetTime(0);
             _mantlePlayable.SetDone(false);
 
-            // Crouching clips.
+            // Crouching.
             _crouchIdlePlayable = AnimationClipPlayable.Create(
-                _graph, animationSet.crouchIdle);
+                _graph,
+                animationSet.crouchIdle
+            );
 
             _crouchWalkPlayable = AnimationClipPlayable.Create(
-                _graph, animationSet.crouchWalk);
+                _graph,
+                animationSet.crouchWalk
+            );
 
             _graph.Connect(_crouchIdlePlayable, 0, _groundedLowMixer, 0);
             _graph.Connect(_crouchWalkPlayable, 0, _groundedLowMixer, 1);
 
-            // Sliding clips.
+            // Sliding.
             _slideStartPlayable = AnimationClipPlayable.Create(
-                _graph, animationSet.slideStart);
+                _graph,
+                animationSet.slideStart
+            );
 
             _slideLoopPlayable = AnimationClipPlayable.Create(
-                _graph, animationSet.slideLoop);
+                _graph,
+                animationSet.slideLoop
+            );
 
             _slideExitPlayable = AnimationClipPlayable.Create(
-                _graph, animationSet.slideExit);
+                _graph,
+                animationSet.slideExit
+            );
 
             _graph.Connect(_slideStartPlayable, 0, _groundedLowMixer, 2);
             _graph.Connect(_slideLoopPlayable, 0, _groundedLowMixer, 3);
             _graph.Connect(_slideExitPlayable, 0, _groundedLowMixer, 4);
-            
+
+            // Death.
             _deathPlayable = AnimationClipPlayable.Create(
-                _graph, animationSet.death);
+                _graph,
+                animationSet.death
+            );
 
             _deathPlayable.SetTime(0);
             _deathPlayable.SetDone(false);
+
+            // Attack.
+            if (animationSet.attack != null) {
+                _attackDuration = animationSet.attack.length;
+
+                _attackPlayable = AnimationClipPlayable.Create(
+                    _graph,
+                    animationSet.attack
+                );
+
+                _attackPlayable.SetTime(0);
+                _attackPlayable.SetSpeed(0f);
+                _attackPlayable.SetDone(false);
+            }
+            else {
+                Debug.LogWarning(
+                    "PlayerAnimationGraph: No attack animation assigned."
+                );
+            }
 
             SetGroundedLowWeights(1f, 0f, 0f, 0f, 0f);
 
@@ -214,21 +281,28 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _graph.Connect(_mantlePlayable, 0, _rootMixer, 2);
             _graph.Connect(_groundedLowMixer, 0, _rootMixer, 3);
             _graph.Connect(_deathPlayable, 0, _rootMixer, 4);
-            _rootMixer.SetInputWeight(4, 0f);
 
-            // Start with locomotion active.
+            if (_attackPlayable.IsValid()) {
+                _graph.Connect(_attackPlayable, 0, _rootMixer, 5);
+            }
+
+            // Initial branch weights.
             _deathWeight = 0f;
             _deathStartWeight = 0f;
             _deathTargetWeight = 0f;
 
             _isDeathPlaying = false;
+            _isAttackPlaying = false;
+
             _branchWeights = LocomotionBranch;
             _transitionStartWeights = LocomotionBranch;
             _targetBranchWeights = LocomotionBranch;
+
             _branchBlendProgress = 1f;
 
             ApplyBranchWeights();
 
+            // Create animation output.
             AnimationPlayableOutput output =
                 AnimationPlayableOutput.Create(
                     _graph,
@@ -244,11 +318,16 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             UpdateCrouching(0f, 1f);
         }
 
+        #endregion
+
+        #region Update
+
         public void Update(float deltaTime) {
             if (!IsValid)
                 return;
 
             UpdateSlideSequence();
+            UpdateAttackSequence();
 
             if (_branchBlendProgress < 1f) {
                 _branchBlendProgress = Mathf.MoveTowards(
@@ -277,11 +356,56 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 _deathPlayable.GetTime() >= _deathDuration) {
 
                 _deathPlayable.SetTime(_deathDuration);
-                _deathPlayable.SetSpeed(0);
+                _deathPlayable.SetSpeed(0f);
 
                 _isDeathPlaying = false;
             }
         }
+
+        private void UpdateAttackSequence() {
+            if (!_isAttackPlaying ||
+                !_attackPlayable.IsValid())
+                return;
+
+            if (_attackPlayable.GetTime() < _attackDuration)
+                return;
+
+            _attackPlayable.SetTime(_attackDuration);
+            _attackPlayable.SetSpeed(0f);
+
+            _isAttackPlaying = false;
+
+            // Restore the currently active movement branch.
+            ApplyBranchWeights();
+        }
+
+        #endregion
+
+        #region Attack API
+
+        public bool TryPlayAttack() {
+            if (!IsValid ||
+                !_attackPlayable.IsValid() ||
+                _isAttackPlaying ||
+                _isDeathPlaying ||
+                _deathWeight >= 0.99f)
+                return false;
+
+            _attackPlayable.SetTime(0);
+            _attackPlayable.SetSpeed(1f);
+            _attackPlayable.SetDone(false);
+
+            _isAttackPlaying = true;
+
+            // Give the attack full-body priority.
+            ApplyBranchWeights();
+
+            return true;
+        }
+
+        #endregion
+
+        #region Movement Animation API
 
         public void PlayJumping() {
             if (!IsValid)
@@ -375,15 +499,23 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             TransitionToBranch(LocomotionBranch);
         }
-        
+
         public void PlayDeath() {
             if (!IsValid)
                 return;
 
+            // Death interrupts an active attack.
+            _isAttackPlaying = false;
+
+            if (_attackPlayable.IsValid()) {
+                _attackPlayable.SetSpeed(0f);
+                _rootMixer.SetInputWeight(5, 0f);
+            }
+
             CancelSlideSequence();
 
             _deathPlayable.SetTime(0);
-            _deathPlayable.SetSpeed(1);
+            _deathPlayable.SetSpeed(1f);
             _deathPlayable.SetDone(false);
 
             _transitionStartWeights = _branchWeights;
@@ -393,8 +525,13 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _deathTargetWeight = 1f;
 
             _branchBlendProgress = 0f;
+
             _isDeathPlaying = true;
         }
+
+        #endregion
+
+        #region Locomotion Blend Updates
 
         public void UpdateLocomotion(
             float horizontalSpeed,
@@ -414,7 +551,11 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             float runWeight;
 
             if (speed <= walkSpeed) {
-                float blend = Mathf.InverseLerp(0f, walkSpeed, speed);
+                float blend = Mathf.InverseLerp(
+                    0f,
+                    walkSpeed,
+                    speed
+                );
 
                 idleWeight = 1f - blend;
                 walkWeight = blend;
@@ -422,7 +563,10 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             }
             else {
                 float blend = Mathf.InverseLerp(
-                    walkSpeed, sprintSpeed, speed);
+                    walkSpeed,
+                    sprintSpeed,
+                    speed
+                );
 
                 idleWeight = 0f;
                 walkWeight = 1f - blend;
@@ -453,8 +597,18 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             float idleWeight = 1f - walkWeight;
 
-            SetGroundedLowWeights(idleWeight, walkWeight, 0f, 0f, 0f);
+            SetGroundedLowWeights(
+                idleWeight,
+                walkWeight,
+                0f,
+                0f,
+                0f
+            );
         }
+
+        #endregion
+
+        #region Disposal
 
         public void Dispose() {
             if (_graph.IsValid())
@@ -476,19 +630,37 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _slideLoopPlayable = default;
             _slideExitPlayable = default;
 
-            _branchWeights = Vector4.zero;
-            _transitionStartWeights = Vector4.zero;
-            _targetBranchWeights = Vector4.zero;
-            _branchBlendProgress = 0f;
+            _deathPlayable = default;
+            _attackPlayable = default;
+
+            _deathDuration = 0f;
+            _deathWeight = 0f;
+            _deathStartWeight = 0f;
+            _deathTargetWeight = 0f;
+
+            _slideStartDuration = 0f;
+            _slideExitDuration = 0f;
+
+            _attackDuration = 0f;
+
+            _isDeathPlaying = false;
+            _isAttackPlaying = false;
 
             _isSlideActive = false;
             _isSlideStarting = false;
             _isSlideExiting = false;
+            _slideExitToCrouching = false;
+
+            _branchWeights = Vector4.zero;
+            _transitionStartWeights = Vector4.zero;
+            _targetBranchWeights = Vector4.zero;
+
+            _branchBlendProgress = 0f;
         }
 
         #endregion
 
-        #region Private API
+        #region Private Helpers
 
         private void UpdateSlideSequence() {
             // Once the start animation finishes, switch to the looping slide.
@@ -497,7 +669,13 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
                 _isSlideStarting = false;
 
-                SetGroundedLowWeights(0f, 0f, 0f, 1f, 0f);
+                SetGroundedLowWeights(
+                    0f,
+                    0f,
+                    0f,
+                    1f,
+                    0f
+                );
             }
 
             // Once the exit animation finishes, return to the appropriate branch.
@@ -508,7 +686,14 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 _isSlideActive = false;
 
                 if (_slideExitToCrouching) {
-                    SetGroundedLowWeights(1f, 0f, 0f, 0f, 0f);
+                    SetGroundedLowWeights(
+                        1f,
+                        0f,
+                        0f,
+                        0f,
+                        0f
+                    );
+
                     TransitionToBranch(CrouchBranch);
                 }
                 else {
@@ -522,7 +707,13 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _isSlideStarting = false;
             _isSlideExiting = false;
 
-            SetGroundedLowWeights(1f, 0f, 0f, 0f, 0f);
+            SetGroundedLowWeights(
+                1f,
+                0f,
+                0f,
+                0f,
+                0f
+            );
         }
 
         private void SetGroundedLowWeights(
@@ -545,15 +736,26 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             _transitionStartWeights = _branchWeights;
             _targetBranchWeights = targetWeights;
+
             _branchBlendProgress = 0f;
         }
 
         private void ApplyBranchWeights() {
+            if (_isAttackPlaying) {
+                // Attack overrides the other full-body branches.
+                for (int i = 0; i < 5; i++)
+                    _rootMixer.SetInputWeight(i, 0f);
+
+                _rootMixer.SetInputWeight(5, 1f);
+                return;
+            }
+
             _rootMixer.SetInputWeight(0, _branchWeights.x);
             _rootMixer.SetInputWeight(1, _branchWeights.y);
             _rootMixer.SetInputWeight(2, _branchWeights.z);
             _rootMixer.SetInputWeight(3, _branchWeights.w);
             _rootMixer.SetInputWeight(4, _deathWeight);
+            _rootMixer.SetInputWeight(5, 0f);
         }
 
         private void ConnectClip(
@@ -565,6 +767,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 AnimationClipPlayable.Create(_graph, clip);
 
             _graph.Connect(playable, 0, mixer, inputIndex);
+
             mixer.SetInputWeight(inputIndex, 0f);
         }
 

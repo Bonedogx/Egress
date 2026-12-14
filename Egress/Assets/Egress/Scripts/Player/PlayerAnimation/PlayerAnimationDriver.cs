@@ -1,5 +1,7 @@
 using Blackbox.Core.Logger;
+using Blackbox.Runtime.Services.EventBus;
 using Blackbox.Runtime.StateMachines.HSM.Core;
+using Egress.Scripts.Combat.Events;
 using Egress.Scripts.Player.Controller;
 using Egress.Scripts.Player.States;
 using UnityEngine;
@@ -11,22 +13,23 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         [Header("Animation References")]
         [SerializeField] private PlayerAnimationSet animationSet;
 
-        [Header("Debug Settings")] 
+        [Header("Debug Settings")]
         [SerializeField] private bool showLogs = true;
         #endregion
-        
+
         #region Private Fields
         private Animator _animator;
         private PlayerController _playerController;
         private PlayerCtx _ctx;
 
         private PlayerAnimationGraph _animationGraph;
-        
-        private State _lastState;
-        #endregion
-        
-        #region Unity Lifecycle
 
+        private State _lastState;
+
+        private EventBinding<CombatAttackAcceptedEvent> _attackAcceptedBinding;
+        #endregion
+
+        #region Unity Lifecycle
         private void Awake() {
             _animator = GetComponent<Animator>();
         }
@@ -35,8 +38,10 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _playerController = GetComponentInParent<PlayerController>();
 
             if (_playerController == null) {
-                CustomLogger.LogError(showLogs, 
-                    "PlayerAnimationDriver requires a PlayerController in its parent hierarchy.");
+                CustomLogger.LogError(
+                    showLogs,
+                    "PlayerAnimationDriver requires a PlayerController in its parent hierarchy."
+                );
 
                 enabled = false;
                 return;
@@ -45,13 +50,21 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _ctx = _playerController._ctx;
 
             if (_ctx == null) {
-                CustomLogger.LogError(showLogs,"PlayerAnimationDriver could not find PlayerCtx.");
+                CustomLogger.LogError(
+                    showLogs,
+                    "PlayerAnimationDriver could not find PlayerCtx."
+                );
+
                 enabled = false;
                 return;
             }
 
             if (animationSet == null) {
-                CustomLogger.LogError(showLogs, "PlayerAnimationDriver requires a PlayerAnimationSet.");
+                CustomLogger.LogError(
+                    showLogs,
+                    "PlayerAnimationDriver requires a PlayerAnimationSet."
+                );
+
                 enabled = false;
                 return;
             }
@@ -61,7 +74,10 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             if (!_animationGraph.IsValid) {
                 enabled = false;
+                return;
             }
+
+            BindCombatEvents();
         }
 
         private void Update() {
@@ -75,13 +91,55 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         }
 
         private void OnDestroy() {
+            UnbindCombatEvents();
             _animationGraph?.Dispose();
         }
+        #endregion
 
+        #region Combat Events
+        private void BindCombatEvents() {
+            _attackAcceptedBinding =
+                new EventBinding<CombatAttackAcceptedEvent>(
+                    HandleAttackAccepted
+                );
+
+            EventBus<CombatAttackAcceptedEvent>.AddBinding(
+                _attackAcceptedBinding
+            );
+        }
+
+        private void UnbindCombatEvents() {
+            if (_attackAcceptedBinding == null)
+                return;
+
+            EventBus<CombatAttackAcceptedEvent>.RemoveBinding(
+                _attackAcceptedBinding
+            );
+
+            _attackAcceptedBinding = null;
+        }
+
+        private void HandleAttackAccepted(
+            CombatAttackAcceptedEvent combatEvent
+        ) {
+            if (_playerController == null ||
+                combatEvent.Attacker != _playerController.transform)
+                return;
+
+            if (_animationGraph.TryPlayAttack())
+                return;
+
+            if (showLogs) {
+                Debug.LogWarning(
+                    "PlayerAnimationDriver: Attack animation could not start. " +
+                    "Check the assigned attack clip or whether another attack is playing.",
+                    this
+                );
+            }
+        }
         #endregion
 
         #region Private API
-
         private void UpdateLocomotion() {
             if (_ctx == null || _animationGraph == null)
                 return;
@@ -97,7 +155,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 _ctx.Data.crouchSpeed
             );
         }
-        
+
         private void UpdateStateAnimation() {
             State currentState = _playerController.CurrentState;
 
@@ -107,9 +165,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             bool wasSliding = _lastState is SlidingState;
 
             _lastState = currentState;
-            
+
             if (currentState is DeadState) {
-                _lastState = currentState;
                 _animationGraph.PlayDeath();
                 return;
             }
@@ -117,7 +174,6 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             // Handle transitions out of SlidingState.
             if (wasSliding) {
                 if (currentState is MantlingState) {
-                    // A mantle takes priority over the slide exit.
                     _animationGraph.PlayMantle();
                 }
                 else if (currentState is CrouchingState) {

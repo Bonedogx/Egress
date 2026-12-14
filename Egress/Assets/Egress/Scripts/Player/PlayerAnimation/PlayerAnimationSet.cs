@@ -24,17 +24,20 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         public AnimationClip crouchIdle;
         public AnimationClip crouchWalk;
         
-        [Header("Sliding")]
+        [Header("Locomotion - Sliding")]
         public AnimationClip slideStart;
         public AnimationClip slideLoop;
         public AnimationClip slideExit;
 
-        [Header("Airborne")]
+        [Header("Locomotion - Airborne")]
         public AnimationClip jumping;
         public AnimationClip falling;
 
-        [Header("Traversal")]
+        [Header("Locomotion - Traversal")]
         public AnimationClip mantle;
+        
+        [Header("Combat")]
+        public AnimationClip attack;
         
         [Header("Death")]
         public AnimationClip death;
