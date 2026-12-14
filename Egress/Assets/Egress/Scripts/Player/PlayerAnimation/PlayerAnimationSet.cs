@@ -38,6 +38,9 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         
         [Header("Combat")]
         public AnimationClip attack;
+        [Range(0f, 1f)]
+        [Tooltip("Normalized point in the attack animation when the hit is checked.")]
+        public float attackImpactTime = 0.45f;
         
         [Header("Death")]
         public AnimationClip death;

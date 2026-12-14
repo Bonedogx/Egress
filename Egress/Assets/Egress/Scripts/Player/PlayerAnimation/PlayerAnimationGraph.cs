@@ -1,4 +1,5 @@
 
+using System;
 using Blackbox.Core.Logger;
 using UnityEngine;
 using UnityEngine.Animations;
@@ -38,6 +39,9 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         private float _slideExitDuration;
 
         private float _attackDuration;
+        private float _attackImpactTime;
+        private float _attackImpactNormalizedTime;
+        private bool _attackImpactFired;
 
         private bool _isDeathPlaying;
         private bool _isSlideActive;
@@ -76,13 +80,16 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         public bool IsAttackPlaying => _isAttackPlaying;
 
         #endregion
+        
+        #region Public Events
+        
+        public event Action AttackImpact;
+        
+        #endregion
 
         #region Initialization
 
-        public void Initialize(
-            Animator animator,
-            PlayerAnimationSet animationSet
-        ) {
+        public void Initialize(Animator animator, PlayerAnimationSet animationSet) {
             Dispose();
 
             if (animator == null || animationSet == null) {
@@ -262,6 +269,13 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                     _graph,
                     animationSet.attack
                 );
+                
+                _attackImpactNormalizedTime = Mathf.Clamp01(
+                    animationSet.attackImpactTime
+                );
+
+                _attackImpactTime =
+                    _attackDuration * _attackImpactNormalizedTime;
 
                 _attackPlayable.SetTime(0);
                 _attackPlayable.SetSpeed(0f);
@@ -367,15 +381,27 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 !_attackPlayable.IsValid())
                 return;
 
-            if (_attackPlayable.GetTime() < _attackDuration)
+            float attackTime = (float)_attackPlayable.GetTime();
+
+            // Fire the impact once at the configured point in the animation.
+            if (!_attackImpactFired &&
+                attackTime >= _attackImpactTime) {
+
+                _attackImpactFired = true;
+                AttackImpact?.Invoke();
+            }
+
+            // Finish the attack animation.
+            if (attackTime < _attackDuration)
                 return;
 
-            _attackPlayable.SetTime(_attackDuration);
-            _attackPlayable.SetSpeed(0f);
+            _attackPlayable.SetTime(0);
+            _attackPlayable.SetSpeed(1f);
+            _attackPlayable.SetDone(false);
 
-            _isAttackPlaying = false;
+            _attackImpactFired = false;
+            _isAttackPlaying = true;
 
-            // Restore the currently active movement branch.
             ApplyBranchWeights();
         }
 
@@ -656,6 +682,12 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _targetBranchWeights = Vector4.zero;
 
             _branchBlendProgress = 0f;
+            
+            _attackImpactTime = 0f;
+            _attackImpactNormalizedTime = 0f;
+            _attackImpactFired = false;
+
+            AttackImpact = null;
         }
 
         #endregion

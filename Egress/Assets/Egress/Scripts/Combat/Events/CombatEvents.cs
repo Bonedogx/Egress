@@ -44,4 +44,17 @@ namespace Egress.Scripts.Combat.Events {
             Target = target;
         }
     }
+    
+    public struct CombatAttackImpactEvent : IEvent {
+        public readonly Transform Attacker;
+        public readonly ICombatTarget Target;
+
+        public CombatAttackImpactEvent(
+            Transform attacker,
+            ICombatTarget target
+        ) {
+            Attacker = attacker;
+            Target = target;
+        }
+    }
 }

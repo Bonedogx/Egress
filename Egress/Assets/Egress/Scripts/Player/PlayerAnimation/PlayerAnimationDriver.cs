@@ -2,6 +2,7 @@ using Blackbox.Core.Logger;
 using Blackbox.Runtime.Services.EventBus;
 using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Combat.Events;
+using Egress.Scripts.Combat.Targeting;
 using Egress.Scripts.Player.Controller;
 using Egress.Scripts.Player.States;
 using UnityEngine;
@@ -25,6 +26,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         private PlayerAnimationGraph _animationGraph;
 
         private State _lastState;
+        
+        private ICombatTarget _pendingAttackTarget;
 
         private EventBinding<CombatAttackAcceptedEvent> _attackAcceptedBinding;
         #endregion
@@ -92,7 +95,11 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         private void OnDestroy() {
             UnbindCombatEvents();
-            _animationGraph?.Dispose();
+
+            if (_animationGraph != null) {
+                _animationGraph.AttackImpact -= HandleAttackImpact;
+                _animationGraph.Dispose();
+            }
         }
         #endregion
 
@@ -106,6 +113,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             EventBus<CombatAttackAcceptedEvent>.AddBinding(
                 _attackAcceptedBinding
             );
+            
+            _animationGraph.AttackImpact += HandleAttackImpact;
         }
 
         private void UnbindCombatEvents() {
@@ -119,15 +128,21 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _attackAcceptedBinding = null;
         }
 
-        private void HandleAttackAccepted(
-            CombatAttackAcceptedEvent combatEvent
-        ) {
+        private void HandleAttackAccepted(CombatAttackAcceptedEvent combatEvent) {
             if (_playerController == null ||
                 combatEvent.Attacker != _playerController.transform)
                 return;
+            
+            if (_animationGraph.IsAttackPlaying)
+                return;
+
+            // Capture the target selected when the attack was accepted.
+            _pendingAttackTarget = combatEvent.Target;
 
             if (_animationGraph.TryPlayAttack())
                 return;
+
+            _pendingAttackTarget = null;
 
             if (showLogs) {
                 Debug.LogWarning(
@@ -136,6 +151,21 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                     this
                 );
             }
+        }
+        
+        private void HandleAttackImpact() {
+            if (_playerController == null)
+                return;
+
+            EventBus<CombatAttackImpactEvent>.Raise(
+                new CombatAttackImpactEvent(
+                    _playerController.transform,
+                    _pendingAttackTarget
+                )
+            );
+
+            // Clear the captured target after this attack's impact.
+            _pendingAttackTarget = null;
         }
         #endregion
 
