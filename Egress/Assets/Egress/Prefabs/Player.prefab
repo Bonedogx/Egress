@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 770182704877177247}
   - component: {fileID: 7991990124483933250}
   - component: {fileID: 8000012312339544808}
+  - component: {fileID: 7472263906255339194}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -243,6 +244,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.PlayerCombatController
   showLogs: 1
+--- !u!114 &7472263906255339194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a1f9c2778d14a40a071928ee32d7a76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.Damage.CombatDamageProcessor
+  attackerRoot: {fileID: 0}
+  baseDamage: 10
+  showLogs: 1
 --- !u!1 &5112031462421251355
 GameObject:
   m_ObjectHideFlags: 0
@@ -393,7 +409,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d5e6c4c731e263428be641c0ddbc726, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerAnimation.PlayerAnimationDriver
-  crossFadeDuration: 0.01
+  crossFadeDuration: 0.2
   minFallAnimationSpeed: 0.85
   maxFallAnimationSpeed: 1.25
   fallSpeedForMaxAnimationSpeed: 18
@@ -412,7 +428,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.Gameplay.AnimationEvents.AnimationEventReceiver
   animationEvents:
-  - eventName: PunchHitBoxStartEvent
+  - eventName: LeftPunchStartEvent
     targetClipName: 
     minWeight: 0
     onAnimationEvent:
@@ -433,7 +449,7 @@ MonoBehaviour:
     onAnimationEventWeight:
       m_PersistentCalls:
         m_Calls: []
-  - eventName: PunchHitBoxEndEvent
+  - eventName: LeftPunchEndEvent
     targetClipName: 
     minWeight: 0
     onAnimationEvent:

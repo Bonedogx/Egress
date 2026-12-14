@@ -3,6 +3,7 @@ using Blackbox.Core.Logger;
 using Blackbox.Runtime.Services.EventBus;
 using Egress.Scripts.Combat.Events;
 using Egress.Scripts.Combat.Targeting;
+using Egress.Scripts.Player.Controller;
 using UnityEngine;
 
 namespace Egress.Scripts.Combat.Damage {
@@ -24,12 +25,23 @@ namespace Egress.Scripts.Combat.Damage {
 
         private EventBinding<CombatHitDetectedEvent> _hitDetectedBinding;
 
+        #region Unity Lifecycle
+
         private void Awake() {
-            if (attackerRoot == null)
-                attackerRoot = transform;
+            if (attackerRoot == null) {
+                PlayerController controller =
+                    GetComponentInParent<PlayerController>();
+
+                attackerRoot = controller != null
+                    ? controller.transform
+                    : transform.root;
+            }
         }
 
         private void OnEnable() {
+            if (_hitDetectedBinding != null)
+                return;
+
             _hitDetectedBinding =
                 new EventBinding<CombatHitDetectedEvent>(
                     HandleHitDetected
@@ -37,6 +49,11 @@ namespace Egress.Scripts.Combat.Damage {
 
             EventBus<CombatHitDetectedEvent>.AddBinding(
                 _hitDetectedBinding
+            );
+
+            CustomLogger.Log(
+                showLogs,
+                $"Damage processor listening. Attacker: {attackerRoot.name}"
             );
         }
 
@@ -51,44 +68,87 @@ namespace Egress.Scripts.Combat.Damage {
             _hitDetectedBinding = null;
         }
 
+        #endregion
+
+        #region Hit Handling
+
         private void HandleHitDetected(CombatHitDetectedEvent hit) {
-            if (attackerRoot == null || hit.Attacker != attackerRoot)
-                return;
+            CustomLogger.Log(
+                showLogs,
+                $"Received hit event. Incoming attacker: " +
+                $"{GetTransformName(hit.Attacker)}. " +
+                $"Processor attacker: {GetTransformName(attackerRoot)}."
+            );
 
-            if (hit.Target == null ||
-                !CombatTargetRegistry.IsValid(hit.Target))
-                return;
+            if (!IsSameAttacker(hit.Attacker)) {
+                CustomLogger.LogWarning(
+                    showLogs,
+                    "Ignoring hit because the attacker does not match this processor."
+                );
 
-            if (!hit.Target.IsTargetable ||
-                hit.Target.TargetTransform == null ||
-                !hit.Target.CanBeTargetedBy(attackerRoot))
                 return;
+            }
+
+            if (ReferenceEquals(hit.Target, null) ||
+                !CombatTargetRegistry.IsValid(hit.Target)) {
+
+                CustomLogger.LogWarning(
+                    showLogs,
+                    "Ignoring hit because the combat target is invalid."
+                );
+
+                return;
+            }
+
+            Transform targetTransform = hit.Target.TargetTransform;
+
+            if (targetTransform == null ||
+                !hit.Target.IsTargetable ||
+                !hit.Target.CanBeTargetedBy(attackerRoot)) {
+
+                CustomLogger.LogWarning(
+                    showLogs,
+                    "Ignoring hit because the target is no longer valid."
+                );
+
+                return;
+            }
 
             if (hit.Hurtbox == null) {
                 CustomLogger.LogWarning(
                     showLogs,
-                    "Hit detected without a Hurtbox."
+                    "Hit event did not contain a Hurtbox."
                 );
 
                 return;
             }
 
-            IDamageable damageable = FindDamageable(
-                hit.Target.TargetTransform
-            );
+            IDamageable damageable =
+                FindDamageable(targetTransform);
 
             if (damageable == null) {
                 CustomLogger.LogWarning(
                     showLogs,
-                    $"'{hit.Target.TargetTransform.name}' was hit, " +
-                    "but no IDamageable component was found."
+                    $"No IDamageable was found on '{targetTransform.name}' " +
+                    "or anywhere in its hierarchy."
                 );
 
                 return;
             }
 
-            if (!damageable.CanReceiveDamage)
+            CustomLogger.Log(
+                showLogs,
+                $"Found damage receiver: {damageable.GetType().Name}."
+            );
+
+            if (!damageable.CanReceiveDamage) {
+                CustomLogger.LogWarning(
+                    showLogs,
+                    $"{targetTransform.name} cannot currently receive damage."
+                );
+
                 return;
+            }
 
             DamageInfo damageInfo = new DamageInfo(
                 baseDamage,
@@ -98,26 +158,67 @@ namespace Egress.Scripts.Combat.Damage {
                 hit.HitDirection
             );
 
+            CustomLogger.Log(
+                showLogs,
+                $"Applying damage. Base: {damageInfo.BaseAmount:F1}, " +
+                $"Multiplier: {hit.Hurtbox.DamageMultiplier:F2}, " +
+                $"Final: {damageInfo.Amount:F1}."
+            );
+
             damageable.ReceiveDamage(damageInfo);
 
             CustomLogger.Log(
                 showLogs,
-                $"Applied {damageInfo.Amount:F1} damage to " +
-                $"{hit.Target.TargetTransform.name}. " +
-                $"Region: {damageInfo.Region}."
+                $"Damage delivery completed for {targetTransform.name}."
             );
         }
 
-        private IDamageable FindDamageable(Transform targetTransform) {
-            MonoBehaviour[] components =
-                targetTransform.GetComponentsInParent<MonoBehaviour>(true);
+        #endregion
 
-            foreach (MonoBehaviour component in components) {
+        #region Helpers
+
+        private bool IsSameAttacker(Transform incomingAttacker) {
+            if (incomingAttacker == null || attackerRoot == null)
+                return false;
+
+            return incomingAttacker == attackerRoot ||
+                   incomingAttacker.root == attackerRoot.root;
+        }
+
+        private IDamageable FindDamageable(
+            Transform targetTransform
+        ) {
+            // First search the target and all its children.
+            MonoBehaviour[] childComponents =
+                targetTransform.GetComponentsInChildren<MonoBehaviour>(true);
+
+            foreach (MonoBehaviour component in childComponents) {
                 if (component is IDamageable damageable)
                     return damageable;
             }
 
+            // Then search parent objects above the target root.
+            Transform parent = targetTransform.parent;
+
+            while (parent != null) {
+                MonoBehaviour[] components =
+                    parent.GetComponents<MonoBehaviour>();
+
+                foreach (MonoBehaviour component in components) {
+                    if (component is IDamageable damageable)
+                        return damageable;
+                }
+
+                parent = parent.parent;
+            }
+
             return null;
         }
+
+        private static string GetTransformName(Transform target) {
+            return target != null ? target.name : "None";
+        }
+
+        #endregion
     }
 }

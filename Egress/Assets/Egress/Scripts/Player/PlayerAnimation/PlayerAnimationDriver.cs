@@ -37,53 +37,32 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Animator Hashes
 
         // Locomotion
-        private static readonly int MoveBlendHash =
-            Animator.StringToHash("Base Layer.MoveBlend");
-
-        private static readonly int CrouchBlendHash =
-            Animator.StringToHash("Base Layer.CrouchBlend");
+        private static readonly int MoveBlendHash = Animator.StringToHash("Base Layer.MoveBlend");
+        private static readonly int CrouchBlendHash = Animator.StringToHash("Base Layer.CrouchBlend");
 
         // Airborne
-        private static readonly int JumpStartHash =
-            Animator.StringToHash("Base Layer.JumpStart");
-
-        private static readonly int JumpLoopHash =
-            Animator.StringToHash("Base Layer.JumpLoop");
-
-        private static readonly int JumpLandNoMovementHardHash =
-            Animator.StringToHash("Base Layer.JumpLandNoMovementHard");
-
-        private static readonly int JumpLandMovingHash =
-            Animator.StringToHash("Base Layer.JumpLandMoving");
+        private static readonly int JumpStartHash = Animator.StringToHash("Base Layer.JumpStart");
+        private static readonly int JumpLoopHash = Animator.StringToHash("Base Layer.JumpLoop");
+        private static readonly int JumpLandNoMovementHardHash = Animator.StringToHash("Base Layer.JumpLandNoMovementHard");
+        private static readonly int JumpLandMovingHash = Animator.StringToHash("Base Layer.JumpLandMoving");
 
         // Traversal
-        private static readonly int MantleHash =
-            Animator.StringToHash("Base Layer.ClimbUp1m");
+        private static readonly int MantleHash = Animator.StringToHash("Base Layer.ClimbUp1m");
 
         // Sliding
-        private static readonly int SlideStartHash =
-            Animator.StringToHash("Base Layer.SlideStart");
-
-        private static readonly int SlideLoopHash =
-            Animator.StringToHash("Base Layer.SlideLoop");
-
-        private static readonly int SlideExitHash =
-            Animator.StringToHash("Base Layer.SlideExit");
+        private static readonly int SlideStartHash = Animator.StringToHash("Base Layer.SlideStart");
+        private static readonly int SlideLoopHash = Animator.StringToHash("Base Layer.SlideLoop");
+        private static readonly int SlideExitHash = Animator.StringToHash("Base Layer.SlideExit");
 
         // Stopping
-        private static readonly int RunToStopHash =
-            Animator.StringToHash("Base Layer.RunToStop");
+        private static readonly int RunToStopHash = Animator.StringToHash("Base Layer.RunToStop");
 
         // Combat and death
-        private static readonly int AttackHash =
-            Animator.StringToHash("Base Layer.PunchJab");
-
-        private static readonly int DeathHash =
-            Animator.StringToHash("Base Layer.DeathLayback");
+        private static readonly int AttackHash = Animator.StringToHash("Base Layer.PunchJab");
+        private static readonly int DeathHash = Animator.StringToHash("Base Layer.DeathLayback");
 
         // Blend tree parameters
-        private static readonly int MoveSpeedHash =
-            Animator.StringToHash("MoveSpeed");
+        private static readonly int MoveSpeedHash = Animator.StringToHash("MoveSpeed");
 
         #endregion
 
@@ -95,8 +74,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         private State _lastState;
 
-        private EventBinding<CombatAttackAcceptedEvent>
-            _attackAcceptedBinding;
+        private EventBinding<CombatAttackAcceptedEvent> _attackAcceptedBinding;
 
         private bool _hasMoveSpeedParameter;
 
@@ -128,11 +106,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 GetComponentInParent<PlayerController>();
 
             if (_playerController == null) {
-                CustomLogger.LogError(
-                    showLogs,
-                    "PlayerAnimationDriver requires a PlayerController in its parent hierarchy."
-                );
-
+                CustomLogger.LogError(showLogs, "PlayerAnimationDriver requires a PlayerController in its parent hierarchy.");
                 enabled = false;
                 return;
             }
@@ -140,33 +114,21 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _ctx = _playerController._ctx;
 
             if (_ctx == null) {
-                CustomLogger.LogError(
-                    showLogs,
-                    "PlayerAnimationDriver could not find PlayerCtx."
-                );
-
+                CustomLogger.LogError(showLogs, "PlayerAnimationDriver could not find PlayerCtx.");
                 enabled = false;
                 return;
             }
 
             if (_animator.runtimeAnimatorController == null) {
-                CustomLogger.LogError(
-                    showLogs,
-                    "PlayerAnimationDriver requires an Animator Controller."
-                );
-
+                CustomLogger.LogError(showLogs, "PlayerAnimationDriver requires an Animator Controller.");
                 enabled = false;
                 return;
             }
 
-            _hasMoveSpeedParameter =
-                HasFloatParameter(MoveSpeedHash);
+            _hasMoveSpeedParameter = HasFloatParameter(MoveSpeedHash);
 
             if (!_hasMoveSpeedParameter) {
-                CustomLogger.LogError(
-                    showLogs,
-                    "Animator is missing the MoveSpeed float parameter."
-                );
+                CustomLogger.LogError(showLogs, "Animator is missing the MoveSpeed float parameter.");
             }
 
             BindCombatEvents();
@@ -195,53 +157,35 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             if (_attackAcceptedBinding != null)
                 return;
 
-            _attackAcceptedBinding =
-                new EventBinding<CombatAttackAcceptedEvent>(
-                    HandleAttackAccepted
-                );
+            _attackAcceptedBinding = new EventBinding<CombatAttackAcceptedEvent>(HandleAttackAccepted);
 
-            EventBus<CombatAttackAcceptedEvent>.AddBinding(
-                _attackAcceptedBinding
-            );
+            EventBus<CombatAttackAcceptedEvent>.AddBinding(_attackAcceptedBinding);
 
-            CustomLogger.Log(
-                showLogs,
-                "Subscribed to CombatAttackAcceptedEvent."
-            );
+            CustomLogger.Log(showLogs, "Subscribed to CombatAttackAcceptedEvent.");
         }
 
         private void UnbindCombatEvents() {
             if (_attackAcceptedBinding == null)
                 return;
 
-            EventBus<CombatAttackAcceptedEvent>.RemoveBinding(
-                _attackAcceptedBinding
-            );
+            EventBus<CombatAttackAcceptedEvent>.RemoveBinding(_attackAcceptedBinding);
 
             _attackAcceptedBinding = null;
         }
 
-        private void HandleAttackAccepted(
-            CombatAttackAcceptedEvent combatEvent
-        ) {
+        private void HandleAttackAccepted(CombatAttackAcceptedEvent combatEvent) {
             if (_playerController == null ||
                 combatEvent.Attacker != _playerController.transform)
                 return;
 
-            if (_isAttackPlaying ||
-                _playerController.CurrentState is DeadState)
+            if (_isAttackPlaying || _playerController.CurrentState is DeadState)
                 return;
 
             StopMovementSequences();
 
             _isAttackPlaying = PlayState(AttackHash);
 
-            CustomLogger.Log(
-                showLogs,
-                _isAttackPlaying
-                    ? "Playing PunchJab animation."
-                    : "Failed to play PunchJab animation."
-            );
+            CustomLogger.Log(showLogs, _isAttackPlaying ? "Playing PunchJab animation." : "Failed to play PunchJab animation.");
         }
 
         #endregion
@@ -256,58 +200,30 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             float moveSpeed;
 
             if (_playerController.CurrentState is CrouchingState) {
-                float crouchSpeed = Mathf.Max(
-                    0.01f,
-                    _ctx.Data.crouchSpeed
-                );
+                float crouchSpeed = Mathf.Max(0.01f, _ctx.Data.crouchSpeed);
 
-                moveSpeed = Mathf.InverseLerp(
-                    0f,
-                    crouchSpeed,
-                    speed
-                );
+                moveSpeed = Mathf.InverseLerp(0f, crouchSpeed, speed);
             }
             else {
-                float walkSpeed = Mathf.Max(
-                    0.01f,
-                    _ctx.Data.walkSpeed
-                );
+                float walkSpeed = Mathf.Max(0.01f, _ctx.Data.walkSpeed);
 
-                float sprintSpeed = Mathf.Max(
-                    walkSpeed + 0.01f,
-                    _ctx.Data.sprintSpeed
-                );
+                float sprintSpeed = Mathf.Max(walkSpeed + 0.01f, _ctx.Data.sprintSpeed);
 
                 if (speed <= walkSpeed) {
-                    moveSpeed = Mathf.InverseLerp(
-                        0f,
-                        walkSpeed,
-                        speed
-                    ) * 0.5f;
+                    moveSpeed = Mathf.InverseLerp(0f, walkSpeed, speed) * 0.5f;
                 }
                 else {
-                    moveSpeed = 0.5f + (
-                        Mathf.InverseLerp(
-                            walkSpeed,
-                            sprintSpeed,
-                            speed
-                        ) * 0.5f
-                    );
+                    moveSpeed = 0.5f + (Mathf.InverseLerp(walkSpeed, sprintSpeed, speed) * 0.5f);
                 }
             }
 
-            _animator.SetFloat(
-                MoveSpeedHash,
-                Mathf.Clamp01(moveSpeed)
-            );
+            _animator.SetFloat(MoveSpeedHash, Mathf.Clamp01(moveSpeed));
         }
 
         private bool HasFloatParameter(int parameterHash) {
-            foreach (AnimatorControllerParameter parameter
-                     in _animator.parameters) {
-
-                if (parameter.nameHash == parameterHash &&
-                    parameter.type == AnimatorControllerParameterType.Float)
+            foreach (AnimatorControllerParameter parameter in _animator.parameters) {
+                
+                if (parameter.nameHash == parameterHash && parameter.type == AnimatorControllerParameterType.Float)
                     return true;
             }
 
@@ -319,24 +235,18 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region HSM State Changes
 
         private void UpdateStateAnimation() {
-            State currentState =
-                _playerController.CurrentState;
+            State currentState = _playerController.CurrentState;
 
-            if (currentState == null ||
-                currentState == _lastState)
+            if (currentState == null || currentState == _lastState)
                 return;
 
             State previousState = _lastState;
 
-            bool wasSliding =
-                previousState is SlidingState;
+            bool wasSliding = previousState is SlidingState;
 
-            bool wasAirborne =
-                previousState is JumpingState ||
-                previousState is FallingState;
+            bool wasAirborne = previousState is JumpingState || previousState is FallingState;
 
-            bool wasSprinting =
-                previousState is SprintingState;
+            bool wasSprinting = previousState is SprintingState;
 
             _lastState = currentState;
 
@@ -390,8 +300,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             }
 
             // Landing after jumping or falling.
-            if (wasAirborne &&
-                IsGroundedMovementState(currentState)) {
+            if (wasAirborne && IsGroundedMovementState(currentState)) {
 
                 StartLanding();
                 return;
@@ -404,12 +313,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             }
 
             // Sprinting directly into no movement.
-            if (wasSprinting &&
-                currentState is WalkingState &&
-                !_ctx.HasMoveInput) {
-
-                _isRunToStopPlaying =
-                    PlayState(RunToStopHash);
+            if (wasSprinting && currentState is WalkingState && !_ctx.HasMoveInput) {
+                _isRunToStopPlaying = PlayState(RunToStopHash);
 
                 if (!_isRunToStopPlaying)
                     PlayState(MoveBlendHash);
@@ -421,19 +326,14 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         }
 
         private bool IsGroundedMovementState(State state) {
-            return state is WalkingState ||
-                   state is SprintingState ||
-                   state is CrouchingState ||
-                   state is SlidingState;
+            return state is WalkingState || state is SprintingState || state is CrouchingState || state is SlidingState;
         }
 
         private void PlayAnimationForState(State state) {
             if (state is MantlingState) {
                 PlayState(MantleHash);
             }
-            else if (state is JumpingState ||
-                     state is FallingState) {
-
+            else if (state is JumpingState || state is FallingState) {
                 PlayState(JumpLoopHash);
             }
             else if (state is SlidingState) {
@@ -445,9 +345,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             else if (state is CrouchingState) {
                 PlayState(CrouchBlendHash);
             }
-            else if (state is WalkingState ||
-                     state is SprintingState) {
-
+            else if (state is WalkingState || state is SprintingState) {
                 PlayState(MoveBlendHash);
             }
         }
@@ -457,11 +355,9 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Airborne and Landing
 
         private void TrackAirborneMovement() {
-            State currentState =
-                _playerController.CurrentState;
+            State currentState = _playerController.CurrentState;
 
-            if (!(currentState is JumpingState) &&
-                !(currentState is FallingState))
+            if (!(currentState is JumpingState) && !(currentState is FallingState))
                 return;
 
             if (_ctx.HasMoveInput)
@@ -472,13 +368,9 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _isJumpStartPlaying = false;
             _isRunToStopPlaying = false;
 
-            bool isMoving =
-                _airborneHadMoveInput ||
-                _ctx.HasMoveInput;
+            bool isMoving = _airborneHadMoveInput || _ctx.HasMoveInput;
 
-            int landingHash = isMoving
-                ? JumpLandMovingHash
-                : JumpLandNoMovementHardHash;
+            int landingHash = isMoving ? JumpLandMovingHash : JumpLandNoMovementHardHash;
 
             _airborneHadMoveInput = false;
 
@@ -487,18 +379,14 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             // Fall back to locomotion if the selected landing
             // state has not yet been added to the Animator.
             if (!_isLandingPlaying)
-                PlayAnimationForState(
-                    _playerController.CurrentState
-                );
+                PlayAnimationForState(_playerController.CurrentState);
         }
 
         private void UpdateJumpStart() {
-            if (!_isJumpStartPlaying ||
-                !IsCurrentState(JumpStartHash))
+            if (!_isJumpStartPlaying || !IsCurrentState(JumpStartHash))
                 return;
 
-            AnimatorStateInfo stateInfo =
-                _animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(0);
 
             if (stateInfo.normalizedTime < 1f)
                 return;
@@ -507,33 +395,25 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             // The HSM may already have moved from Jumping to Falling.
             // Both states belong to the same airborne sequence.
-            State currentState =
-                _playerController.CurrentState;
+            State currentState = _playerController.CurrentState;
 
-            if (currentState is JumpingState ||
-                currentState is FallingState) {
-
+            if (currentState is JumpingState || currentState is FallingState) {
                 PlayState(JumpLoopHash);
             }
         }
 
         private void UpdateLanding() {
-            if (!_isLandingPlaying ||
-                (!IsCurrentState(JumpLandMovingHash) &&
-                 !IsCurrentState(JumpLandNoMovementHardHash)))
+            if (!_isLandingPlaying || (!IsCurrentState(JumpLandMovingHash) && !IsCurrentState(JumpLandNoMovementHardHash)))
                 return;
 
-            AnimatorStateInfo stateInfo =
-                _animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(0);
 
             if (stateInfo.normalizedTime < 1f)
                 return;
 
             _isLandingPlaying = false;
 
-            PlayAnimationForState(
-                _playerController.CurrentState
-            );
+            PlayAnimationForState(_playerController.CurrentState);
         }
 
         #endregion
@@ -552,9 +432,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             if (currentState is CrouchingState) {
                 _slideExitDestinationHash = CrouchBlendHash;
             }
-            else if (currentState is WalkingState ||
-                     currentState is SprintingState) {
-
+            else if (currentState is WalkingState || currentState is SprintingState) {
                 _slideExitDestinationHash = MoveBlendHash;
             }
             else {
@@ -630,12 +508,10 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Attack
 
         private void UpdateAttack() {
-            if (!_isAttackPlaying ||
-                !IsCurrentState(AttackHash))
+            if (!_isAttackPlaying || !IsCurrentState(AttackHash))
                 return;
 
-            AnimatorStateInfo stateInfo =
-                _animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(0);
 
             if (stateInfo.normalizedTime < 1f)
                 return;
@@ -679,15 +555,13 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Animator Helpers
 
         private bool IsCurrentState(int stateHash) {
-            AnimatorStateInfo current =
-                _animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo current = _animator.GetCurrentAnimatorStateInfo(0);
 
             if (current.fullPathHash == stateHash)
                 return true;
 
             if (_animator.IsInTransition(0)) {
-                AnimatorStateInfo next =
-                    _animator.GetNextAnimatorStateInfo(0);
+                AnimatorStateInfo next = _animator.GetNextAnimatorStateInfo(0);
 
                 return next.fullPathHash == stateHash;
             }
@@ -699,10 +573,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             if (_animator.HasState(0, stateHash))
                 return true;
 
-            CustomLogger.LogWarning(
-                showLogs,
-                $"Animator state hash {stateHash} was not found in layer 0."
-            );
+            CustomLogger.LogWarning(showLogs, $"Animator state hash {stateHash} was not found in layer 0.");
 
             return false;
         }
