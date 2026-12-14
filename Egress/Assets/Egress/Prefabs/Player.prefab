@@ -242,7 +242,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cfae407345b4613a47cfd93e5c9def7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.PlayerCombatController
-  attackRange: 1.8
   showLogs: 1
 --- !u!1 &5112031462421251355
 GameObject:
@@ -394,7 +393,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d5e6c4c731e263428be641c0ddbc726, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerAnimation.PlayerAnimationDriver
-  crossFadeDuration: 0.15
+  crossFadeDuration: 0.01
   minFallAnimationSpeed: 0.85
   maxFallAnimationSpeed: 1.25
   fallSpeedForMaxAnimationSpeed: 18

@@ -12,4 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 0}
   m_Name: PlayerHurtBoxProfile
   m_EditorClassIdentifier: Assembly-CSharp:Egress.Scripts.Combat.Hitboxes:HurtboxProfile
-  hurtboxes: []
+  hurtboxes:
+  - id: Head
+    region: 0
+    humanoidBone: 10
+    bonePath: 
+    localPosition: {x: 0, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+    colliderCenter: {x: 0, y: 0, z: 0}
+    shape: 0
+    boxSize: {x: 0, y: 0, z: 0}
+    sphereRadius: 0
+    capsuleRadius: 0
+    capsuleHeight: 0
+    capsuleAxis: 0
+    damageMultiplier: 0

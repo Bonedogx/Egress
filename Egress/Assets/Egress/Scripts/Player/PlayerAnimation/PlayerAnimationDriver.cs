@@ -1,3 +1,4 @@
+
 using Blackbox.Core.Logger;
 using Blackbox.Runtime.Services.EventBus;
 using Blackbox.Runtime.StateMachines.HSM.Core;
@@ -14,7 +15,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         [Header("Animation Settings")]
         [SerializeField, Min(0f)]
         private float crossFadeDuration = 0.15f;
-        
+
         [Header("Falling Animation")]
         [SerializeField, Min(0.1f)]
         private float minFallAnimationSpeed = 0.85f;
@@ -94,10 +95,12 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         private State _lastState;
 
+        private EventBinding<CombatAttackAcceptedEvent>
+            _attackAcceptedBinding;
+
         private bool _hasMoveSpeedParameter;
 
         private bool _isAttackPlaying;
-        private bool _attackImpactRaised;
 
         private bool _isJumpStartPlaying;
         private bool _isLandingPlaying;
@@ -121,7 +124,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         }
 
         private void Start() {
-            _playerController = GetComponentInParent<PlayerController>();
+            _playerController =
+                GetComponentInParent<PlayerController>();
 
             if (_playerController == null) {
                 CustomLogger.LogError(
@@ -155,12 +159,13 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 return;
             }
 
-            _hasMoveSpeedParameter = HasFloatParameter(MoveSpeedHash);
+            _hasMoveSpeedParameter =
+                HasFloatParameter(MoveSpeedHash);
 
             if (!_hasMoveSpeedParameter) {
-                Debug.LogError(
-                    "PlayerAnimationDriver: Animator is missing the MoveSpeed float parameter.",
-                    this
+                CustomLogger.LogError(
+                    showLogs,
+                    "Animator is missing the MoveSpeed float parameter."
                 );
             }
 
@@ -187,28 +192,38 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Combat Events
 
         private void BindCombatEvents() {
-            // _attackAcceptedBinding =
-            //     new EventBinding<CombatAttackAcceptedEvent>(
-            //         HandleAttackAccepted
-            //     );
-            //
-            // EventBus<CombatAttackAcceptedEvent>.AddBinding(
-            //     _attackAcceptedBinding
-            // );
+            if (_attackAcceptedBinding != null)
+                return;
+
+            _attackAcceptedBinding =
+                new EventBinding<CombatAttackAcceptedEvent>(
+                    HandleAttackAccepted
+                );
+
+            EventBus<CombatAttackAcceptedEvent>.AddBinding(
+                _attackAcceptedBinding
+            );
+
+            CustomLogger.Log(
+                showLogs,
+                "Subscribed to CombatAttackAcceptedEvent."
+            );
         }
 
         private void UnbindCombatEvents() {
-            // if (_attackAcceptedBinding == null)
-            //     return;
-            //
-            // EventBus<CombatAttackAcceptedEvent>.RemoveBinding(
-            //     _attackAcceptedBinding
-            // );
-            //
-            // _attackAcceptedBinding = null;
+            if (_attackAcceptedBinding == null)
+                return;
+
+            EventBus<CombatAttackAcceptedEvent>.RemoveBinding(
+                _attackAcceptedBinding
+            );
+
+            _attackAcceptedBinding = null;
         }
 
-        private void HandleAttackAccepted(CombatAttackAcceptedEvent combatEvent) {
+        private void HandleAttackAccepted(
+            CombatAttackAcceptedEvent combatEvent
+        ) {
             if (_playerController == null ||
                 combatEvent.Attacker != _playerController.transform)
                 return;
@@ -217,15 +232,18 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 _playerController.CurrentState is DeadState)
                 return;
 
-            if (!CanPlayState(AttackHash))
-                return;
-
-            _isAttackPlaying = true;
-
             StopMovementSequences();
-            PlayState(AttackHash);
+
+            _isAttackPlaying = PlayState(AttackHash);
+
+            CustomLogger.Log(
+                showLogs,
+                _isAttackPlaying
+                    ? "Playing PunchJab animation."
+                    : "Failed to play PunchJab animation."
+            );
         }
-        
+
         #endregion
 
         #region Blend Parameters
@@ -301,19 +319,24 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region HSM State Changes
 
         private void UpdateStateAnimation() {
-            State currentState = _playerController.CurrentState;
+            State currentState =
+                _playerController.CurrentState;
 
-            if (currentState == null || currentState == _lastState)
+            if (currentState == null ||
+                currentState == _lastState)
                 return;
 
             State previousState = _lastState;
 
-            bool wasSliding = previousState is SlidingState;
+            bool wasSliding =
+                previousState is SlidingState;
+
             bool wasAirborne =
                 previousState is JumpingState ||
                 previousState is FallingState;
 
-            bool wasSprinting = previousState is SprintingState;
+            bool wasSprinting =
+                previousState is SprintingState;
 
             _lastState = currentState;
 
@@ -342,7 +365,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 _isLandingPlaying = false;
                 _isRunToStopPlaying = false;
 
-                _isJumpStartPlaying = PlayState(JumpStartHash);
+                _isJumpStartPlaying =
+                    PlayState(JumpStartHash);
 
                 if (!_isJumpStartPlaying)
                     PlayState(JumpLoopHash);
@@ -366,7 +390,9 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             }
 
             // Landing after jumping or falling.
-            if (wasAirborne && IsGroundedMovementState(currentState)) {
+            if (wasAirborne &&
+                IsGroundedMovementState(currentState)) {
+
                 StartLanding();
                 return;
             }
@@ -382,7 +408,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 currentState is WalkingState &&
                 !_ctx.HasMoveInput) {
 
-                _isRunToStopPlaying = PlayState(RunToStopHash);
+                _isRunToStopPlaying =
+                    PlayState(RunToStopHash);
 
                 if (!_isRunToStopPlaying)
                     PlayState(MoveBlendHash);
@@ -430,7 +457,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Airborne and Landing
 
         private void TrackAirborneMovement() {
-            State currentState = _playerController.CurrentState;
+            State currentState =
+                _playerController.CurrentState;
 
             if (!(currentState is JumpingState) &&
                 !(currentState is FallingState))
@@ -459,7 +487,9 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             // Fall back to locomotion if the selected landing
             // state has not yet been added to the Animator.
             if (!_isLandingPlaying)
-                PlayAnimationForState(_playerController.CurrentState);
+                PlayAnimationForState(
+                    _playerController.CurrentState
+                );
         }
 
         private void UpdateJumpStart() {
@@ -477,7 +507,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             // The HSM may already have moved from Jumping to Falling.
             // Both states belong to the same airborne sequence.
-            State currentState = _playerController.CurrentState;
+            State currentState =
+                _playerController.CurrentState;
 
             if (currentState is JumpingState ||
                 currentState is FallingState) {
@@ -488,8 +519,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         private void UpdateLanding() {
             if (!_isLandingPlaying ||
-                !IsCurrentState(JumpLandMovingHash) &&
-                !IsCurrentState(JumpLandNoMovementHardHash))
+                (!IsCurrentState(JumpLandMovingHash) &&
+                 !IsCurrentState(JumpLandNoMovementHardHash)))
                 return;
 
             AnimatorStateInfo stateInfo =
@@ -668,10 +699,9 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             if (_animator.HasState(0, stateHash))
                 return true;
 
-            Debug.LogWarning(
-                $"PlayerAnimationDriver: Animator state hash {stateHash} " +
-                "was not found in layer 0.",
-                this
+            CustomLogger.LogWarning(
+                showLogs,
+                $"Animator state hash {stateHash} was not found in layer 0."
             );
 
             return false;

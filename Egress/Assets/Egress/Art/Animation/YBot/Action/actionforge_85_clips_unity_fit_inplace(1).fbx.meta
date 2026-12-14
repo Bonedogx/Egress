@@ -1398,7 +1398,7 @@ ModelImporter:
       name: punch_jab_fit
       takeName: punch_jab_fit
       internalID: -3945697445744744319
-      firstFrame: 0
+      firstFrame: 4
       lastFrame: 26
       wrapMode: 0
       orientationOffsetY: 0

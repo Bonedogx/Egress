@@ -29,4 +29,6 @@ MonoBehaviour:
   jumping: {fileID: 1690364469249170721, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
   falling: {fileID: 3569831920898192270, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
   mantle: {fileID: -8543809094100606818, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  attack: {fileID: -3945697445744744319, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+  attackImpactTime: 0.45
   death: {fileID: 2996776391185210743, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
