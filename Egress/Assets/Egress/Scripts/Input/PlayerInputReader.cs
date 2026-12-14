@@ -15,6 +15,7 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions 
     public event Action<bool> OnCrouchEvent;
     public event Action<bool> OnSprintEvent;
     public event Action<bool> OnInteractEvent;
+    public event Action<bool> OnAttackEvent;
     #endregion
 
     #region Private Fields
@@ -74,12 +75,14 @@ public class PlayerInputReader : ScriptableObject, InputControls.IPlayerActions 
     public void OnSprint(InputAction.CallbackContext context) =>
         InvokeBoolAction(context, OnSprintEvent);
 
-    public void OnInteract(InputAction.CallbackContext context) {
+    public void OnAction(InputAction.CallbackContext context) {
         if (context.started) {
             OnInteractEvent?.Invoke(true);
+            OnAttackEvent?.Invoke(true);
         }
         else if (context.canceled) {
             OnInteractEvent?.Invoke(false);
+            OnAttackEvent?.Invoke(false);
         }
     }
     #endregion

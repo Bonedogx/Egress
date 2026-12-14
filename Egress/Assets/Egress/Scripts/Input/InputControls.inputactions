@@ -57,7 +57,7 @@
                     "priority": 0
                 },
                 {
-                    "name": "Interact",
+                    "name": "Action",
                     "type": "Button",
                     "id": "6b85d030-2d1e-44b6-8661-e073868e406a",
                     "expectedControlType": "",
@@ -229,7 +229,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Interact",
+                    "action": "Action",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -240,7 +240,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Interact",
+                    "action": "Action",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -1,3 +1,4 @@
+using UnityEngine;
 using Blackbox.Runtime.Services.EventBus;
 using Egress.Scripts.Combat.Targeting;
 
@@ -15,6 +16,19 @@ namespace Egress.Scripts.Combat.Events {
             Targeter = targeter;
             PreviousTarget = previousTarget;
             CurrentTarget = currentTarget;
+        }
+    }
+
+    public struct CombatAttackRequestedEvent : IEvent {
+        public readonly Transform Attacker;
+        public readonly ICombatTarget Target;
+
+        public CombatAttackRequestedEvent(
+            Transform attacker,
+            ICombatTarget target
+        ) {
+            Attacker = attacker;
+            Target = target;
         }
     }
 }
