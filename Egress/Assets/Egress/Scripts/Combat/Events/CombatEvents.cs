@@ -1,5 +1,6 @@
 using UnityEngine;
 using Blackbox.Runtime.Services.EventBus;
+using Egress.Scripts.Combat.Hitboxes;
 using Egress.Scripts.Combat.Targeting;
 
 namespace Egress.Scripts.Combat.Events {
@@ -55,6 +56,22 @@ namespace Egress.Scripts.Combat.Events {
         ) {
             Attacker = attacker;
             Target = target;
+        }
+    }
+    
+    public struct CombatHitDetectedEvent : IEvent {
+        public readonly Transform Attacker;
+        public readonly ICombatTarget Target;
+        public readonly Hurtbox Hurtbox;
+
+        public CombatHitDetectedEvent(
+            Transform attacker,
+            ICombatTarget target,
+            Hurtbox hurtbox
+        ) {
+            Attacker = attacker;
+            Target = target;
+            Hurtbox = hurtbox;
         }
     }
 }

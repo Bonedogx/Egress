@@ -15,6 +15,9 @@ GameObject:
   - component: {fileID: 5041738411021942258}
   - component: {fileID: 2837615861360899142}
   - component: {fileID: 770182704877177247}
+  - component: {fileID: 7991990124483933250}
+  - component: {fileID: 8000012312339544808}
+  - component: {fileID: 218942987021129039}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -192,6 +195,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c2745a8a37047c5aef24607c78afb13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Interaction.Input.PlayerInteractionInput
+  showDebug: 1
 --- !u!114 &770182704877177247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -206,6 +210,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Coffin.CoffinCarrier
   carrySocket: {fileID: 7275854124756071690}
   dropPoint: {fileID: 5579546830930507268}
+--- !u!114 &7991990124483933250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67fd00d711434939b61b71dd9e3b4135, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.Targeting.CombatTargeter
+  targetCamera: {fileID: 0}
+  selectionRange: 12
+  stickDeadzone: 0.25
+  minimumDirectionAlignment: 0.35
+  distancePenalty: 0.12
+  switchHysteresis: 0.08
+  screenOriginHeight: 1.1
+  showDebug: 1
+  currentTargetName: None
+--- !u!114 &8000012312339544808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cfae407345b4613a47cfd93e5c9def7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.PlayerCombatController
+  attackRange: 1.8
+  showLogs: 1
+--- !u!114 &218942987021129039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6703de5e5be54a5f80e7164d6b1e737a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.Gameplay.AnimationEvents.AnimationEventReceiver
+  animationEvents:
+  - eventName: 
+    targetClipName: 
+    minWeight: 0
+    onAnimationEvent:
+      m_PersistentCalls:
+        m_Calls: []
+    onAnimationEventWeight:
+      m_PersistentCalls:
+        m_Calls: []
 --- !u!1 &5112031462421251355
 GameObject:
   m_ObjectHideFlags: 0
@@ -321,6 +382,10 @@ PrefabInstance:
       value: actionforge_85_clips_unity_fit_inplace(1)
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 0d35992e4c34b9d48866183297743a6d, type: 2}
+    - target: {fileID: 5866666021909216657, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
@@ -349,7 +414,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d5e6c4c731e263428be641c0ddbc726, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerAnimation.PlayerAnimationDriver
-  animationSet: {fileID: 11400000, guid: d00ae3858661d874bb1d025f88e15277, type: 2}
+  crossFadeDuration: 0.15
   showLogs: 1
 --- !u!4 &4222339575588041701 stripped
 Transform:

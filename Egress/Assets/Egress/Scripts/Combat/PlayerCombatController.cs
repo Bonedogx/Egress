@@ -23,6 +23,7 @@ namespace Egress.Scripts.Combat {
 
         private EventBinding<CombatAttackRequestedEvent> _attackBinding;
         private EventBinding<CombatAttackImpactEvent> _impactBinding;
+        private EventBinding<CombatHitDetectedEvent> _hitDetectedBinding;
 
         #endregion
 
@@ -46,6 +47,13 @@ namespace Egress.Scripts.Combat {
             EventBus<CombatAttackImpactEvent>.AddBinding(
                 _impactBinding
             );
+            
+            _hitDetectedBinding =
+                new EventBinding<CombatHitDetectedEvent>(HandleHitDetected);
+
+            EventBus<CombatHitDetectedEvent>.AddBinding(
+                _hitDetectedBinding
+            );
         }
 
         private void OnDisable() {
@@ -63,6 +71,14 @@ namespace Egress.Scripts.Combat {
                 );
 
                 _impactBinding = null;
+            }
+            
+            if (_hitDetectedBinding != null) {
+                EventBus<CombatHitDetectedEvent>.RemoveBinding(
+                    _hitDetectedBinding
+                );
+
+                _hitDetectedBinding = null;
             }
         }
 
@@ -146,6 +162,23 @@ namespace Egress.Scripts.Combat {
             );
         }
 
+        #endregion
+        
+        #region Hit Detection
+        
+        private void HandleHitDetected(CombatHitDetectedEvent hit) {
+            if (hit.Attacker != transform)
+                return;
+
+            if (!IsValidTarget(hit.Target))
+                return;
+
+            LogAttack(
+                $"Hitbox connected with {hit.Target.TargetTransform.name}. " +
+                $"Hurtbox: {hit.Hurtbox.name}."
+            );
+        }
+        
         #endregion
 
         #region Validation
