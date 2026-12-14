@@ -17,7 +17,6 @@ GameObject:
   - component: {fileID: 770182704877177247}
   - component: {fileID: 7991990124483933250}
   - component: {fileID: 8000012312339544808}
-  - component: {fileID: 218942987021129039}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -245,28 +244,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.PlayerCombatController
   attackRange: 1.8
   showLogs: 1
---- !u!114 &218942987021129039
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2609116699142500365}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6703de5e5be54a5f80e7164d6b1e737a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.Gameplay.AnimationEvents.AnimationEventReceiver
-  animationEvents:
-  - eventName: 
-    targetClipName: 
-    minWeight: 0
-    onAnimationEvent:
-      m_PersistentCalls:
-        m_Calls: []
-    onAnimationEventWeight:
-      m_PersistentCalls:
-        m_Calls: []
 --- !u!1 &5112031462421251355
 GameObject:
   m_ObjectHideFlags: 0
@@ -396,6 +373,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1403433766946210598}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3728359461384704124}
   m_SourcePrefab: {fileID: 100100000, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
 --- !u!1 &3590235135662877023 stripped
 GameObject:
@@ -415,7 +395,66 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerAnimation.PlayerAnimationDriver
   crossFadeDuration: 0.15
+  minFallAnimationSpeed: 0.85
+  maxFallAnimationSpeed: 1.25
+  fallSpeedForMaxAnimationSpeed: 18
+  fallSpeedDampTime: 0.12
   showLogs: 1
+--- !u!114 &3728359461384704124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3590235135662877023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6703de5e5be54a5f80e7164d6b1e737a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.Gameplay.AnimationEvents.AnimationEventReceiver
+  animationEvents:
+  - eventName: PunchHitBoxStartEvent
+    targetClipName: 
+    minWeight: 0
+    onAnimationEvent:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 0}
+          m_TargetAssemblyTypeName: Egress.Scripts.Combat.Hitboxes.Hitbox, Assembly-CSharp
+          m_MethodName: EnableHitbox
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    onAnimationEventWeight:
+      m_PersistentCalls:
+        m_Calls: []
+  - eventName: PunchHitBoxEndEvent
+    targetClipName: 
+    minWeight: 0
+    onAnimationEvent:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 0}
+          m_TargetAssemblyTypeName: Egress.Scripts.Combat.Hitboxes.Hitbox, Assembly-CSharp
+          m_MethodName: DisableHitbox
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    onAnimationEventWeight:
+      m_PersistentCalls:
+        m_Calls: []
 --- !u!4 &4222339575588041701 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
