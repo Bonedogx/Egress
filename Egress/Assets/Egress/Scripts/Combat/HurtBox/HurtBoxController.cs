@@ -1,5 +1,6 @@
 
 using System.Collections.Generic;
+using Blackbox.Core.Logger;
 using Egress.Scripts.Combat.Targeting;
 using UnityEngine;
 
@@ -197,16 +198,11 @@ namespace Egress.Scripts.Combat.Hitboxes {
         #region Logging
 
         private void Log(string message) {
-            if (showLogs)
-                Debug.Log($"HurtboxController ({name}): {message}", this);
+            CustomLogger.Log(showLogs, message);
         }
 
         private void LogWarning(string message) {
-            if (showLogs)
-                Debug.LogWarning(
-                    $"HurtboxController ({name}): {message}",
-                    this
-                );
+            CustomLogger.LogWarning(showLogs, message);
         }
 
         #endregion

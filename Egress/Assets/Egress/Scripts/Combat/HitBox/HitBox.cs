@@ -1,4 +1,6 @@
+
 using System.Collections.Generic;
+using Blackbox.Core.Logger;
 using Blackbox.Runtime.Services.EventBus;
 using Egress.Scripts.Combat.Events;
 using Egress.Scripts.Combat.Targeting;
@@ -17,8 +19,6 @@ namespace Egress.Scripts.Combat.Hitboxes {
 
         private Collider _collider;
 
-        // Prevents multiple hurtboxes on the same target
-        // from registering multiple hits in one activation.
         private readonly HashSet<ICombatTarget> _hitTargets = new();
 
         private void Awake() {
@@ -75,18 +75,30 @@ namespace Egress.Scripts.Combat.Hitboxes {
             if (!IsValidTarget(target))
                 return;
 
-            // Never hit ourselves.
             if (target.TargetTransform.root == attackerRoot.root)
                 return;
 
             if (!_hitTargets.Add(target))
                 return;
 
+            Vector3 hitPoint = other.ClosestPoint(
+                _collider.bounds.center
+            );
+
+            Vector3 hitDirection = hitPoint - attackerRoot.position;
+
+            if (hitDirection.sqrMagnitude > 0.0001f)
+                hitDirection.Normalize();
+            else
+                hitDirection = attackerRoot.forward;
+
             EventBus<CombatHitDetectedEvent>.Raise(
                 new CombatHitDetectedEvent(
                     attackerRoot,
                     target,
-                    hurtbox
+                    hurtbox,
+                    hitPoint,
+                    hitDirection
                 )
             );
 
@@ -110,8 +122,7 @@ namespace Egress.Scripts.Combat.Hitboxes {
         }
 
         private void Log(string message) {
-            if (showLogs)
-                Debug.Log($"Hitbox ({name}): {message}", this);
+            CustomLogger.Log(showLogs, $"Hitbox ({name}): {message}");
         }
     }
 }

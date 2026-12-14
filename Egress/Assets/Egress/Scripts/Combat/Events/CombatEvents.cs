@@ -32,7 +32,7 @@ namespace Egress.Scripts.Combat.Events {
             Target = target;
         }
     }
-    
+
     public struct CombatAttackAcceptedEvent : IEvent {
         public readonly Transform Attacker;
         public readonly ICombatTarget Target;
@@ -45,33 +45,26 @@ namespace Egress.Scripts.Combat.Events {
             Target = target;
         }
     }
-    
-    public struct CombatAttackImpactEvent : IEvent {
-        public readonly Transform Attacker;
-        public readonly ICombatTarget Target;
 
-        public CombatAttackImpactEvent(
-            Transform attacker,
-            ICombatTarget target
-        ) {
-            Attacker = attacker;
-            Target = target;
-        }
-    }
-    
     public struct CombatHitDetectedEvent : IEvent {
         public readonly Transform Attacker;
         public readonly ICombatTarget Target;
         public readonly Hurtbox Hurtbox;
+        public readonly Vector3 HitPoint;
+        public readonly Vector3 HitDirection;
 
         public CombatHitDetectedEvent(
             Transform attacker,
             ICombatTarget target,
-            Hurtbox hurtbox
+            Hurtbox hurtbox,
+            Vector3 hitPoint,
+            Vector3 hitDirection
         ) {
             Attacker = attacker;
             Target = target;
             Hurtbox = hurtbox;
+            HitPoint = hitPoint;
+            HitDirection = hitDirection;
         }
     }
 }

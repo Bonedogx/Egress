@@ -1,9 +1,7 @@
-
 using Blackbox.Core.Logger;
 using Blackbox.Runtime.Services.EventBus;
 using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Combat.Events;
-using Egress.Scripts.Combat.Targeting;
 using Egress.Scripts.Player.Controller;
 using Egress.Scripts.Player.States;
 using UnityEngine;
@@ -85,9 +83,6 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         // Blend tree parameters
         private static readonly int MoveSpeedHash =
             Animator.StringToHash("MoveSpeed");
-        
-        private static readonly int FallSpeedHash =
-            Animator.StringToHash("FallSpeed");
 
         #endregion
 
@@ -99,14 +94,10 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         private State _lastState;
 
-        private ICombatTarget _pendingAttackTarget;
-        private EventBinding<CombatAttackAcceptedEvent> _attackAcceptedBinding;
-
         private bool _hasMoveSpeedParameter;
 
         private bool _isAttackPlaying;
         private bool _attackImpactRaised;
-        private bool _hasFallSpeedParameter;
 
         private bool _isJumpStartPlaying;
         private bool _isLandingPlaying;
@@ -196,30 +187,28 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #region Combat Events
 
         private void BindCombatEvents() {
-            _attackAcceptedBinding =
-                new EventBinding<CombatAttackAcceptedEvent>(
-                    HandleAttackAccepted
-                );
-
-            EventBus<CombatAttackAcceptedEvent>.AddBinding(
-                _attackAcceptedBinding
-            );
+            // _attackAcceptedBinding =
+            //     new EventBinding<CombatAttackAcceptedEvent>(
+            //         HandleAttackAccepted
+            //     );
+            //
+            // EventBus<CombatAttackAcceptedEvent>.AddBinding(
+            //     _attackAcceptedBinding
+            // );
         }
 
         private void UnbindCombatEvents() {
-            if (_attackAcceptedBinding == null)
-                return;
-
-            EventBus<CombatAttackAcceptedEvent>.RemoveBinding(
-                _attackAcceptedBinding
-            );
-
-            _attackAcceptedBinding = null;
+            // if (_attackAcceptedBinding == null)
+            //     return;
+            //
+            // EventBus<CombatAttackAcceptedEvent>.RemoveBinding(
+            //     _attackAcceptedBinding
+            // );
+            //
+            // _attackAcceptedBinding = null;
         }
 
-        private void HandleAttackAccepted(
-            CombatAttackAcceptedEvent combatEvent
-        ) {
+        private void HandleAttackAccepted(CombatAttackAcceptedEvent combatEvent) {
             if (_playerController == null ||
                 combatEvent.Attacker != _playerController.transform)
                 return;
@@ -231,32 +220,12 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             if (!CanPlayState(AttackHash))
                 return;
 
-            _pendingAttackTarget = combatEvent.Target;
-            _attackImpactRaised = false;
             _isAttackPlaying = true;
 
             StopMovementSequences();
             PlayState(AttackHash);
         }
-
-        /// <summary>
-        /// Called by Blackbox AnimationEventReceiver
-        /// when the attack impact event is reached.
-        /// </summary>
-        public void OnAttackImpactAnimationEvent() {
-            if (!_isAttackPlaying || _attackImpactRaised)
-                return;
-
-            _attackImpactRaised = true;
-
-            EventBus<CombatAttackImpactEvent>.Raise(
-                new CombatAttackImpactEvent(
-                    _playerController.transform,
-                    _pendingAttackTarget
-                )
-            );
-        }
-
+        
         #endregion
 
         #region Blend Parameters
@@ -641,8 +610,6 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 return;
 
             _isAttackPlaying = false;
-            _attackImpactRaised = false;
-            _pendingAttackTarget = null;
 
             // Restore the animation for the current gameplay state.
             PlayAnimationForState(
@@ -674,8 +641,6 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             StopMovementSequences();
 
             _isAttackPlaying = false;
-            _attackImpactRaised = false;
-            _pendingAttackTarget = null;
         }
 
         #endregion
