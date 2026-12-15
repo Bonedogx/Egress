@@ -1,19 +1,23 @@
 using System.Collections.Generic;
 using Blackbox.Core.Logger;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Blackbox.Runtime.Services.EventBus {
+    [AutoStaticsCleanup]
     public static class EventBus<T> where T : IEvent {
         #region Event Bindings Data
         //HashSet of all available Events
+        [AutoStaticsCleanup]
         private static readonly HashSet<IEventBinding<T>> bindings = new();
 
         // Reused scratch list for Raise() so no allocation happens per-call.
+        [AutoStaticsCleanup]
         private static readonly List<IEventBinding<T>> snapshot = new();
         #endregion
         
         #region Static Constructor
-
+        
         static EventBus() => EventBusUtil.RegisterClear(Clear);
         
         #endregion

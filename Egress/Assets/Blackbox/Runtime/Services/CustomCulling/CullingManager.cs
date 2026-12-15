@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using Blackbox.Core.Singleton;
+using Blackbox.Runtime.Services.Bootstrapper;
 using Blackbox.Runtime.Services.Service_Locator;
 using UnityEngine;
 
 namespace Blackbox.Runtime.Services.CustomCulling {
     [AddComponentMenu("Blackbox/Services/Culling Manager")]
-    public class CullingManager : Singleton<CullingManager> {
+    public class CullingManager : Singleton<CullingManager>, IGameSystem {
         #region Public Fields
 
         public Camera cullingCamera;
@@ -34,8 +35,6 @@ namespace Blackbox.Runtime.Services.CustomCulling {
 
         new void Awake() {
             base.Awake();
-
-            ServiceLocator.Global.Register(this);
 
             _tagSet = new HashSet<string>(cullableTags);
 
@@ -201,6 +200,12 @@ namespace Blackbox.Runtime.Services.CustomCulling {
             return n;
         }
 
+        #endregion
+        
+        #region IGameSystem Implementation
+        public void OnRegister(ServiceLocator locator) {
+            locator.Register(this);
+        }
         #endregion
     }
 }

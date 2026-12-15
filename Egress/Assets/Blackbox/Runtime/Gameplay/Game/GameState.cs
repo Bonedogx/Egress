@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Blackbox.Runtime.Gameplay.Game {
     /// <summary>
@@ -14,6 +15,7 @@ namespace Blackbox.Runtime.Gameplay.Game {
     /// Note: values are static fields, not constants, so they cannot be used as <c>case</c> labels;
     /// use <c>if</c> or a <c>when</c> clause instead.
     /// </summary>
+    [AutoStaticsCleanup]
     [Serializable]
     public struct GameState : IEquatable<GameState> {
         #region Serialized Data
@@ -21,15 +23,25 @@ namespace Blackbox.Runtime.Gameplay.Game {
         #endregion
 
         #region Built-in States
+        [AutoStaticsCleanup]
         public static readonly GameState NONE = default;
+        [AutoStaticsCleanup]
         public static readonly GameState Debug = new("Debug");
+        [AutoStaticsCleanup]
         public static readonly GameState Loading = new("Loading");
+        [AutoStaticsCleanup]
         public static readonly GameState Playing = new("Playing");
+        [AutoStaticsCleanup]
         public static readonly GameState Combat = new("Combat");
+        [AutoStaticsCleanup]
         public static readonly GameState GameOver = new("GameOver");
+        [AutoStaticsCleanup]
         public static readonly GameState Cutscene = new("Cutscene");
+        [AutoStaticsCleanup]
         public static readonly GameState Paused = new("Paused");
+        [AutoStaticsCleanup]
         public static readonly GameState InUI = new("InUI");
+        [AutoStaticsCleanup]
         public static readonly GameState MainMenu = new("MainMenu");
         #endregion
 

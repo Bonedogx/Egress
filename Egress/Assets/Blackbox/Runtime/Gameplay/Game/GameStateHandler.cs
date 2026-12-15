@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Blackbox.Core.Logger;
 using Blackbox.Runtime.Services.EventBus;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Blackbox.Runtime.Gameplay.Game {
     /// <summary>
@@ -12,6 +13,7 @@ namespace Blackbox.Runtime.Gameplay.Game {
     /// back non-bypass actions. Visual time scaling is intentionally not handled here - views can
     /// react to <see cref="GameStateChangedEvent"/> and scale time themselves.
     /// </summary>
+    [AutoStaticsCleanup]
     public static class GameStateHandler {
         #region Public Fields
         public static GameState CurrentState { get; private set; } = GameState.NONE;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Blackbox.Runtime.AI.BehaviourTree.Blackboard {
@@ -19,6 +20,7 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Blackboard {
     }
 
     [Serializable]
+    [AutoStaticsCleanup]
     public class BlackboardEntryData : ISerializationCallbackReceiver {
         #region Inspector Fields
         public string keyName;

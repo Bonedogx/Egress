@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Blackbox.Runtime.Weather {
@@ -10,7 +11,9 @@ namespace Blackbox.Runtime.Weather {
 
     /// <summary>Ready-made blenders for the supported value types.</summary>
     public static class WeatherBlenders {
+        [AutoStaticsCleanup]
         public static readonly IWeatherBlender<float> Float = new FloatBlender();
+        [AutoStaticsCleanup]
         public static readonly IWeatherBlender<Vector3> Vector3 = new Vector3Blender();
 
         /// <summary>Blends component-wise in whatever colour space the inputs are in (no gamma conversion).</summary>

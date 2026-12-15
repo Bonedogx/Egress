@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Blackbox.Core.Attributes;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Blackbox.Runtime.AI.TTPS {
@@ -19,7 +20,9 @@ namespace Blackbox.Runtime.AI.TTPS {
         #endregion
 
         #region Static Registry
+        [AutoStaticsCleanup]
         private static readonly List<PerceptionTarget> all = new();
+        [AutoStaticsCleanup]
         public static IReadOnlyList<PerceptionTarget> All => all;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

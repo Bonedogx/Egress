@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: beeac4f669d8911488fe137df798913f, type: 3}
+  m_Name: TestEnemyGraph
+  m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.AI.Graphs.AIGraphAsset
+  graphType: 0
+  graphId: 500bf900c4f44091b72591c032c5b65e
+  nodes:
+  - id: bfc68eb2a4a84919a25c24b1d96bc23f
+    typeId: bt.root
+    displayName: Root
+    position: {x: 80, y: -227}
+    settings:
+      rid: 4875473508925702234
+  - id: 721e58afc17a450c9ab03df50ceae350
+    typeId: bt.selector
+    displayName: Selector
+    position: {x: 201, y: -227}
+    settings:
+      rid: 4875473513081208917
+  - id: 51a954d56fe347f68eef79dda3c26f40
+    typeId: bt.sequence
+    displayName: Sequence
+    position: {x: 412, y: -97}
+    settings:
+      rid: 4875473513081208919
+  - id: dc4d6f5805b545d88f2a31ec56907b5e
+    typeId: bt.condition
+    displayName: Condition
+    position: {x: 602, y: -143}
+    settings:
+      rid: 4875473513081208920
+  - id: 7726509a31e344e68e0e4bd8b25e135c
+    typeId: bt.action
+    displayName: Action
+    position: {x: 602, y: -28}
+    settings:
+      rid: 4875473513081208921
+  - id: a0696f1369ed401d84dd392a854b177f
+    typeId: bt.action
+    displayName: Action
+    position: {x: 412, y: -290}
+    settings:
+      rid: 4875473513081208922
+  edges:
+  - id: b1bf904b4c9a4d6583b420b0c5b8c0f2
+    outputNodeId: bfc68eb2a4a84919a25c24b1d96bc23f
+    outputPortId: output
+    inputNodeId: 721e58afc17a450c9ab03df50ceae350
+    inputPortId: input
+  - id: 2d8e0cca8ebb4c7c88c524a52ad97ac1
+    outputNodeId: 721e58afc17a450c9ab03df50ceae350
+    outputPortId: output
+    inputNodeId: 51a954d56fe347f68eef79dda3c26f40
+    inputPortId: input
+  - id: 9928b79cbb1c453f82ba7c1bb476bad4
+    outputNodeId: 51a954d56fe347f68eef79dda3c26f40
+    outputPortId: output
+    inputNodeId: dc4d6f5805b545d88f2a31ec56907b5e
+    inputPortId: input
+  - id: 4335c20aba7b4efe9c04fe6d9521ddb4
+    outputNodeId: 51a954d56fe347f68eef79dda3c26f40
+    outputPortId: output
+    inputNodeId: 7726509a31e344e68e0e4bd8b25e135c
+    inputPortId: input
+  - id: 7eda1c934d724d7486bf6bfa5fbc3918
+    outputNodeId: 721e58afc17a450c9ab03df50ceae350
+    outputPortId: output
+    inputNodeId: a0696f1369ed401d84dd392a854b177f
+    inputPortId: input
+  references:
+    version: 2
+    RefIds:
+    - rid: 4875473508925702234
+      type: {class: RootNodeSettings, ns: Blackbox.Runtime.AI.Graphs, asm: Blackbox.Runtime}
+      data: 
+    - rid: 4875473513081208917
+      type: {class: SelectorNodeSettings, ns: Blackbox.Runtime.AI.Graphs, asm: Blackbox.Runtime}
+      data: 
+    - rid: 4875473513081208919
+      type: {class: SequenceNodeSettings, ns: Blackbox.Runtime.AI.Graphs, asm: Blackbox.Runtime}
+      data: 
+    - rid: 4875473513081208920
+      type: {class: ConditionNodeSettings, ns: Blackbox.Runtime.AI.Graphs, asm: Blackbox.Runtime}
+      data:
+        conditionId: agent.on_positive_x
+    - rid: 4875473513081208921
+      type: {class: ActionNodeSettings, ns: Blackbox.Runtime.AI.Graphs, asm: Blackbox.Runtime}
+      data:
+        actionId: debug.log
+    - rid: 4875473513081208922
+      type: {class: ActionNodeSettings, ns: Blackbox.Runtime.AI.Graphs, asm: Blackbox.Runtime}
+      data:
+        actionId: debug.fallback

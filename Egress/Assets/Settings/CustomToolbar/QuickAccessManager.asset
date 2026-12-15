@@ -13,33 +13,27 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: LeftHandHitBox
+  - displayName: GameObject
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Dummy
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: HurtBoxCollider
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Player
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Dummy
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: LeftHandHitBox
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: PunchJab
+  - displayName: SceneBootstrapSettings
     scenePath: 
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
+  - displayName: GameObject
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Player
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: mixamorig:LeftHand
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: mixamorig:LeftForeArm
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: mixamorig:RightHand
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: mixamorig:RightForeArm
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: mixamorig:Spine
-    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: TestEnemyGraph
+    scenePath: 
+  - displayName: TestIngGround
+    scenePath: 
+  - displayName: Egress
+    scenePath: 
+  - displayName: AIGraphAsset
+    scenePath: 
+  - displayName: Graphs
+    scenePath: 
+  - displayName: AI
+    scenePath: 
+  - displayName: Runtime
+    scenePath: 
+  - displayName: Graphs
+    scenePath: 
+  - displayName: AI
+    scenePath: 

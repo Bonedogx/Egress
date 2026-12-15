@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Blackbox.Runtime.AI.TTPS {
@@ -43,10 +44,12 @@ namespace Blackbox.Runtime.AI.TTPS {
     /// </summary>
     public static class PerceptionHub {
         #region Private Fields
+        [AutoStaticsCleanup]
         private static readonly List<PerceptionAgent> agents = new();
         #endregion
 
         #region Public Fields
+        [AutoStaticsCleanup]
         public static event Action<Stim, Transform> StimEmitted;
         #endregion
 
@@ -59,10 +62,11 @@ namespace Blackbox.Runtime.AI.TTPS {
         #endregion
 
         #region Public API
+        
         public static void Register(PerceptionAgent agent) {
             if (!agents.Contains(agent)) agents.Add(agent);
         }
-
+        
         public static void UnRegister(PerceptionAgent agent) => agents.Remove(agent);
 
         /// <summary>Broadcasts to every registered agent. Each agent's senses decide whether it is heard.</summary>

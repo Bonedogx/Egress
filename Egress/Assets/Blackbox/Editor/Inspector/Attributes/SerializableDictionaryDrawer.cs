@@ -1,3 +1,4 @@
+using System;
 using Blackbox.Core.Serialization;
 using UnityEditor;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace Blackbox.Editor.Inspector.Attributes {
     /// stacking [ReadOnly]/[LabelText] on a dictionary field falls back to Unity's default rendering.
     /// </summary>
     [CustomPropertyDrawer(typeof(SerializableDictionary<,>))]
+    [Obsolete("Obsolete")]
     public class SerializableDictionaryDrawer : PropertyDrawer {
         #region Private Static Fields
         private const float RowSpacing = 2f;
