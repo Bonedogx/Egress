@@ -107,13 +107,9 @@ namespace Egress.Scripts.Player.Controller {
         private void Update() {
             _ctx.MoveInput = inputReader.OnMovePoll;
 
-            if (_interactHeld &&
-                !_holdInteractionTriggered &&
-                _interactHoldTimer.isFinished) {
-
+            if (_interactHeld && !_holdInteractionTriggered && _interactHoldTimer.isFinished) {
                 _holdInteractionTriggered = true;
                 DragRequested?.Invoke();
-
                 Debug.Log("PlayerController: Drag requested.", this);
             }
         }
@@ -123,9 +119,14 @@ namespace Egress.Scripts.Player.Controller {
 
             _ctx.UpdateSensors();
             CheckGroundLoss();
+
             _ctx.Motor.FaceMoveDirection(dt);
+            
             _machine.Tick(dt);
-            _ctx.Motor.ResizeCapsule(dt); // after the tick, so a state's new target height applies this same step
+            
+            _ctx.Motor.TickCombatApproach(dt);
+            _ctx.Motor.ResizeCapsule(dt);
+            
             UpdateDebugState();
         }
 

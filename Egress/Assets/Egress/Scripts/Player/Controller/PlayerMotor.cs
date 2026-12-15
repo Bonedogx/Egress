@@ -1,6 +1,7 @@
 using Blackbox.Core.Extensions;
 using Blackbox.Core.Timers;
 using Blackbox.Runtime.Movement.ControllerUtils;
+using Egress.Scripts.Combat.Targeting;
 using UnityEngine;
 
 namespace Egress.Scripts.Player.Controller {
@@ -12,7 +13,20 @@ namespace Egress.Scripts.Player.Controller {
         private PlayerControllerData _data => _ctx.Data;
         private Rigidbody _rb => _ctx.Rigidbody;
 
-        #region Always On (called by the controller every physics step)
+        private CombatTargetData _combatTargetData;
+
+        private bool _combatApproachActive;
+        private float _combatApproachElapsed;
+        private float _combatApproachDuration;
+
+        private float _combatStopDistance;
+        private float _combatApproachSpeed;
+        private float _combatApproachAcceleration;
+        private float _combatTurnSpeed;
+
+        public bool IsCombatApproaching => _combatApproachActive;
+
+        #region Always On
 
         /// <summary> Body yaw follows the camera. </summary>
         public void FaceCamera() => _rb.MoveRotation(Quaternion.Euler(0f, _ctx.Orientation.eulerAngles.y, 0f));
@@ -97,6 +111,8 @@ namespace Egress.Scripts.Player.Controller {
         /// instead of snapping back, which is what makes it feel like momentum.
         /// </summary>
         private void Ground(float groundSpeed, float dt) {
+            if (_combatApproachActive)
+                return;
             Vector3 wish = Wish();
             Vector3 target = VectorMath.RotateVectorOntoPlane(wish * groundSpeed, _ctx.GroundNormal, Vector3.up);
             float rate = GroundRate(wish.sqrMagnitude > 0.0001f, groundSpeed);
@@ -264,9 +280,12 @@ namespace Egress.Scripts.Player.Controller {
         #endregion
 
         #region Scripted Movement
-        
+
         public void FaceMoveDirection(float dt) {
             if (!_ctx.HasMoveInput)
+                return;
+            
+            if (_combatApproachActive)
                 return;
 
             Vector3 wishDirection = Wish();
@@ -291,6 +310,126 @@ namespace Egress.Scripts.Player.Controller {
         /// Done through velocity, so collisions still count.
         /// </summary>
         public void MoveTo(Vector3 target, float dt) => _rb.linearVelocity = (target - _rb.position) / dt;
+
+        #endregion
+
+        #region Combat
+
+        /// <summary>
+        /// Begins a short Rigidbody-driven movement toward a combat target.
+        /// </summary>
+        public bool BeginCombatApproach(
+            CombatTargetData targetData,
+            float stopDistance,
+            float approachSpeed,
+            float acceleration,
+            float turnSpeed,
+            float duration
+        ) {
+            if (!_ctx.IsGrounded || targetData.TargetTransform == null)
+                return false;
+
+            Vector3 toTarget =
+                targetData.TargetPosition - _rb.position;
+
+            toTarget.y = 0f;
+
+            // No need for an approach lunge when already close enough.
+            if (toTarget.magnitude <= stopDistance + 0.5f)
+                return false;
+
+            _combatTargetData = targetData;
+
+            _combatStopDistance = Mathf.Max(0f, stopDistance);
+            _combatApproachSpeed = Mathf.Max(0f, approachSpeed);
+            _combatApproachAcceleration = Mathf.Max(0.01f, acceleration);
+            _combatTurnSpeed = Mathf.Max(0f, turnSpeed);
+            _combatApproachDuration = Mathf.Max(0.05f, duration);
+
+            _combatApproachElapsed = 0f;
+            _combatApproachActive = true;
+
+            return true;
+        }
+
+        /// <summary>
+        /// Updates combat approach movement once per physics step.
+        /// </summary>
+        public void TickCombatApproach(float dt) {
+            if (!_combatApproachActive)
+                return;
+
+            // Let normal airborne movement take over if the player jumps
+            // or leaves the ground during the approach.
+            if (!_ctx.IsGrounded) {
+                _combatApproachActive = false;
+                _combatTargetData = default;
+                return;
+            }
+
+            _combatApproachElapsed += dt;
+
+            Transform target = _combatTargetData.TargetTransform;
+            bool hasTarget = target != null;
+
+            Vector3 desiredVelocity = Vector3.zero;
+            bool shouldStop = !hasTarget || _combatApproachElapsed >= _combatApproachDuration;
+
+            if (hasTarget) {
+                Vector3 toTarget = target.position - _rb.position;
+                toTarget.y = 0f;
+
+                float distance = toTarget.magnitude;
+
+                Vector3 direction = distance > 0.001f ? toTarget / distance : Vector3.zero;
+
+                // Face the target's aim point, not just its root.
+                Vector3 facingDirection = _combatTargetData.AimPosition - _rb.position;
+
+                facingDirection.y = 0f;
+
+                if (facingDirection.sqrMagnitude > 0.0001f) {
+                    Quaternion targetRotation = Quaternion.LookRotation(facingDirection, Vector3.up);
+
+                    _rb.MoveRotation(Quaternion.RotateTowards
+                        (_rb.rotation, targetRotation, _combatTurnSpeed * dt));
+                }
+
+                float remainingDistance = distance - _combatStopDistance;
+
+                if (remainingDistance <= 0.05f) 
+                    shouldStop = true;
+
+                if (!shouldStop && direction.sqrMagnitude > 0.0001f) {
+                    // Reduce desired speed as we approach the stopping distance.
+                    // This gives the motor room to decelerate rather than overshoot.
+                    float brakingSpeed = Mathf.Sqrt(2f * _combatApproachAcceleration * remainingDistance);
+
+                    float desiredSpeed = Mathf.Min(_combatApproachSpeed, brakingSpeed);
+
+                    Vector3 groundDirection 
+                        = Vector3.ProjectOnPlane(direction, _ctx.GroundNormal).normalized;
+
+                    desiredVelocity = groundDirection * desiredSpeed;
+                }
+            }
+
+            Vector3 velocity = _rb.linearVelocity;
+
+            Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+
+            horizontalVelocity 
+                = Vector3.MoveTowards(horizontalVelocity, desiredVelocity, 
+                    _combatApproachAcceleration * dt);
+
+            _rb.linearVelocity = new Vector3(horizontalVelocity.x, velocity.y, horizontalVelocity.z);
+
+            // Keep the approach active while we brake to a stop.
+            if (shouldStop && horizontalVelocity.sqrMagnitude <= 0.01f) {
+                _combatApproachActive = false;
+                _combatTargetData = default;
+            }
+        }
 
         #endregion
 

@@ -67,4 +67,17 @@ namespace Egress.Scripts.Combat.Events {
             HitDirection = hitDirection;
         }
     }
+    
+    public struct CombatAttackCompletedEvent : IEvent {
+        public readonly Transform Attacker;
+        public readonly ICombatTarget Target;
+
+        public CombatAttackCompletedEvent(
+            Transform attacker,
+            ICombatTarget target
+        ) {
+            Attacker = attacker;
+            Target = target;
+        }
+    }
 }
