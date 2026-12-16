@@ -9,7 +9,9 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Graphs {
         private const string InputPortId = "input";
         private const string OutputPortId = "output";
 
-        public static BehaviourTreeCompilationResult Compile(AIGraphAsset asset, BehaviourTreeBuildContext context) {
+        public static BehaviourTreeCompilationResult Compile(
+            AIGraphAsset asset,
+            BehaviourTreeBuildContext context) {
             List<string> errors = new();
 
             if (asset == null) {
@@ -116,17 +118,17 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Graphs {
 
                 if (edge.OutputPortId != OutputPortId ||
                     edge.InputPortId != InputPortId) {
-                    errors.Add($"Connection '{edge.Id}' references an invalid port.");
+                    errors.Add(
+                        $"Connection '{edge.Id}' references an invalid port.");
 
                     continue;
                 }
 
-                string connectionKey = $"{edge.OutputNodeId}>{edge.InputNodeId}";
+                string connectionKey =
+                    $"{edge.OutputNodeId}>{edge.InputNodeId}";
 
                 if (!uniqueConnections.Add(connectionKey)) {
-                    errors.Add(
-                        "Duplicate connection detected.");
-
+                    errors.Add("Duplicate connection detected.");
                     continue;
                 }
 
@@ -136,6 +138,12 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Graphs {
 
             if (errors.Count > 0)
                 return BehaviourTreeCompilationResult.Failure(errors);
+
+            // Sort children by their visual graph position.
+            // Smaller Y values appear higher in the graph.
+            // This determines execution order for Sequences and Selectors.
+
+            SortChildrenByVisualPosition(children, nodes);
 
             // Validate hierarchy.
 
@@ -170,14 +178,16 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Graphs {
             // Check cycles.
 
             if (ContainsCycle(children)) {
-                errors.Add("Behavior Tree contains circular connections.");
+                errors.Add(
+                    "Behavior Tree contains circular connections.");
 
                 return BehaviourTreeCompilationResult.Failure(errors);
             }
 
             // Ensure every node is reachable from Root.
 
-            HashSet<string> reachable = GetReachableNodes(root.Id, children);
+            HashSet<string> reachable =
+                GetReachableNodes(root.Id, children);
 
             foreach (AIGraphNodeData node in nodes.Values) {
                 if (!reachable.Contains(node.Id)) {
@@ -203,7 +213,8 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Graphs {
                     compiledNodes);
 
                 if (runtimeRoot is not BehaviourTree tree) {
-                    errors.Add("The Root node did not create a BehaviourTree instance.");
+                    errors.Add(
+                        "The Root node did not create a BehaviourTree instance.");
 
                     return BehaviourTreeCompilationResult.Failure(errors);
                 }
@@ -211,11 +222,49 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Graphs {
                 return new BehaviourTreeCompilationResult(tree, errors);
             }
             catch (Exception exception) {
-                errors.Add($"Runtime compilation failed: {exception.Message}");
+                errors.Add(
+                    $"Runtime compilation failed: {exception.Message}");
 
                 return BehaviourTreeCompilationResult.Failure(errors);
             }
         }
+
+        #region Visual Ordering
+
+        private static void SortChildrenByVisualPosition(
+            Dictionary<string, List<string>> children,
+            Dictionary<string, AIGraphNodeData> nodes) {
+            foreach (List<string> childIds in children.Values) {
+                childIds.Sort((leftId, rightId) => {
+                    AIGraphNodeData left = nodes[leftId];
+                    AIGraphNodeData right = nodes[rightId];
+
+                    // Primary ordering: top to bottom.
+
+                    int verticalOrder =
+                        left.Position.y.CompareTo(right.Position.y);
+
+                    if (verticalOrder != 0)
+                        return verticalOrder;
+
+                    // Secondary ordering: left to right.
+
+                    int horizontalOrder =
+                        left.Position.x.CompareTo(right.Position.x);
+
+                    if (horizontalOrder != 0)
+                        return horizontalOrder;
+
+                    // Deterministic fallback.
+
+                    return string.CompareOrdinal(leftId, rightId);
+                });
+            }
+        }
+
+        #endregion
+
+        #region Runtime Node Construction
 
         private static Node BuildNode(
             AIGraphNodeData nodeData,
@@ -254,6 +303,10 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Graphs {
 
             return runtimeNode;
         }
+
+        #endregion
+
+        #region Graph Validation
 
         private static bool ContainsCycle(
             Dictionary<string, List<string>> children) {
@@ -311,5 +364,7 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Graphs {
 
             return visited;
         }
+
+        #endregion
     }
 }

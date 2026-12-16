@@ -12,4 +12,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e932e3579b2f9941b61e4a48cf953e2, type: 3}
   m_Name: TestBlackboard
   m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.AI.BehaviourTree.Blackboard.BlackboardData
-  entries: []
+  entries:
+  - keyName: TargetVisible
+    valueType: 2
+    value:
+      type: 2
+      intValue: 0
+      floatValue: 0
+      boolValue: 1
+      stringValue: 
+      vector3Value: {x: 0, y: 0, z: 0}
+  - keyName: TargetDistance
+    valueType: 1
+    value:
+      type: 1
+      intValue: 0
+      floatValue: 5
+      boolValue: 1
+      stringValue: 
+      vector3Value: {x: 0, y: 0, z: 0}
+  - keyName: TargetPosition
+    valueType: 4
+    value:
+      type: 4
+      intValue: 0
+      floatValue: 0
+      boolValue: 1
+      stringValue: 
+      vector3Value: {x: 0, y: 1, z: 5}

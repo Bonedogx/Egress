@@ -1,3 +1,4 @@
+using System;
 using Blackbox.Runtime.AI.Graphs;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -6,13 +7,18 @@ using UnityEngine.UIElements;
 
 namespace Blackbox.Editor.AI.Graphs {
     public class AIGraphNodeInspector : VisualElement {
+        #region Private Fields
         private SerializedObject serializedGraph;
 
         private readonly Label titleLabel;
         private readonly Label typeLabel;
         private readonly VisualElement settingsContainer;
-
-        public AIGraphNodeInspector() {
+        private readonly Action onSettingsChanged;
+        #endregion
+        
+        #region Constructor
+        public AIGraphNodeInspector(Action onSettingsChanged = null) {
+            this.onSettingsChanged = onSettingsChanged;
             style.width = 280;
             style.minWidth = 240;
             style.flexShrink = 0;
@@ -51,13 +57,16 @@ namespace Blackbox.Editor.AI.Graphs {
             Add(typeLabel);
             Add(settingsContainer);
         }
-
+        #endregion
+        
+        #region Public API
         public void ClearSelection() {
             serializedGraph = null;
 
             titleLabel.text = "Node Inspector";
             typeLabel.text = "Select a node to inspect its settings.";
-
+            
+            settingsContainer.Unbind();
             settingsContainer.Clear();
         }
 
@@ -68,7 +77,8 @@ namespace Blackbox.Editor.AI.Graphs {
                 ClearSelection();
                 return;
             }
-
+            
+            settingsContainer.Unbind();
             settingsContainer.Clear();
 
             serializedGraph = new SerializedObject(asset);
@@ -123,8 +133,12 @@ namespace Blackbox.Editor.AI.Graphs {
             settingsContainer.Add(settingsField);
 
             settingsField.Bind(serializedGraph);
+            
+            settingsContainer.TrackSerializedObjectValue(serializedGraph, _ => onSettingsChanged?.Invoke());
         }
-
+        #endregion
+        
+        #region Private API
         private void ShowError(string message) {
             HelpBox helpBox = new(
                 message,
@@ -132,5 +146,6 @@ namespace Blackbox.Editor.AI.Graphs {
 
             settingsContainer.Add(helpBox);
         }
+        #endregion
     }
 }

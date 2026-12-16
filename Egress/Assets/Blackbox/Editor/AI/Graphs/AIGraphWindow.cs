@@ -142,7 +142,7 @@ namespace Blackbox.Editor.AI.Graphs {
 
             // Inspector column.
 
-            nodeInspector = new AIGraphNodeInspector();
+            nodeInspector = new AIGraphNodeInspector(() => graphView?.RefreshDiagnostics());
 
             graphColumn.Add(graphContainer);
             graphColumn.Add(diagnosticsView);

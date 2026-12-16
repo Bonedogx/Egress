@@ -1,33 +1,27 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Blackbox.Runtime.AI.BehaviourTree.Blackboard;
 using Blackbox.Runtime.AI.Graphs;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine.UIElements;
 
 namespace Blackbox.Editor.AI.Graphs {
-    public sealed class BehaviourTreeGraphAdapter
-        : AIGraphEditorAdapter {
+    public sealed class BehaviourTreeGraphAdapter : AIGraphEditorAdapter {
         private const string RootTypeId = "bt.root";
 
-        public override AIGraphType GraphType =>
-            AIGraphType.BehaviourTree;
+        public override AIGraphType GraphType => AIGraphType.BehaviourTree;
 
         public override string DisplayName => "Behavior Tree";
 
-        public override bool CanCreateNode(
-            AIGraphAsset asset,
-            AIGraphNodeDescriptor descriptor) {
+        public override bool CanCreateNode(AIGraphAsset asset, AIGraphNodeDescriptor descriptor) {
             if (descriptor.TypeId != RootTypeId)
                 return true;
 
-            return asset != null &&
-                   !asset.Nodes.Any(node =>
-                       node.TypeId == RootTypeId);
+            return asset != null && !asset.Nodes.Any(node => node.TypeId == RootTypeId);
         }
 
-        public override Port.Capacity GetPortCapacity(
-            AIGraphNodeDescriptor descriptor,
-            Direction direction) {
+        public override Port.Capacity GetPortCapacity(AIGraphNodeDescriptor descriptor, Direction direction) {
             if (direction == Direction.Input)
                 return Port.Capacity.Single;
 
@@ -37,25 +31,13 @@ namespace Blackbox.Editor.AI.Graphs {
             return Port.Capacity.Multi;
         }
 
-        public override bool CanConnect(
-            AIGraphAsset asset,
-            Port startPort,
-            Port candidatePort) {
-            if (!base.CanConnect(
-                    asset,
-                    startPort,
-                    candidatePort))
+        public override bool CanConnect(AIGraphAsset asset, Port startPort, Port candidatePort) {
+            if (!base.CanConnect(asset, startPort, candidatePort))
                 return false;
 
-            Port outputPort =
-                startPort.direction == Direction.Output
-                    ? startPort
-                    : candidatePort;
+            Port outputPort = startPort.direction == Direction.Output ? startPort : candidatePort;
 
-            Port inputPort =
-                startPort.direction == Direction.Input
-                    ? startPort
-                    : candidatePort;
+            Port inputPort = startPort.direction == Direction.Input ? startPort : candidatePort;
 
             if (outputPort.node is not AIGraphNodeView outputNode)
                 return false;
@@ -63,10 +45,7 @@ namespace Blackbox.Editor.AI.Graphs {
             if (inputPort.node is not AIGraphNodeView inputNode)
                 return false;
 
-            return !WouldCreateCycle(
-                asset,
-                outputNode.Data.Id,
-                inputNode.Data.Id);
+            return !WouldCreateCycle(asset, outputNode.Data.Id, inputNode.Data.Id);
         }
 
         #region Validation
@@ -78,28 +57,25 @@ namespace Blackbox.Editor.AI.Graphs {
                 return issues;
 
             if (asset.Nodes.Count == 0) {
-                issues.Add(new AIGraphValidationIssue(
-                    AIGraphValidationSeverity.Error,
-                    "Behavior Tree has no nodes."));
+                issues.Add(new AIGraphValidationIssue(AIGraphValidationSeverity.Error, "Behavior Tree has no nodes."));
 
                 return issues;
             }
+
+            ValidateBlackboardNodes(asset, issues);
 
             // Detect missing and duplicate node IDs.
 
             foreach (var group in asset.Nodes.GroupBy(node => node.Id)) {
                 if (string.IsNullOrWhiteSpace(group.Key)) {
                     issues.Add(new AIGraphValidationIssue(
-                        AIGraphValidationSeverity.Error,
-                        "One or more nodes have an empty ID."));
-
+                        AIGraphValidationSeverity.Error, "One or more nodes have an empty ID."));
                     continue;
                 }
 
                 if (group.Count() > 1) {
                     issues.Add(new AIGraphValidationIssue(
-                        AIGraphValidationSeverity.Error,
-                        $"Duplicate node ID: {group.Key}"));
+                        AIGraphValidationSeverity.Error, $"Duplicate node ID: {group.Key}"));
                 }
             }
 
@@ -108,20 +84,16 @@ namespace Blackbox.Editor.AI.Graphs {
                     .Where(node => !string.IsNullOrWhiteSpace(node.Id))
                     .GroupBy(node => node.Id)
                     .ToDictionary(
-                        group => group.Key,
-                        group => group.First());
+                        group
+                            => group.Key, group
+                            => group.First());
 
             Dictionary<string, AIGraphNodeDescriptor> descriptors = new();
 
             foreach (AIGraphNodeData node in nodes.Values) {
-                if (!AIGraphNodeRegistry.TryGetNode(
-                        GraphType,
-                        node.TypeId,
-                        out AIGraphNodeDescriptor descriptor)) {
+                if (!AIGraphNodeRegistry.TryGetNode(GraphType, node.TypeId, out AIGraphNodeDescriptor descriptor)) {
                     issues.Add(new AIGraphValidationIssue(
-                        AIGraphValidationSeverity.Warning,
-                        $"Unknown node type: {node.TypeId}",
-                        node.Id));
+                        AIGraphValidationSeverity.Warning, $"Unknown node type: {node.TypeId}", node.Id));
 
                     continue;
                 }
@@ -408,5 +380,130 @@ namespace Blackbox.Editor.AI.Graphs {
         }
 
         #endregion
+
+        private sealed class BlackboardKeyUsage {
+            public string NodeId { get; }
+            public AnyValue.ValueType ValueType { get; }
+            public bool IsWrite { get; }
+
+            public BlackboardKeyUsage(
+                string nodeId,
+                AnyValue.ValueType valueType,
+                bool isWrite) {
+                NodeId = nodeId;
+                ValueType = valueType;
+                IsWrite = isWrite;
+            }
+        }
+
+        private static void ValidateBlackboardNodes(
+            AIGraphAsset asset,
+            List<AIGraphValidationIssue> issues) {
+            Dictionary<string, List<BlackboardKeyUsage>> usages =
+                new(StringComparer.Ordinal);
+
+            foreach (AIGraphNodeData node in asset.Nodes) {
+                string keyName;
+                AnyValue.ValueType valueType;
+                bool isWrite;
+
+                if (node.Settings is BlackboardConditionNodeSettings condition) {
+                    keyName = condition.KeyName;
+                    valueType = condition.ExpectedValue.type;
+                    isWrite = false;
+
+                    if (!BlackboardValueComparison.IsOperatorSupported(
+                            valueType,
+                            condition.ComparisonOperator)) {
+                        issues.Add(new AIGraphValidationIssue(
+                            AIGraphValidationSeverity.Error,
+                            $"Operator '{condition.ComparisonOperator}' is not " +
+                            $"supported for type '{valueType}'.",
+                            node.Id));
+                    }
+                }
+                else if (node.Settings is BlackboardSetValueNodeSettings setValue) {
+                    keyName = setValue.KeyName;
+                    valueType = setValue.AssignedValue.type;
+                    isWrite = true;
+                }
+                else {
+                    continue;
+                }
+
+                // Validate key name.
+
+                if (string.IsNullOrWhiteSpace(keyName)) {
+                    issues.Add(new AIGraphValidationIssue(
+                        AIGraphValidationSeverity.Error,
+                        "Blackboard key name cannot be empty.",
+                        node.Id));
+
+                    continue;
+                }
+
+                // Validate serialized value type.
+
+                if (!Enum.IsDefined(typeof(AnyValue.ValueType), valueType)) {
+                    issues.Add(new AIGraphValidationIssue(
+                        AIGraphValidationSeverity.Error,
+                        $"Unsupported Blackboard value type: {valueType}.",
+                        node.Id));
+
+                    continue;
+                }
+
+                if (!usages.TryGetValue(keyName, out var keyUsages)) {
+                    keyUsages = new List<BlackboardKeyUsage>();
+                    usages.Add(keyName, keyUsages);
+                }
+
+                keyUsages.Add(new BlackboardKeyUsage(
+                    node.Id,
+                    valueType,
+                    isWrite));
+            }
+
+            // Validate consistency between readers and writers.
+
+            foreach (var pair in usages) {
+                string keyName = pair.Key;
+                List<BlackboardKeyUsage> keyUsages = pair.Value;
+
+                HashSet<AnyValue.ValueType> usedTypes =
+                    new(keyUsages.Select(usage => usage.ValueType));
+
+                if (usedTypes.Count > 1) {
+                    foreach (BlackboardKeyUsage usage in keyUsages) {
+                        issues.Add(new AIGraphValidationIssue(
+                            AIGraphValidationSeverity.Error,
+                            $"Blackboard key '{keyName}' is used with " +
+                            "inconsistent value types. Readers and writers " +
+                            "must use the same type.",
+                            usage.NodeId));
+                    }
+
+                    continue;
+                }
+
+                // A read-only key must be initialized externally.
+
+                bool hasWriter = keyUsages.Any(usage => usage.IsWrite);
+
+                if (!hasWriter) {
+                    foreach (BlackboardKeyUsage usage in keyUsages) {
+                        if (usage.IsWrite)
+                            continue;
+
+                        issues.Add(new AIGraphValidationIssue(
+                            AIGraphValidationSeverity.Info,
+                            $"Blackboard key '{keyName}' is not written " +
+                            "by this graph. Ensure it is initialized by " +
+                            "Blackboard Data or external runtime code.",
+                            usage.NodeId));
+                    }
+                }
+            }
+        }
     }
 }

@@ -1,4 +1,3 @@
-using System;
 using Blackbox.Runtime.AI.BehaviourTree.Blackboard;
 using UnityEditor;
 using UnityEditorInternal;
@@ -7,69 +6,96 @@ using UnityEngine;
 namespace Blackbox.Editor.AI.Blackboard {
     [CustomEditor(typeof(BlackboardData))]
     public class BlackboardDataEditor : UnityEditor.Editor {
-        #region Private Fields
         private ReorderableList entryList;
-        #endregion
-        
-        #region Unity Lifecycle
+
         private void OnEnable() {
-            entryList = new ReorderableList(serializedObject, serializedObject.FindProperty("entries"), true, true, true, true) {
-                drawHeaderCallback = rect => {
-                    EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width * 0.3f, EditorGUIUtility.singleLineHeight), "Key");
-                    EditorGUI.LabelField(new Rect(rect.x + rect.width * 0.3f + 10, rect.y, rect.width * 0.3f, EditorGUIUtility.singleLineHeight), "Type");
-                    EditorGUI.LabelField(new Rect(rect.x + rect.width * 0.6f + 5, rect.y, rect.width * 0.4f, EditorGUIUtility.singleLineHeight), "Value");
-                }
+            SerializedProperty entriesProperty = serializedObject.FindProperty("entries");
+
+            entryList = new ReorderableList(
+                serializedObject,
+                entriesProperty,
+                true,
+                true,
+                true,
+                true);
+
+            entryList.drawHeaderCallback = rect => {
+                float keyWidth = rect.width * 0.3f;
+
+                EditorGUI.LabelField(new Rect(rect.x, rect.y, keyWidth, EditorGUIUtility.singleLineHeight), "Key");
+
+                EditorGUI.LabelField(new Rect(
+                    rect.x + keyWidth + 5f, rect.y, rect.width - keyWidth - 5f,
+                    EditorGUIUtility.singleLineHeight), "Value");
             };
 
-            entryList.drawElementCallback = (rect, index, isActive, isFocused) => {
-                var element = entryList.serializedProperty.GetArrayElementAtIndex(index);
-                
-                rect.y += 2;
-                var keyName = element.FindPropertyRelative("keyName");
-                var valueType = element.FindPropertyRelative("valueType");
-                var value = element.FindPropertyRelative("value");
-                
-                var keyNameRect = new Rect(rect.x, rect.y, rect.width * 0.3f, EditorGUIUtility.singleLineHeight);
-                var valueTypeRect = new Rect(rect.x + rect.width * 0.3f, rect.y, rect.width * 0.3f, EditorGUIUtility.singleLineHeight);
-                var valueRect = new Rect(rect.x + rect.width * 0.6f, rect.y, rect.width * 0.4f, EditorGUIUtility.singleLineHeight);
-                
-                EditorGUI.PropertyField(keyNameRect, keyName, GUIContent.none);
-                EditorGUI.PropertyField(valueTypeRect, valueType, GUIContent.none);
+            entryList.drawElementCallback =
+                (rect, index, isActive, isFocused) => {
+                    SerializedProperty element =
+                        entryList.serializedProperty
+                            .GetArrayElementAtIndex(index);
 
-                switch ((AnyValue.ValueType) valueType.enumValueIndex) {
-                    case AnyValue.ValueType.Int:
-                        var intValue = value.FindPropertyRelative("intValue");
-                        EditorGUI.PropertyField(valueRect, intValue, GUIContent.none);
-                        break;
-                    case AnyValue.ValueType.Float:
-                        var floatValue = value.FindPropertyRelative("floatValue");
-                        EditorGUI.PropertyField(valueRect, floatValue, GUIContent.none);
-                        break;
-                    case AnyValue.ValueType.Bool:
-                        var boolValue = value.FindPropertyRelative("boolValue");
-                        EditorGUI.PropertyField(valueRect, boolValue, GUIContent.none);
-                        break;
-                    case AnyValue.ValueType.String:
-                        var strValue = value.FindPropertyRelative("stringValue");
-                        EditorGUI.PropertyField(valueRect, strValue, GUIContent.none);
-                        break;
-                    case AnyValue.ValueType.Vector3:
-                        var vec3Value = value.FindPropertyRelative("vector3Value");
-                        EditorGUI.PropertyField(valueRect, vec3Value, GUIContent.none);
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-            };
+                    rect.y += 2f;
+
+                    SerializedProperty keyName =
+                        element.FindPropertyRelative("keyName");
+
+                    SerializedProperty value =
+                        element.FindPropertyRelative("value");
+
+                    SerializedProperty valueType =
+                        element.FindPropertyRelative("valueType");
+
+                    if (keyName == null || value == null)
+                        return;
+
+                    float keyWidth = rect.width * 0.3f;
+
+                    Rect keyRect = new(
+                        rect.x,
+                        rect.y,
+                        keyWidth,
+                        EditorGUIUtility.singleLineHeight);
+
+                    Rect valueRect = new(
+                        rect.x + keyWidth + 5f,
+                        rect.y,
+                        rect.width - keyWidth - 5f,
+                        EditorGUIUtility.singleLineHeight);
+
+                    // Draw the key name.
+                    EditorGUI.PropertyField(
+                        keyRect,
+                        keyName,
+                        GUIContent.none);
+
+                    // AnyValuePropertyDrawer handles type and value.
+                    EditorGUI.PropertyField(
+                        valueRect,
+                        value,
+                        GUIContent.none);
+
+                    // Keep the legacy serialized type synchronized.
+                    // BlackboardEntryData.OnAfterDeserialize uses this
+                    // field to restore AnyValue.type.
+                    if (valueType != null) {
+                        SerializedProperty innerType =
+                            value.FindPropertyRelative("type");
+
+                        if (innerType != null) {
+                            valueType.enumValueIndex =
+                                innerType.enumValueIndex;
+                        }
+                    }
+                };
         }
-        #endregion
-        
-        #region Public API | OnInspectorGUI
+
         public override void OnInspectorGUI() {
             serializedObject.Update();
+
             entryList.DoLayoutList();
+
             serializedObject.ApplyModifiedProperties();
         }
-        #endregion
     }
 }
