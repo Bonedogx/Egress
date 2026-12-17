@@ -11,22 +11,28 @@ namespace Blackbox.Runtime.AI.BehaviourTree.Blackboard {
         private readonly int hashedKey;
         #endregion
         
-        #region Constructor | Blackboard Key
+        #region Public Properties
+        public string Name => name;
+        #endregion
+        
+        #region Constructor | Blackboard Entry
         public BlackboardKey(string name) {
-            this.name = name;
-            hashedKey = name.ComputeFnv1Hash();
+            this.name = name ?? string.Empty;
+            hashedKey = this.name.ComputeFnv1Hash();
         }
         #endregion
         
         #region Public API
-        public bool Equals(BlackboardKey other) => hashedKey == other.hashedKey;
-        
+        public bool Equals(BlackboardKey other) =>
+            hashedKey == other.hashedKey &&
+            string.Equals(name, other.name, StringComparison.Ordinal);
+
         public override bool Equals(object obj) => obj is BlackboardKey other && Equals(other);
         public override int GetHashCode() => hashedKey;
         public override string ToString() => name;
-        
-        public static bool operator ==(BlackboardKey lhs, BlackboardKey rhs) => lhs.hashedKey == rhs.hashedKey;
-        public static bool operator !=(BlackboardKey lhs, BlackboardKey rhs) => !(lhs == rhs);
+
+        public static bool operator ==(BlackboardKey lhs, BlackboardKey rhs) => lhs.Equals(rhs);
+        public static bool operator !=(BlackboardKey lhs, BlackboardKey rhs) => !lhs.Equals(rhs);
         #endregion
     }
 

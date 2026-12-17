@@ -14,9 +14,14 @@ namespace Blackbox.Runtime.AI.Graphs {
         false,
         1)]
     public sealed class BlackboardBoolConditionNodeSettings : AIGraphNodeSettings, IBehaviourTreeGraphNodeBuilder {
+        #region Inspector Fields
         [SerializeField] private string keyName = "TargetVisible";
         [SerializeField] private bool expectedValue = true;
-
+        #endregion
+        
+        #region Public Properties
+        public string KeyName => keyName;
+        #endregion
         public RuntimeNode CreateRuntimeNode(
             BehaviourTreeBuildContext context) {
             if (string.IsNullOrWhiteSpace(keyName)) {

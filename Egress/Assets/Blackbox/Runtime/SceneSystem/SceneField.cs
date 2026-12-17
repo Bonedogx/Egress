@@ -1,18 +1,20 @@
+using System;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Blackbox.Runtime.SceneSystem {
     /// <summary>
     /// Allows for safe, drag and drop scene references in the Unity Inspector.
     /// Automatically updates its internal string name if the scene asset is renamed or moved. 
     /// </summary>
-    [System.Serializable]
+    [Serializable]
     public class SceneField {
+        #region Inspector Fields
         [SerializeField] private Object m_SceneAsset;
-
         [SerializeField] private string m_SceneName = "";
-
         [SerializeField] private SceneState m_SceneState = SceneState.Regular;
+        #endregion
         
          #if UNITY_ADDRESSABLES_EXIST
         [SerializeField] private AssetReferenceScene m_SceneReference;
@@ -52,26 +54,4 @@ namespace Blackbox.Runtime.SceneSystem {
             return sceneField.SceneName;
         }
     }
-
-#if UNITY_EDITOR
-    [CustomPropertyDrawer(typeof(SceneField))]
-    public class SceneFieldPropertyDrawer : PropertyDrawer {
-        public override void OnGUI(Rect _position, SerializedProperty _property, GUIContent _label) {
-            EditorGUI.BeginProperty(_position, GUIContent.none, _property);
-            SerializedProperty sceneAsset = _property.FindPropertyRelative("m_SceneAsset");
-            SerializedProperty sceneName = _property.FindPropertyRelative("m_SceneName");
-            _position = EditorGUI.PrefixLabel(_position, GUIUtility.GetControlID(FocusType.Passive), _label);
-            if (sceneAsset != null) {
-                sceneAsset.objectReferenceValue
-                    = EditorGUI.ObjectField(_position, sceneAsset.objectReferenceValue, typeof(SceneAsset), false);
-
-                if (sceneAsset.objectReferenceValue != null) {
-                    sceneName.stringValue = (sceneAsset.objectReferenceValue as SceneAsset).name;
-                }
-            }
-
-            EditorGUI.EndProperty();
-        }
-    }
-#endif
 }

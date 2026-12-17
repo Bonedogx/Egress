@@ -13,6 +13,22 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
+  - displayName: Systems BootStrapper
+    scenePath: Assets/Egress/Scenes/Boot.unity
+  - displayName: GameSystemsConfig
+    scenePath: 
+  - displayName: SceneBootstrapSettings
+    scenePath: 
+  - displayName: SceneLoader
+    scenePath: 
+  - displayName: GameObject (1)
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Prefabs
+    scenePath: 
+  - displayName: Blackbox
+    scenePath: 
+  - displayName: GameObject
+    scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: TestBlackboard
     scenePath: 
   - displayName: TestBlackboard
@@ -33,5 +49,3 @@ MonoBehaviour:
     scenePath: 
   - displayName: Egress
     scenePath: 
-  - displayName: GameObject
-    scenePath: Assets/Egress/Scenes/GYM.unity

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GameSystemsConfig
   m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.Services.Bootstrapper.GameSystemsConfig
   systemPrefabs:
+  - {fileID: 6656366388244478061, guid: 2a831127427692f4aa19ed52381a8f68, type: 3}
   - {fileID: 4665935293596692643, guid: cd6a043f557bbfd4b8ead439a5a37863, type: 3}
   - {fileID: 5780850427503135040, guid: 30e48ca48640ed842b36a2ef3e92f9fc, type: 3}
   - {fileID: 7185946103765139106, guid: b5b5f8e006a8ed440b10943e8d064f80, type: 3}

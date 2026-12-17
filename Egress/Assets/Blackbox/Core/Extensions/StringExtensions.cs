@@ -15,6 +15,7 @@ namespace Blackbox.Core.Extensions{
         public static int ComputeFnv1Hash(this string str) {
             uint hash = 2166136261;
             foreach (char c in str) {
+                hash ^= c;
                 hash = (hash * c) * 16777619;
             }
 

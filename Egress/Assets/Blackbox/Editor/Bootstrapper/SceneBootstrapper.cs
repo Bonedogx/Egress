@@ -9,6 +9,7 @@ namespace Blackbox.Editor.Bootstrapper {
     [InitializeOnLoad]
     public class SceneBootstrapper {
         #region Private Fields
+
         private static bool _shouldLogsInConsole = true;
         private const string KShouldLoadBootstrap = "LoadBootstrapScene";
 
@@ -25,13 +26,15 @@ namespace Blackbox.Editor.Bootstrapper {
             get => EditorPrefs.GetBool(KShouldLoadBootstrap, true);
             set => EditorPrefs.SetBool(KShouldLoadBootstrap, value);
         }
+
         #endregion
-        
-        #region Static Mode State Changed 
+
+        #region Static Mode State Changed
+
         static SceneBootstrapper() {
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
         }
-        
+
         private static void OnPlayModeStateChanged(PlayModeStateChange playModeStateChange) {
             CustomLogger.Log(_shouldLogsInConsole, $"[SceneBootstrapper] PlayModeStateChange: {playModeStateChange} " +
                                                    $"(ShouldLoadBootstrapScene = {ShouldLoadBootstrapScene})");
@@ -51,16 +54,18 @@ namespace Blackbox.Editor.Bootstrapper {
                     break;
             }
         }
-        
+
         #endregion
-        
+
         #region Private API
+
         private static void TryLoadBootstrapContentAdditively() {
             SceneBootstrapSettings settings = SceneBootstrapSettings.Instance;
 
             if (settings.LoadMode == BootstrapLoadMode.SceneGroup) {
                 TryLoadBootstrapGroupAdditively(settings);
-            } else {
+            }
+            else {
                 TryLoadBootstrapSceneAdditively();
             }
         }
@@ -84,7 +89,8 @@ namespace Blackbox.Editor.Bootstrapper {
                 }
 
                 if (IsSceneOpen(path)) {
-                    CustomLogger.Log(_shouldLogsInConsole, $"[SceneBootstrapper] '{path}' is already open - not loading a duplicate.");
+                    CustomLogger.Log(_shouldLogsInConsole,
+                        $"[SceneBootstrapper] '{path}' is already open - not loading a duplicate.");
                     continue;
                 }
 
@@ -98,16 +104,19 @@ namespace Blackbox.Editor.Bootstrapper {
 
         private static void TryLoadBootstrapSceneAdditively() {
             string bootstrapPath = BootstrapScenePath;
-            CustomLogger.Log(_shouldLogsInConsole, $"[SceneBootstrapper] ExitingEditMode. Resolved bootstrap scene path: '{bootstrapPath}'");
+            CustomLogger.Log(_shouldLogsInConsole,
+                $"[SceneBootstrapper] ExitingEditMode. Resolved bootstrap scene path: '{bootstrapPath}'");
 
             if (string.IsNullOrEmpty(bootstrapPath)) {
-                CustomLogger.LogWarning(_shouldLogsInConsole, "[SceneBootstrapper] No bootstrap scene assigned in SceneBootstrapSettings " +
-                                                              "(Bootstrapper/Select Settings Asset) - nothing will be loaded.");
+                CustomLogger.LogWarning(_shouldLogsInConsole,
+                    "[SceneBootstrapper] No bootstrap scene assigned in SceneBootstrapSettings " +
+                    "(Bootstrapper/Select Settings Asset) - nothing will be loaded.");
                 return;
             }
 
             if (IsSceneOpen(bootstrapPath)) {
-                CustomLogger.Log(_shouldLogsInConsole, "[SceneBootstrapper] Bootstrap scene is already open - not loading a duplicate.");
+                CustomLogger.Log(_shouldLogsInConsole,
+                    "[SceneBootstrapper] Bootstrap scene is already open - not loading a duplicate.");
                 return;
             }
 
@@ -129,7 +138,8 @@ namespace Blackbox.Editor.Bootstrapper {
                 loadedScene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
             }
             catch (System.Exception e) {
-                CustomLogger.LogError(_shouldLogsInConsole, $"[SceneBootstrapper] EditorSceneManager.OpenScene threw for '{path}': {e}");
+                CustomLogger.LogError(_shouldLogsInConsole,
+                    $"[SceneBootstrapper] EditorSceneManager.OpenScene threw for '{path}': {e}");
                 return false;
             }
 
@@ -159,16 +169,27 @@ namespace Blackbox.Editor.Bootstrapper {
         }
 
         private static void UnloadScenePath(string path) {
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path))
+                return;
 
             Scene scene = SceneManager.GetSceneByPath(path);
-            if (scene.IsValid() && scene.isLoaded) {
-                EditorSceneManager.CloseScene(scene, true);
-                CustomLogger.Log(_shouldLogsInConsole, $"[SceneBootstrapper] Unloaded '{path}' on return to Edit mode.");
-            } else {
-                CustomLogger.LogWarning(_shouldLogsInConsole,
-                    $"[SceneBootstrapper] Expected to unload '{path}' but it wasn't valid/loaded.");
+
+            // Runtime scene transitions may already have unloaded it.
+            if (!scene.IsValid() || !scene.isLoaded) {
+                CustomLogger.Log(
+                    _shouldLogsInConsole,
+                    $"[SceneBootstrapper] '{path}' was already unloaded during Play Mode."
+                );
+
+                return;
             }
+
+            EditorSceneManager.CloseScene(scene, true);
+
+            CustomLogger.Log(
+                _shouldLogsInConsole,
+                $"[SceneBootstrapper] Unloaded '{path}' on return to Edit mode."
+            );
         }
 
         private static bool IsSceneOpen(string scenePath) {
@@ -196,7 +217,8 @@ namespace Blackbox.Editor.Bootstrapper {
 
         [MenuItem("Bootstrapper/Debug/Log Resolved Bootstrap Scene Path")]
         private static void LogResolvedPath() {
-            CustomLogger.Log(_shouldLogsInConsole, $"[SceneBootstrapper] BootstrapScenePath resolves to: '{BootstrapScenePath}'");
+            CustomLogger.Log(_shouldLogsInConsole,
+                $"[SceneBootstrapper] BootstrapScenePath resolves to: '{BootstrapScenePath}'");
         }
 
         [MenuItem("Bootstrapper/Debug/Log SceneBootstrapSettings Status")]
@@ -225,7 +247,8 @@ namespace Blackbox.Editor.Bootstrapper {
             for (int i = 0; i < SceneManager.sceneCount; i++) {
                 Scene s = SceneManager.GetSceneAt(i);
                 bool isActive = s == SceneManager.GetActiveScene();
-                sb.AppendLine($"  [{i}] '{s.name}' path='{s.path}' isLoaded={s.isLoaded} rootCount={s.rootCount}{(isActive ? "  <-- ACTIVE" : "")}");
+                sb.AppendLine(
+                    $"  [{i}] '{s.name}' path='{s.path}' isLoaded={s.isLoaded} rootCount={s.rootCount}{(isActive ? "  <-- ACTIVE" : "")}");
             }
 
             CustomLogger.Log(_shouldLogsInConsole, sb.ToString());
@@ -236,7 +259,8 @@ namespace Blackbox.Editor.Bootstrapper {
             string path = BootstrapScenePath;
 
             if (string.IsNullOrEmpty(path)) {
-                CustomLogger.LogWarning(_shouldLogsInConsole, "[SceneBootstrapper] Cannot ping - BootstrapScenePath is empty.");
+                CustomLogger.LogWarning(_shouldLogsInConsole,
+                    "[SceneBootstrapper] Cannot ping - BootstrapScenePath is empty.");
                 return;
             }
 
@@ -254,7 +278,8 @@ namespace Blackbox.Editor.Bootstrapper {
 
         [MenuItem("Bootstrapper/Debug/Force Load Bootstrap Scene Now")]
         private static void ForceLoadBootstrapSceneNow() {
-            CustomLogger.Log(_shouldLogsInConsole, "[SceneBootstrapper] Manual force-load triggered (outside Play mode transition).");
+            CustomLogger.Log(_shouldLogsInConsole,
+                "[SceneBootstrapper] Manual force-load triggered (outside Play mode transition).");
             TryLoadBootstrapContentAdditively();
         }
 
@@ -264,7 +289,8 @@ namespace Blackbox.Editor.Bootstrapper {
         [MenuItem("Bootstrapper/Debug/Force Unload Bootstrap Scene Now")]
         private static void ForceUnloadBootstrapSceneNow() {
             if (loadedByUsPaths.Count == 0) {
-                CustomLogger.LogWarning(_shouldLogsInConsole, "[SceneBootstrapper] No bootstrap content is currently tracked as loaded by us.");
+                CustomLogger.LogWarning(_shouldLogsInConsole,
+                    "[SceneBootstrapper] No bootstrap content is currently tracked as loaded by us.");
                 return;
             }
 
@@ -283,6 +309,7 @@ namespace Blackbox.Editor.Bootstrapper {
             _shouldLogsInConsole = !_shouldLogsInConsole;
             Debug.Log($"[SceneBootstrapper] Verbose logging is now {(_shouldLogsInConsole ? "ON" : "OFF")}.");
         }
+
         #endregion
     }
 }
