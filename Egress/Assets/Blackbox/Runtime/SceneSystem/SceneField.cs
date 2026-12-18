@@ -1,57 +1,54 @@
 using System;
-using UnityEditor;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Object = UnityEngine.Object;
+
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace Blackbox.Runtime.SceneSystem {
     /// <summary>
-    /// Allows for safe, drag and drop scene references in the Unity Inspector.
-    /// Automatically updates its internal string name if the scene asset is renamed or moved. 
+    /// Stores a reference to a scene asset.
     /// </summary>
     [Serializable]
     public class SceneField {
         #region Inspector Fields
-        [SerializeField] private Object m_SceneAsset;
-        [SerializeField] private string m_SceneName = "";
-        [SerializeField] private SceneState m_SceneState = SceneState.Regular;
+
+        [FormerlySerializedAs("m_SceneAsset")]
+        [SerializeField] private Object sceneAsset;
+
+        [FormerlySerializedAs("m_SceneName")]
+        [SerializeField] private string sceneName = "";
+
         #endregion
-        
-         #if UNITY_ADDRESSABLES_EXIST
-        [SerializeField] private AssetReferenceScene m_SceneReference;
-        [SerializeField] private bool m_UseAddressables;
-        #endif
 
-        public string SceneName {
-            get { return m_SceneName; }
-        }
+        #region Properties
 
-        public SceneState SceneState {
-            get { return m_SceneState; }
-        }
-        
-        public string GetPathOrAddress() {
-        #if UNITY_ADDRESSABLES_EXIST
-            if (m_UseAddressables && m_SceneReference != null) {
-                return m_SceneReference.RuntimeKey.ToString();
-            }
-        #endif
-            return m_SceneAsset != null ? m_SceneAsset.name : string.Empty;
-        }
+        public string SceneName => sceneName;
+
+        #endregion
+
+        #region Public API
 
         /// <summary>
-        /// Returns the project-relative asset path of the referenced scene (e.g. "Assets/Scenes/Bootstrap.unity").
-        /// Editor-only: intended for use with EditorSceneManager / AssetDatabase APIs, not at runtime.
+        /// Returns the project-relative asset path of the referenced scene.
+        /// Intended for editor-only scene operations.
         /// </summary>
         public string GetScenePath() {
-        #if UNITY_EDITOR
-            return m_SceneAsset != null ? AssetDatabase.GetAssetPath(m_SceneAsset) : string.Empty;
-        #else
+#if UNITY_EDITOR
+            return sceneAsset != null
+                ? AssetDatabase.GetAssetPath(sceneAsset)
+                : string.Empty;
+#else
             return string.Empty;
-        #endif
+#endif
         }
 
         public static implicit operator string(SceneField sceneField) {
-            return sceneField.SceneName;
+            return sceneField?.SceneName ?? string.Empty;
         }
+
+        #endregion
     }
 }

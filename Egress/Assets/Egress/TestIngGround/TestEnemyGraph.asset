@@ -30,7 +30,7 @@ MonoBehaviour:
   - id: dad3c22193244af09d179630bb08d2b0
     typeId: bt.blackboard.set-value
     displayName: Set Blackboard Value
-    position: {x: 254, y: -237}
+    position: {x: 243, y: -227}
     settings:
       rid: 4875473531331936339
   edges:

@@ -1,6 +1,6 @@
+
 using System;
 using System.Collections.Generic;
-using JetBrains.Annotations;
 
 namespace Blackbox.Runtime.SceneSystem {
     [Serializable]
@@ -28,7 +28,10 @@ namespace Blackbox.Runtime.SceneSystem {
         /// <summary>
         /// Attempts to find a scene by its designated role.
         /// </summary>
-        public bool TryGetSceneNameByType(SceneType sceneType, out string sceneName) {
+        public bool TryGetSceneNameByType(
+            SceneType sceneType,
+            out string sceneName) {
+
             sceneName = null;
 
             if (Scenes == null)
@@ -58,7 +61,10 @@ namespace Blackbox.Runtime.SceneSystem {
         /// Errors prevent loading. Warnings allow loading
         /// with a deterministic fallback where possible.
         /// </summary>
-        public bool Validate(out List<string> errors, out List<string> warnings) {
+        public bool Validate(
+            out List<string> errors,
+            out List<string> warnings) {
+
             errors = new List<string>();
             warnings = new List<string>();
 
@@ -120,37 +126,6 @@ namespace Blackbox.Runtime.SceneSystem {
                     continue;
                 }
 
-                SceneState state = scene.Reference.SceneState;
-
-                if (!Enum.IsDefined(typeof(SceneState), state)) {
-                    errors.Add(
-                        $"Scene '{sceneName}' has an invalid SceneState."
-                    );
-
-                    continue;
-                }
-
-                switch (state) {
-                    case SceneState.Regular:
-                        break;
-
-                    case SceneState.Addressable:
-
-#if !UNITY_ADDRESSABLES_EXIST
-                        errors.Add(
-                            $"Scene '{sceneName}' uses Addressables, but Addressables support is not enabled."
-                        );
-                        continue;
-#endif
-                        break;
-
-                    default:
-                        errors.Add(
-                            $"Scene '{sceneName}' uses unsupported SceneState '{state}'."
-                        );
-                        continue;
-                }
-
                 if (!sceneNames.Add(sceneName)) {
                     errors.Add(
                         $"Scene '{sceneName}' appears more than once in the group. Duplicate scene names are not supported."
@@ -199,15 +174,10 @@ namespace Blackbox.Runtime.SceneSystem {
 
         public string Name => Reference?.SceneName;
 
-        public bool HasValidReference => Reference != null && !string.IsNullOrWhiteSpace(Reference.SceneName);
+        public bool HasValidReference =>
+            Reference != null &&
+            !string.IsNullOrWhiteSpace(Reference.SceneName);
 
         #endregion
-    }
-
-    [PublicAPI]
-    public enum SceneState {
-        UnSafe = 0,
-        Regular = 1,
-        Addressable = 2
     }
 }

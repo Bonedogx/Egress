@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Blackbox.Core.Logger;
 using UnityEngine;
@@ -7,6 +8,16 @@ using UnityEngine.SceneManagement;
 
 namespace Blackbox.Runtime.SceneSystem {
     public class SceneGroupManager {
+        #region Constants
+
+        private const float UNLOAD_SCENES_END = 0.20f;
+        private const float CLEANUP_END = 0.25f;
+        private const float LOAD_SCENES_END = 0.85f;
+        private const float ACTIVE_SCENE_END = 0.95f;
+        private const float TRANSITION_END = 1f;
+
+        #endregion
+
         #region Events
 
         public event Action<string> OnSceneLoaded = delegate { };
@@ -15,187 +26,137 @@ namespace Blackbox.Runtime.SceneSystem {
 
         #endregion
 
-        #region Addressables
-
-#if UNITY_ADDRESSABLES_EXIST
-        private readonly AsyncOperationHandleGroup handleGroup =
-            new AsyncOperationHandleGroup(10);
-#endif
-
-        #endregion
-
         #region Load Scene Group
 
-        public Task LoadScenes(
-            SceneGroup group,
-            IProgress<float> progress,
-            bool reloadDupScenes = false) {
-            return LoadScenes(
-                group,
-                progress,
-                SceneManager.GetActiveScene(),
-                reloadDupScenes
-            );
+        public Task LoadScenes(SceneGroup group, IProgress<float> progress, bool reloadDupScenes = false) {
+            return LoadScenes(group, progress, SceneManager.GetActiveScene(), reloadDupScenes, CancellationToken.None);
         }
 
-        public Task LoadScenes(SceneGroup group, IProgress<float> progress, Scene persistentScene, bool reloadDupScenes = false) {
-            return LoadScenes(
-                group,
-                progress,
-                new[] { persistentScene },
-                reloadDupScenes
-            );
+        public Task LoadScenes(SceneGroup group, IProgress<float> progress, bool reloadDupScenes,
+            CancellationToken cancellationToken) {
+            return LoadScenes(group, progress, SceneManager.GetActiveScene(), reloadDupScenes, cancellationToken);
+        }
+
+        public Task LoadScenes(SceneGroup group, IProgress<float> progress, Scene persistentScene,
+            bool reloadDupScenes = false) {
+            return LoadScenes(group, progress, new[] { persistentScene }, reloadDupScenes, CancellationToken.None);
+        }
+
+        public Task LoadScenes(SceneGroup group, IProgress<float> progress, Scene persistentScene, bool reloadDupScenes,
+            CancellationToken cancellationToken) {
+            return LoadScenes(group, progress, new[] { persistentScene }, reloadDupScenes, cancellationToken);
+        }
+
+        public Task LoadScenes(SceneGroup group, IProgress<float> progress, Scene[] persistentScenes,
+            bool reloadDupScenes = false) {
+            return LoadScenes(group, progress, persistentScenes, reloadDupScenes, CancellationToken.None);
         }
 
         /// <summary>
         /// Loads a scene group while preserving specified scenes.
         /// </summary>
-        public async Task LoadScenes(SceneGroup group, IProgress<float> progress, Scene[] persistentScenes, bool reloadDupScenes = false) {
-            // Validate before unloading anything.
+        public async Task LoadScenes(SceneGroup group, IProgress<float> progress, Scene[] persistentScenes,
+            bool reloadDupScenes, CancellationToken cancellationToken) {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (!ValidateGroup(group))
                 return;
 
             if (!HasValidPersistentScene(persistentScenes)) {
-                CustomLogger.LogError(
-                    true,
-                    "SceneGroupManager: No valid persistent scene supplied."
-                );
-
+                CustomLogger.LogError(true, "SceneGroupManager: No valid persistent scene supplied.");
                 return;
             }
 
             progress?.Report(0f);
 
-            await UnloadScenes(persistentScenes);
+            // Unload existing scenes before loading the destination group.
+            await UnloadScenesInternal(persistentScenes, progress, 0f, UNLOAD_SCENES_END, UNLOAD_SCENES_END,
+                CLEANUP_END, cancellationToken);
 
-            var loadedScenes = new HashSet<string>(
-                StringComparer.OrdinalIgnoreCase
-            );
+            // Snapshot the scenes that must not be removed during cancellation cleanup.
+            HashSet<SceneHandle> existingSceneHandles = GetLoadedSceneHandles();
+
+            var loadedScenes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             for (int i = 0; i < SceneManager.sceneCount; i++) {
                 Scene scene = SceneManager.GetSceneAt(i);
 
-                if (scene.IsValid() && scene.isLoaded) {
+                if (scene.IsValid() && scene.isLoaded)
                     loadedScenes.Add(scene.name);
-                }
             }
 
-            var operationGroup =
-                new AsyncOperationGroup(group.Scenes.Count);
+            var operationGroup = new AsyncOperationGroup(group.Scenes.Count);
+            var requestedScenes = new List<string>(group.Scenes.Count);
 
-            var requestedScenes =
-                new List<string>(group.Scenes.Count);
+            try {
+                cancellationToken.ThrowIfCancellationRequested();
 
-#if UNITY_ADDRESSABLES_EXIST
-            handleGroup.handles.RemoveAll(
-                handle => !handle.IsValid()
-            );
-#endif
+                for (int i = 0; i < group.Scenes.Count; i++) {
+                    SceneData sceneData = group.Scenes[i];
 
-            for (int i = 0; i < group.Scenes.Count; i++) {
-                SceneData sceneData = group.Scenes[i];
+                    if (sceneData == null || !sceneData.HasValidReference)
+                        continue;
 
-                string sceneName = sceneData.Name;
+                    string sceneName = sceneData.Name;
 
-                if (!reloadDupScenes &&
-                    loadedScenes.Contains(sceneName)) {
-                    continue;
+                    if (!reloadDupScenes && loadedScenes.Contains(sceneName))
+                        continue;
+
+                    AsyncOperation operation = LoadSceneAdditively(sceneName);
+
+                    if (operation == null) {
+                        CustomLogger.LogError(true, $"SceneGroupManager: Failed to start loading scene '{sceneName}'.");
+                        continue;
+                    }
+
+                    operationGroup.Operations.Add(operation);
+                    requestedScenes.Add(sceneName);
                 }
 
-                if (sceneData.Reference.SceneState == SceneState.Regular) {
-                    AsyncOperation operation =
-                        SceneManager.LoadSceneAsync(
-                            sceneName,
-                            LoadSceneMode.Additive
-                        );
+                // Unity does not expose cancellation for an already-started AsyncOperation.
+                // Always allow the current batch to finish before cleaning up.
+                await WaitForOperationsAsync(operationGroup, progress, CLEANUP_END, LOAD_SCENES_END);
 
-                    if (operation != null) {
-                        operationGroup.Operations.Add(operation);
-                        requestedScenes.Add(sceneName);
+                for (int i = 0; i < requestedScenes.Count; i++) {
+                    string sceneName = requestedScenes[i];
+                    Scene scene = SceneManager.GetSceneByName(sceneName);
+
+                    if (scene.IsValid() && scene.isLoaded) {
+                        OnSceneLoaded.Invoke(sceneName);
+                    }
+                    else {
+                        CustomLogger.LogWarning(true,
+                            $"SceneGroupManager: Scene '{sceneName}' was not found after loading.");
                     }
                 }
 
-#if UNITY_ADDRESSABLES_EXIST
-                else if (sceneData.Reference.SceneState == SceneState.Addressable)
-                {
-                    var handle = Addressables.LoadSceneAsync(
-                        sceneData.Reference.GetPathOrAddress(),
-                        LoadSceneMode.Additive
-                    );
+                cancellationToken.ThrowIfCancellationRequested();
 
-                    handleGroup.handles.Add(handle);
-                    requestedScenes.Add(sceneName);
+                if (!TryResolveActiveScene(group, out Scene activeScene)) {
+                    CustomLogger.LogError(true,
+                        "SceneGroupManager: Could not resolve a valid active scene for this group.");
+                    return;
                 }
-#endif
-            }
 
-            // Wait for scene loading operations.
-            while (!operationGroup.IsDone
-#if UNITY_ADDRESSABLES_EXIST
-                   || !handleGroup.IsDone
-#endif
-                  ) {
-                float progressValue = operationGroup.Progress;
-
-#if UNITY_ADDRESSABLES_EXIST
-                bool hasRegularOperations =
-                    operationGroup.Operations.Count > 0;
-
-                bool hasAddressableOperations =
-                    handleGroup.handles.Count > 0;
-
-                if (hasRegularOperations && hasAddressableOperations)
-                {
-                    progressValue =
-                        (operationGroup.Progress +
-                         handleGroup.Progress) / 2f;
-                }
-                else if (hasAddressableOperations)
-                {
-                    progressValue = handleGroup.Progress;
-                }
-#endif
-
-                progress?.Report(progressValue);
-
-                await Task.Delay(100);
-            }
-
-            // Notify after loading completes.
-            foreach (string sceneName in requestedScenes) {
-                Scene scene =
-                    SceneManager.GetSceneByName(sceneName);
-
-                if (scene.IsValid() && scene.isLoaded) {
-                    OnSceneLoaded.Invoke(sceneName);
-                }
-                else {
-                    CustomLogger.LogWarning(
-                        true,
-                        $"SceneGroupManager: Scene '{sceneName}' was not found after loading."
-                    );
-                }
-            }
-
-            // Resolve the active scene.
-            if (TryResolveActiveScene(group, out Scene activeScene)) {
                 if (!SceneManager.SetActiveScene(activeScene)) {
-                    CustomLogger.LogError(
-                        true,
-                        $"SceneGroupManager: Failed to activate '{activeScene.name}'."
-                    );
+                    CustomLogger.LogError(true, $"SceneGroupManager: Failed to activate '{activeScene.name}'.");
+                    return;
                 }
-            }
-            else {
-                CustomLogger.LogError(
-                    true,
-                    "SceneGroupManager: Could not resolve a valid active scene for this group."
-                );
-            }
 
-            progress?.Report(1f);
+                progress?.Report(ACTIVE_SCENE_END);
+                progress?.Report(TRANSITION_END);
 
-            OnSceneGroupLoaded.Invoke();
+                OnSceneGroupLoaded.Invoke();
+            }
+            catch (OperationCanceledException) {
+                HashSet<string> requestedSceneNames
+                    = new HashSet<string>(requestedScenes, StringComparer.OrdinalIgnoreCase);
+
+                await WaitForOperationsAsync(operationGroup, null, 0f, 1f);
+                await UnloadNewScenesAsync(existingSceneHandles, requestedSceneNames, persistentScenes);
+
+                throw;
+            }
         }
 
         #endregion
@@ -203,105 +164,106 @@ namespace Blackbox.Runtime.SceneSystem {
         #region Load Single Scene
 
         public Task LoadSingleScene(string sceneName, IProgress<float> progress, bool reloadIfAlreadyLoaded = false) {
-            return LoadSingleScene(
-                sceneName,
-                progress,
-                SceneManager.GetActiveScene(),
-                reloadIfAlreadyLoaded
-            );
+            return LoadSingleScene(sceneName, progress, SceneManager.GetActiveScene(), reloadIfAlreadyLoaded,
+                CancellationToken.None);
         }
 
-        public Task LoadSingleScene(string sceneName, IProgress<float> progress, Scene persistentScene, bool reloadIfAlreadyLoaded = false) {
-            return LoadSingleScene(
-                sceneName,
-                progress,
-                new[] { persistentScene },
-                reloadIfAlreadyLoaded
-            );
+        public Task LoadSingleScene(string sceneName, IProgress<float> progress, bool reloadIfAlreadyLoaded,
+            CancellationToken cancellationToken) {
+            return LoadSingleScene(sceneName, progress, SceneManager.GetActiveScene(), reloadIfAlreadyLoaded,
+                cancellationToken);
         }
 
-        public async Task LoadSingleScene(string sceneName, IProgress<float> progress, Scene[] persistentScenes, bool reloadIfAlreadyLoaded = false) {
+        public Task LoadSingleScene(string sceneName, IProgress<float> progress, Scene persistentScene,
+            bool reloadIfAlreadyLoaded = false) {
+            return LoadSingleScene(sceneName, progress, new[] { persistentScene }, reloadIfAlreadyLoaded,
+                CancellationToken.None);
+        }
+
+        public Task LoadSingleScene(string sceneName, IProgress<float> progress, Scene persistentScene,
+            bool reloadIfAlreadyLoaded, CancellationToken cancellationToken) {
+            return LoadSingleScene(sceneName, progress, new[] { persistentScene }, reloadIfAlreadyLoaded,
+                cancellationToken);
+        }
+
+        public Task LoadSingleScene(string sceneName, IProgress<float> progress, Scene[] persistentScenes,
+            bool reloadIfAlreadyLoaded = false) {
+            return LoadSingleScene(sceneName, progress, persistentScenes, reloadIfAlreadyLoaded,
+                CancellationToken.None);
+        }
+
+        public async Task LoadSingleScene(string sceneName, IProgress<float> progress, Scene[] persistentScenes,
+            bool reloadIfAlreadyLoaded, CancellationToken cancellationToken) {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (string.IsNullOrWhiteSpace(sceneName)) {
-                CustomLogger.LogError(
-                    true,
-                    "SceneGroupManager: Cannot load an empty scene name."
-                );
-
+                CustomLogger.LogError(true, "SceneGroupManager: Cannot load an empty scene name.");
                 return;
             }
 
             if (!HasValidPersistentScene(persistentScenes)) {
-                CustomLogger.LogError(
-                    true,
-                    "SceneGroupManager: No valid persistent scene supplied."
-                );
-
+                CustomLogger.LogError(true, "SceneGroupManager: No valid persistent scene supplied.");
                 return;
             }
 
             progress?.Report(0f);
 
-            await UnloadScenes(persistentScenes);
+            await UnloadScenesInternal(persistentScenes, progress, 0f, UNLOAD_SCENES_END, UNLOAD_SCENES_END,
+                CLEANUP_END, cancellationToken);
 
-            bool alreadyLoaded = false;
-
-            for (int i = 0; i < SceneManager.sceneCount; i++) {
-                Scene scene = SceneManager.GetSceneAt(i);
-
-                if (scene.IsValid() &&
-                    scene.isLoaded &&
-                    string.Equals(
-                        scene.name,
-                        sceneName,
-                        StringComparison.OrdinalIgnoreCase)) {
-                    alreadyLoaded = true;
-                    break;
-                }
-            }
-
+            HashSet<SceneHandle> existingSceneHandles = GetLoadedSceneHandles();
             var operationGroup = new AsyncOperationGroup(1);
-
+            var requestedSceneNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             bool requestedLoad = false;
 
-            if (reloadIfAlreadyLoaded || !alreadyLoaded) {
-                AsyncOperation operation =
-                    SceneManager.LoadSceneAsync(
-                        sceneName,
-                        LoadSceneMode.Additive
-                    );
+            try {
+                cancellationToken.ThrowIfCancellationRequested();
 
-                if (operation != null) {
+                bool alreadyLoaded = IsSceneLoaded(sceneName);
+
+                if (reloadIfAlreadyLoaded || !alreadyLoaded) {
+                    AsyncOperation operation = LoadSceneAdditively(sceneName);
+
+                    if (operation == null) {
+                        CustomLogger.LogError(true, $"SceneGroupManager: Failed to start loading scene '{sceneName}'.");
+                        return;
+                    }
+
                     operationGroup.Operations.Add(operation);
+                    requestedSceneNames.Add(sceneName);
                     requestedLoad = true;
                 }
-            }
 
-            while (!operationGroup.IsDone) {
-                progress?.Report(operationGroup.Progress);
+                await WaitForOperationsAsync(operationGroup, progress, CLEANUP_END, LOAD_SCENES_END);
 
-                await Task.Delay(100);
-            }
-
-            Scene loadedScene =
-                SceneManager.GetSceneByName(sceneName);
-
-            if (loadedScene.IsValid() && loadedScene.isLoaded) {
-                SceneManager.SetActiveScene(loadedScene);
-
-                if (requestedLoad) {
+                if (requestedLoad)
                     OnSceneLoaded.Invoke(sceneName);
+
+                cancellationToken.ThrowIfCancellationRequested();
+
+                Scene loadedScene = SceneManager.GetSceneByName(sceneName);
+
+                if (!loadedScene.IsValid() || !loadedScene.isLoaded) {
+                    CustomLogger.LogError(true, $"SceneGroupManager: Failed to load '{sceneName}'.");
+                    return;
                 }
-            }
-            else {
-                CustomLogger.LogError(
-                    true,
-                    $"SceneGroupManager: Failed to load '{sceneName}'."
-                );
-            }
 
-            progress?.Report(1f);
+                if (!SceneManager.SetActiveScene(loadedScene)) {
+                    CustomLogger.LogError(true, $"SceneGroupManager: Failed to activate '{sceneName}'.");
+                    return;
+                }
 
-            OnSceneGroupLoaded.Invoke();
+                progress?.Report(ACTIVE_SCENE_END);
+                progress?.Report(TRANSITION_END);
+
+                OnSceneGroupLoaded.Invoke();
+            }
+            catch (OperationCanceledException) {
+                await WaitForOperationsAsync(operationGroup, null, 0f, 1f);
+                await UnloadNewScenesAsync(existingSceneHandles, requestedSceneNames, persistentScenes);
+
+                throw;
+            }
         }
 
         #endregion
@@ -316,21 +278,37 @@ namespace Blackbox.Runtime.SceneSystem {
             return UnloadScenes(new[] { persistentScene });
         }
 
-        /// <summary>
-        /// Unloads every loaded scene except the protected scenes.
-        /// </summary>
-        public async Task UnloadScenes(Scene[] persistentScenes) {
-            if (!HasValidPersistentScene(persistentScenes)) {
-                CustomLogger.LogError(
-                    true,
-                    "SceneGroupManager: No valid persistent scene available. Aborting unload."
-                );
+        public Task UnloadScenes(Scene[] persistentScenes) {
+            return UnloadScenes(persistentScenes, null, CancellationToken.None);
+        }
 
+        public Task UnloadScenes(Scene[] persistentScenes, IProgress<float> progress) {
+            return UnloadScenes(persistentScenes, progress, CancellationToken.None);
+        }
+
+        public Task UnloadScenes(Scene[] persistentScenes, CancellationToken cancellationToken) {
+            return UnloadScenes(persistentScenes, null, cancellationToken);
+        }
+
+        public async Task UnloadScenes(Scene[] persistentScenes, IProgress<float> progress,
+            CancellationToken cancellationToken) {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!HasValidPersistentScene(persistentScenes)) {
+                CustomLogger.LogError(true, "SceneGroupManager: No valid persistent scene available. Aborting unload.");
                 return;
             }
 
+            progress?.Report(0f);
+
+            await UnloadScenesInternal(persistentScenes, progress, 0f, 0.9f, 0.9f, 1f, cancellationToken);
+        }
+
+        private async Task UnloadScenesInternal(Scene[] persistentScenes, IProgress<float> progress, float unloadStart,
+            float unloadEnd, float cleanupStart, float cleanupEnd, CancellationToken cancellationToken) {
+            cancellationToken.ThrowIfCancellationRequested();
+
             var scenesToUnload = new List<Scene>();
-            var namesToUnload = new List<string>();
 
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--) {
                 Scene scene = SceneManager.GetSceneAt(i);
@@ -342,46 +320,165 @@ namespace Blackbox.Runtime.SceneSystem {
                     continue;
 
                 scenesToUnload.Add(scene);
-                namesToUnload.Add(scene.name);
             }
 
-            var operationGroup =
-                new AsyncOperationGroup(scenesToUnload.Count);
-
-            var requestedUnloads =
-                new List<string>(scenesToUnload.Count);
+            var operationGroup = new AsyncOperationGroup(scenesToUnload.Count);
+            var requestedUnloads = new List<string>(scenesToUnload.Count);
 
             for (int i = 0; i < scenesToUnload.Count; i++) {
-                AsyncOperation operation =
-                    SceneManager.UnloadSceneAsync(scenesToUnload[i]);
+                Scene scene = scenesToUnload[i];
+                AsyncOperation operation = SceneManager.UnloadSceneAsync(scene);
 
                 if (operation != null) {
                     operationGroup.Operations.Add(operation);
-                    requestedUnloads.Add(namesToUnload[i]);
+                    requestedUnloads.Add(scene.name);
+                }
+                else {
+                    CustomLogger.LogWarning(true,
+                        $"SceneGroupManager: Could not start unloading scene '{scene.name}'.");
                 }
             }
 
-#if UNITY_ADDRESSABLES_EXIST
-            foreach (var handle in handleGroup.handles)
-            {
-                if (handle.IsValid())
-                {
-                    Addressables.UnloadSceneAsync(handle);
+            // An unload operation that has started must be allowed to finish.
+            await WaitForOperationsAsync(operationGroup, progress, unloadStart, unloadEnd);
+
+            for (int i = 0; i < requestedUnloads.Count; i++)
+                OnSceneUnloaded.Invoke(requestedUnloads[i]);
+
+            AsyncOperation cleanupOperation = Resources.UnloadUnusedAssets();
+
+            await WaitForOperationAsync(cleanupOperation, progress, cleanupStart, cleanupEnd);
+
+            // Cancellation is observed after the destructive phase is complete.
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        #endregion
+
+        #region Scene Loading Helpers
+
+        /// <summary>
+        /// Single entry point for additive scene loading.
+        /// Content Directory scene loading can be integrated here later.
+        /// </summary>
+        private static AsyncOperation LoadSceneAdditively(string sceneName) {
+            return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+        }
+
+        private static bool IsSceneLoaded(string sceneName) {
+            for (int i = 0; i < SceneManager.sceneCount; i++) {
+                Scene scene = SceneManager.GetSceneAt(i);
+
+                if (scene.IsValid() && scene.isLoaded &&
+                    string.Equals(scene.name, sceneName, StringComparison.OrdinalIgnoreCase)) {
+                    return true;
                 }
             }
 
-            handleGroup.handles.Clear();
-#endif
+            return false;
+        }
+
+        private static HashSet<SceneHandle> GetLoadedSceneHandles() {
+            var handles = new HashSet<SceneHandle>();
+
+            for (int i = 0; i < SceneManager.sceneCount; i++) {
+                Scene scene = SceneManager.GetSceneAt(i);
+
+                if (scene.IsValid() && scene.isLoaded)
+                    handles.Add(scene.handle);
+            }
+
+            return handles;
+        }
+
+        #endregion
+
+        #region Async Operation Helpers
+
+        private static async Task WaitForOperationsAsync(AsyncOperationGroup operationGroup, IProgress<float> progress,
+            float progressStart, float progressEnd) {
+            progress?.Report(progressStart);
 
             while (!operationGroup.IsDone) {
-                await Task.Delay(100);
+                float currentProgress = Mathf.Lerp(progressStart, progressEnd, operationGroup.Progress);
+                progress?.Report(currentProgress);
+
+                await Task.Yield();
             }
 
-            foreach (string sceneName in requestedUnloads) {
-                OnSceneUnloaded.Invoke(sceneName);
+            progress?.Report(progressEnd);
+        }
+
+        private static async Task WaitForOperationAsync(AsyncOperation operation, IProgress<float> progress,
+            float progressStart, float progressEnd) {
+            progress?.Report(progressStart);
+
+            if (operation == null) {
+                progress?.Report(progressEnd);
+                return;
             }
 
-            await Resources.UnloadUnusedAssets();
+            while (!operation.isDone) {
+                float currentProgress = Mathf.Lerp(progressStart, progressEnd, Mathf.Clamp01(operation.progress));
+                progress?.Report(currentProgress);
+
+                await Task.Yield();
+            }
+
+            progress?.Report(progressEnd);
+        }
+
+        #endregion
+
+        #region Cancellation Cleanup
+
+        private async Task UnloadNewScenesAsync(HashSet<SceneHandle> existingSceneHandles,
+            HashSet<string> requestedSceneNames, Scene[] persistentScenes) {
+            try {
+                var scenesToUnload = new List<Scene>();
+
+                for (int i = SceneManager.sceneCount - 1; i >= 0; i--) {
+                    Scene scene = SceneManager.GetSceneAt(i);
+
+                    if (!scene.IsValid() || !scene.isLoaded)
+                        continue;
+
+                    if (existingSceneHandles.Contains(scene.handle))
+                        continue;
+
+                    if (!requestedSceneNames.Contains(scene.name))
+                        continue;
+
+                    if (IsProtectedScene(scene, persistentScenes))
+                        continue;
+
+                    scenesToUnload.Add(scene);
+                }
+
+                var operationGroup = new AsyncOperationGroup(scenesToUnload.Count);
+                var requestedUnloads = new List<string>(scenesToUnload.Count);
+
+                for (int i = 0; i < scenesToUnload.Count; i++) {
+                    Scene scene = scenesToUnload[i];
+                    AsyncOperation operation = SceneManager.UnloadSceneAsync(scene);
+
+                    if (operation != null) {
+                        operationGroup.Operations.Add(operation);
+                        requestedUnloads.Add(scene.name);
+                    }
+                }
+
+                await WaitForOperationsAsync(operationGroup, null, 0f, 1f);
+
+                for (int i = 0; i < requestedUnloads.Count; i++)
+                    OnSceneUnloaded.Invoke(requestedUnloads[i]);
+
+                await WaitForOperationAsync(Resources.UnloadUnusedAssets(), null, 0f, 1f);
+            }
+            catch (Exception exception) {
+                CustomLogger.LogError(true,
+                    $"SceneGroupManager: Failed to clean up scenes after cancellation. {exception.Message}");
+            }
         }
 
         #endregion
@@ -390,32 +487,17 @@ namespace Blackbox.Runtime.SceneSystem {
 
         private static bool ValidateGroup(SceneGroup group) {
             if (group == null) {
-                CustomLogger.LogError(
-                    true,
-                    "SceneGroupManager: Scene group is null."
-                );
-
+                CustomLogger.LogError(true, "SceneGroupManager: Scene group is null.");
                 return false;
             }
 
-            bool valid = group.Validate(
-                out List<string> errors,
-                out List<string> warnings
-            );
+            bool valid = group.Validate(out List<string> errors, out List<string> warnings);
 
-            foreach (string error in errors) {
-                CustomLogger.LogError(
-                    true,
-                    $"SceneGroup '{group.groupName}': {error}"
-                );
-            }
+            foreach (string error in errors)
+                CustomLogger.LogError(true, $"SceneGroup '{group.groupName}': {error}");
 
-            foreach (string warning in warnings) {
-                CustomLogger.LogWarning(
-                    true,
-                    $"SceneGroup '{group.groupName}': {warning}"
-                );
-            }
+            foreach (string warning in warnings)
+                CustomLogger.LogWarning(true, $"SceneGroup '{group.groupName}': {warning}");
 
             return valid;
         }
@@ -424,36 +506,24 @@ namespace Blackbox.Runtime.SceneSystem {
 
         #region Active Scene Resolution
 
-        /// <summary>
-        /// Uses the explicitly designated ActiveScene.
-        /// If none is designated, selects the first valid
-        /// scene in the configured group order.
-        /// </summary>
         private static bool TryResolveActiveScene(SceneGroup group, out Scene activeScene) {
             activeScene = default;
 
-            string activeSceneName =
-                group.FindSceneNameByType(SceneType.ActiveScene);
+            string activeSceneName = group.FindSceneNameByType(SceneType.ActiveScene);
 
             if (!string.IsNullOrWhiteSpace(activeSceneName)) {
-                activeScene =
-                    SceneManager.GetSceneByName(activeSceneName);
-
-                return activeScene.IsValid() &&
-                       activeScene.isLoaded;
+                activeScene = SceneManager.GetSceneByName(activeSceneName);
+                return activeScene.IsValid() && activeScene.isLoaded;
             }
 
             // Deterministic fallback: first valid configured scene.
             for (int i = 0; i < group.Scenes.Count; i++) {
                 SceneData data = group.Scenes[i];
 
-                if (data == null ||
-                    string.IsNullOrWhiteSpace(data.Name)) {
+                if (data == null || string.IsNullOrWhiteSpace(data.Name))
                     continue;
-                }
 
-                Scene candidate =
-                    SceneManager.GetSceneByName(data.Name);
+                Scene candidate = SceneManager.GetSceneByName(data.Name);
 
                 if (candidate.IsValid() && candidate.isLoaded) {
                     activeScene = candidate;
@@ -473,27 +543,22 @@ namespace Blackbox.Runtime.SceneSystem {
                 return false;
 
             for (int i = 0; i < scenes.Length; i++) {
-                if (scenes[i].IsValid() && scenes[i].isLoaded) {
+                if (scenes[i].IsValid() && scenes[i].isLoaded)
                     return true;
-                }
             }
 
             return false;
         }
 
-        private static bool IsProtectedScene(
-            Scene scene,
-            Scene[] persistentScenes) {
+        private static bool IsProtectedScene(Scene scene, Scene[] persistentScenes) {
             if (persistentScenes == null)
                 return false;
 
             for (int i = 0; i < persistentScenes.Length; i++) {
                 Scene persistentScene = persistentScenes[i];
 
-                if (!persistentScene.IsValid() ||
-                    !persistentScene.isLoaded) {
+                if (!persistentScene.IsValid() || !persistentScene.isLoaded)
                     continue;
-                }
 
                 if (scene == persistentScene)
                     return true;
@@ -512,23 +577,31 @@ namespace Blackbox.Runtime.SceneSystem {
 
         public float Progress {
             get {
-                if (Operations.Count == 0)
+                if (Operations == null || Operations.Count == 0)
                     return 1f;
 
                 float total = 0f;
+                int count = 0;
 
                 for (int i = 0; i < Operations.Count; i++) {
-                    if (Operations[i] != null) {
-                        total += Operations[i].progress;
-                    }
+                    AsyncOperation operation = Operations[i];
+
+                    if (operation == null)
+                        continue;
+
+                    total += operation.isDone ? 1f : Mathf.Clamp01(operation.progress);
+                    count++;
                 }
 
-                return total / Operations.Count;
+                return count == 0 ? 1f : total / count;
             }
         }
 
         public bool IsDone {
             get {
+                if (Operations == null)
+                    return true;
+
                 for (int i = 0; i < Operations.Count; i++) {
                     AsyncOperation operation = Operations[i];
 
@@ -541,8 +614,7 @@ namespace Blackbox.Runtime.SceneSystem {
         }
 
         public AsyncOperationGroup(int initialCapacity) {
-            Operations =
-                new List<AsyncOperation>(initialCapacity);
+            Operations = new List<AsyncOperation>(initialCapacity);
         }
     }
 

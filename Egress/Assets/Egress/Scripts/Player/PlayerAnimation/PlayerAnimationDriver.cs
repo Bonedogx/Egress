@@ -1,9 +1,5 @@
-
 using Blackbox.Core.Logger;
-using Blackbox.Runtime.Services.EventBus;
 using Blackbox.Runtime.StateMachines.HSM.Core;
-using Egress.Scripts.Combat.Events;
-using Egress.Scripts.Combat.Targeting;
 using Egress.Scripts.Player.Controller;
 using Egress.Scripts.Player.States;
 using UnityEngine;
@@ -87,13 +83,11 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         private PlayerCtx _ctx;
 
         private State _lastState;
-
-        private EventBinding<CombatAttackAcceptedEvent> _attackAcceptedBinding;
+        
 
         private bool _hasMoveSpeedParameter;
 
         private bool _isAttackPlaying;
-        private ICombatTarget _activeAttackTarget;
         private int _activeAttackHash;
 
         private bool _isJumpStartPlaying;
@@ -161,8 +155,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                     "Animator is missing the MoveSpeed float parameter."
                 );
             }
-
-            BindCombatEvents();
+            
         }
 
         private void Update() {
@@ -177,119 +170,11 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         }
 
         private void OnDestroy() {
-            UnbindCombatEvents();
         }
 
         #endregion
 
         #region Combat Events
-
-        private void BindCombatEvents() {
-            if (_attackAcceptedBinding != null)
-                return;
-
-            _attackAcceptedBinding =
-                new EventBinding<CombatAttackAcceptedEvent>(
-                    HandleAttackAccepted
-                );
-
-            EventBus<CombatAttackAcceptedEvent>.AddBinding(
-                _attackAcceptedBinding
-            );
-
-            CustomLogger.Log(
-                showLogs,
-                "Subscribed to CombatAttackAcceptedEvent."
-            );
-        }
-
-        private void UnbindCombatEvents() {
-            if (_attackAcceptedBinding == null)
-                return;
-
-            EventBus<CombatAttackAcceptedEvent>.RemoveBinding(
-                _attackAcceptedBinding
-            );
-
-            _attackAcceptedBinding = null;
-        }
-
-        private void HandleAttackAccepted(
-            CombatAttackAcceptedEvent combatEvent
-        ) {
-            if (_playerController == null ||
-                combatEvent.Attacker != _playerController.transform)
-                return;
-
-            if (_isAttackPlaying ||
-                _playerController.CurrentState is DeadState)
-                return;
-
-            _activeAttackTarget = combatEvent.Target;
-
-            _activeAttackHash =
-                SelectAttackAnimation(_activeAttackTarget);
-
-            StopMovementSequences();
-
-            _isAttackPlaying = true;
-
-            if (!PlayState(_activeAttackHash)) {
-                FinishAttack(false);
-                return;
-            }
-
-            CustomLogger.Log(
-                showLogs,
-                $"Playing combat animation: {GetAttackAnimationName(_activeAttackHash)}."
-            );
-        }
-
-        private int SelectAttackAnimation(ICombatTarget target) {
-            // A free attack defaults to a close-range punch.
-            if (target == null || target.TargetTransform == null) {
-                return PunchJabHash;
-            }
-
-            float distance = Vector3.Distance(
-                transform.position,
-                target.TargetTransform.position
-            );
-
-            if (distance <= closeAttackRange) {
-                int[] closeAttacks = {
-                    PunchJabHash,
-                    PunchHookHash,
-                    PunchCrossHash
-                };
-
-                int selectedAttack =
-                    closeAttacks[Random.Range(0, closeAttacks.Length)];
-
-                CustomLogger.Log(
-                    showLogs,
-                    $"Close-range attack selected. Distance: {distance:F2}m."
-                );
-
-                return selectedAttack;
-            }
-
-            int[] distantAttacks = {
-                FlyingKneePunchHash,
-                DropKickHash,
-                InvertedDoubleKickToUpHash
-            };
-
-            int selectedDistantAttack =
-                distantAttacks[Random.Range(0, distantAttacks.Length)];
-
-            CustomLogger.Log(
-                showLogs,
-                $"Distant attack selected. Distance: {distance:F2}m."
-            );
-
-            return selectedDistantAttack;
-        }
 
         private string GetAttackAnimationName(int hash) {
             if (hash == PunchJabHash)
@@ -651,50 +536,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         #endregion
 
         #region Attack
-
-        private void UpdateAttack() {
-            if (!_isAttackPlaying || !IsCurrentState(_activeAttackHash))
-                return;
-
-            AnimatorStateInfo stateInfo =
-                _animator.GetCurrentAnimatorStateInfo(0);
-
-            if (stateInfo.normalizedTime < 1f)
-                return;
-
-            FinishAttack(true);
-        }
-
-        private void FinishAttack(bool restoreMovement) {
-            if (!_isAttackPlaying)
-                return;
-
-            _isAttackPlaying = false;
-
-            ICombatTarget completedTarget = _activeAttackTarget;
-
-            _activeAttackTarget = null;
-            _activeAttackHash = 0;
-
-            EventBus<CombatAttackCompletedEvent>.Raise(
-                new CombatAttackCompletedEvent(
-                    _playerController.transform,
-                    completedTarget
-                )
-            );
-
-            CustomLogger.Log(
-                showLogs,
-                "Combat animation completed."
-            );
-
-            if (restoreMovement &&
-                _playerController.CurrentState != null) {
-                PlayAnimationForState(
-                    _playerController.CurrentState
-                );
-            }
-        }
+        
+        
 
         #endregion
 
@@ -705,7 +548,6 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             UpdateLanding();
             UpdateSlideSequence();
             UpdateRunToStop();
-            UpdateAttack();
         }
 
         private void StopMovementSequences() {
@@ -718,8 +560,6 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         private void StopAllAnimationSequences() {
             StopMovementSequences();
-
-            FinishAttack(false);
         }
 
         #endregion

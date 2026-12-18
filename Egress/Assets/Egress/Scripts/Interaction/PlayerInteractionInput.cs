@@ -1,6 +1,4 @@
 using Blackbox.Runtime.Services.EventBus;
-using Egress.Scripts.Combat.Events;
-using Egress.Scripts.Combat.Targeting;
 using Egress.Scripts.Interaction.Core;
 using Egress.Scripts.Player.Controller;
 using UnityEngine;
@@ -18,7 +16,6 @@ namespace Egress.Scripts.Interaction.Input {
         #region Private Fields
         private PlayerController _playerController;
         private Interactor _interactor;
-        private CombatTargeter _combatTargeter;
 
         private bool _holdInteractionStarted;
         #endregion
@@ -27,7 +24,6 @@ namespace Egress.Scripts.Interaction.Input {
         private void Awake() {
             _playerController = GetComponent<PlayerController>();
             _interactor = GetComponent<Interactor>();
-            _combatTargeter = GetComponent<CombatTargeter>();
         }
 
         private void OnEnable() {
@@ -103,45 +99,6 @@ namespace Egress.Scripts.Interaction.Input {
 
                 return;
             }
-
-            // No valid interactable: request a combat attack.
-            RequestAttack();
-        }
-
-        private void RequestAttack() {
-            ICombatTarget target = _combatTargeter != null
-                ? _combatTargeter.CurrentTarget
-                : null;
-
-            if (!IsValidAttackTarget(target))
-                target = null;
-
-            EventBus<CombatAttackRequestedEvent>.Raise(
-                new CombatAttackRequestedEvent(
-                    transform,
-                    target
-                )
-            );
-
-            if (!showDebug)
-                return;
-
-            Debug.Log(
-                target != null
-                    ? $"PlayerActionRouter: Attack requested against " +
-                      $"{target.TargetTransform.name}."
-                    : "PlayerActionRouter: Free attack requested.",
-                this
-            );
-        }
-
-        private bool IsValidAttackTarget(ICombatTarget target) {
-            if (!CombatTargetRegistry.IsValid(target))
-                return false;
-
-            return target.IsTargetable &&
-                   target.TargetTransform != null &&
-                   target.CanBeTargetedBy(transform);
         }
         #endregion
     }

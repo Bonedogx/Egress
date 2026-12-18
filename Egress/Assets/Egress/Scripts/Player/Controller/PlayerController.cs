@@ -124,7 +124,6 @@ namespace Egress.Scripts.Player.Controller {
             
             _machine.Tick(dt);
             
-            _ctx.Motor.TickCombatApproach(dt);
             _ctx.Motor.ResizeCapsule(dt);
             
             UpdateDebugState();

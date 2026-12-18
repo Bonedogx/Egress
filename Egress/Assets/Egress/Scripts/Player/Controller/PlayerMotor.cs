@@ -1,7 +1,6 @@
 using Blackbox.Core.Extensions;
 using Blackbox.Core.Timers;
 using Blackbox.Runtime.Movement.ControllerUtils;
-using Egress.Scripts.Combat.Targeting;
 using UnityEngine;
 
 namespace Egress.Scripts.Player.Controller {
@@ -12,8 +11,6 @@ namespace Egress.Scripts.Player.Controller {
 
         private PlayerControllerData _data => _ctx.Data;
         private Rigidbody _rb => _ctx.Rigidbody;
-
-        private CombatTargetData _combatTargetData;
 
         private bool _combatApproachActive;
         private float _combatApproachElapsed;
@@ -259,24 +256,6 @@ namespace Egress.Scripts.Player.Controller {
             _rb.linearVelocity = vel;
         }
 
-        // /// <summary>
-        // /// One-shot when the dive starts. Always goes where the body faces (the camera yaw), keeping more speed if
-        // /// already faster. From the ground it kicks you up into a short arc (dolphin dive); from the air it drives
-        // /// you down and forward.
-        // /// </summary>
-        // public void StartDive() {
-        //     bool fromGround = _ctx.IsGrounded;
-        //
-        //     float speed = Mathf.Min(Mathf.Max(_ctx.HorizontalSpeed, _data.diveSpeed), _data.maxMomentumSpeed);
-        //     float vertical = fromGround ? _data.diveUpSpeed : -_data.diveDownSpeed;
-        //     _rb.linearVelocity = _rb.transform.forward * speed + Vector3.up * vertical;
-        //
-        //     if (fromGround) {
-        //         _ctx.IsGrounded = false;
-        //         _ctx.GroundLockTimer.Start(); // same trick as Jump: don't re-ground on the launch step
-        //     }
-        // }
-
         #endregion
 
         #region Scripted Movement
@@ -314,122 +293,8 @@ namespace Egress.Scripts.Player.Controller {
         #endregion
 
         #region Combat
-
-        /// <summary>
-        /// Begins a short Rigidbody-driven movement toward a combat target.
-        /// </summary>
-        public bool BeginCombatApproach(
-            CombatTargetData targetData,
-            float stopDistance,
-            float approachSpeed,
-            float acceleration,
-            float turnSpeed,
-            float duration
-        ) {
-            if (!_ctx.IsGrounded || targetData.TargetTransform == null)
-                return false;
-
-            Vector3 toTarget =
-                targetData.TargetPosition - _rb.position;
-
-            toTarget.y = 0f;
-
-            // No need for an approach lunge when already close enough.
-            if (toTarget.magnitude <= stopDistance + 0.5f)
-                return false;
-
-            _combatTargetData = targetData;
-
-            _combatStopDistance = Mathf.Max(0f, stopDistance);
-            _combatApproachSpeed = Mathf.Max(0f, approachSpeed);
-            _combatApproachAcceleration = Mathf.Max(0.01f, acceleration);
-            _combatTurnSpeed = Mathf.Max(0f, turnSpeed);
-            _combatApproachDuration = Mathf.Max(0.05f, duration);
-
-            _combatApproachElapsed = 0f;
-            _combatApproachActive = true;
-
-            return true;
-        }
-
-        /// <summary>
-        /// Updates combat approach movement once per physics step.
-        /// </summary>
-        public void TickCombatApproach(float dt) {
-            if (!_combatApproachActive)
-                return;
-
-            // Let normal airborne movement take over if the player jumps
-            // or leaves the ground during the approach.
-            if (!_ctx.IsGrounded) {
-                _combatApproachActive = false;
-                _combatTargetData = default;
-                return;
-            }
-
-            _combatApproachElapsed += dt;
-
-            Transform target = _combatTargetData.TargetTransform;
-            bool hasTarget = target != null;
-
-            Vector3 desiredVelocity = Vector3.zero;
-            bool shouldStop = !hasTarget || _combatApproachElapsed >= _combatApproachDuration;
-
-            if (hasTarget) {
-                Vector3 toTarget = target.position - _rb.position;
-                toTarget.y = 0f;
-
-                float distance = toTarget.magnitude;
-
-                Vector3 direction = distance > 0.001f ? toTarget / distance : Vector3.zero;
-
-                // Face the target's aim point, not just its root.
-                Vector3 facingDirection = _combatTargetData.AimPosition - _rb.position;
-
-                facingDirection.y = 0f;
-
-                if (facingDirection.sqrMagnitude > 0.0001f) {
-                    Quaternion targetRotation = Quaternion.LookRotation(facingDirection, Vector3.up);
-
-                    _rb.MoveRotation(Quaternion.RotateTowards
-                        (_rb.rotation, targetRotation, _combatTurnSpeed * dt));
-                }
-
-                float remainingDistance = distance - _combatStopDistance;
-
-                if (remainingDistance <= 0.05f) 
-                    shouldStop = true;
-
-                if (!shouldStop && direction.sqrMagnitude > 0.0001f) {
-                    // Reduce desired speed as we approach the stopping distance.
-                    // This gives the motor room to decelerate rather than overshoot.
-                    float brakingSpeed = Mathf.Sqrt(2f * _combatApproachAcceleration * remainingDistance);
-
-                    float desiredSpeed = Mathf.Min(_combatApproachSpeed, brakingSpeed);
-
-                    Vector3 groundDirection 
-                        = Vector3.ProjectOnPlane(direction, _ctx.GroundNormal).normalized;
-
-                    desiredVelocity = groundDirection * desiredSpeed;
-                }
-            }
-
-            Vector3 velocity = _rb.linearVelocity;
-
-            Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
-
-            horizontalVelocity 
-                = Vector3.MoveTowards(horizontalVelocity, desiredVelocity, 
-                    _combatApproachAcceleration * dt);
-
-            _rb.linearVelocity = new Vector3(horizontalVelocity.x, velocity.y, horizontalVelocity.z);
-
-            // Keep the approach active while we brake to a stop.
-            if (shouldStop && horizontalVelocity.sqrMagnitude <= 0.01f) {
-                _combatApproachActive = false;
-                _combatTargetData = default;
-            }
-        }
+        
+        
 
         #endregion
 
