@@ -1,4 +1,6 @@
-using Blackbox.Runtime.Services.EventBus;
+
+using Blackbox.Core.Logger;
+using Egress.Scripts.Combat;
 using Egress.Scripts.Interaction.Core;
 using Egress.Scripts.Player.Controller;
 using UnityEngine;
@@ -7,23 +9,31 @@ namespace Egress.Scripts.Interaction.Input {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PlayerController))]
     [RequireComponent(typeof(Interactor))]
+    [RequireComponent(typeof(PlayerCombatController))]
     public class PlayerInteractionInput : MonoBehaviour {
         #region Inspector Fields
+
         [Header("Debug")]
         [SerializeField] private bool showDebug = true;
+
         #endregion
 
         #region Private Fields
+
         private PlayerController _playerController;
         private Interactor _interactor;
+        private PlayerCombatController _combatController;
 
         private bool _holdInteractionStarted;
+
         #endregion
 
         #region Unity Lifecycle
+
         private void Awake() {
             _playerController = GetComponent<PlayerController>();
             _interactor = GetComponent<Interactor>();
+            _combatController = GetComponent<PlayerCombatController>();
         }
 
         private void OnEnable() {
@@ -47,9 +57,11 @@ namespace Egress.Scripts.Interaction.Input {
 
             _holdInteractionStarted = false;
         }
+
         #endregion
 
         #region Input Routing
+
         private void HandleInteractRequested() {
             RoutePrimaryAction();
         }
@@ -60,12 +72,12 @@ namespace Egress.Scripts.Interaction.Input {
 
             _holdInteractionStarted = result.Succeeded;
 
-            if (showDebug && !_holdInteractionStarted) {
-                Debug.Log(
-                    "PlayerActionRouter: No hold interaction available.",
-                    this
-                );
-            }
+            CustomLogger.Log(
+                showDebug,
+                result.Succeeded
+                    ? "Hold interaction started."
+                    : "No hold interaction available."
+            );
         }
 
         private void HandleDragReleased() {
@@ -79,27 +91,32 @@ namespace Egress.Scripts.Interaction.Input {
             // falls back to the normal action.
             RoutePrimaryAction();
         }
+
         #endregion
 
         #region Action Routing
+
         private void RoutePrimaryAction() {
             _interactor.RefreshTarget();
 
-            // Interaction takes priority over combat.
+            // Interaction always has priority.
             if (_interactor.HasTarget) {
-                InteractionResult result = _interactor.TryInteract();
+                InteractionResult result =
+                    _interactor.TryInteract();
 
-                if (showDebug) {
-                    Debug.Log(
-                        $"PlayerActionRouter: Interaction attempted. " +
-                        $"Success: {result.Succeeded}",
-                        this
-                    );
-                }
+                CustomLogger.Log(
+                    showDebug,
+                    $"Interaction attempted. Success: {result.Succeeded}."
+                );
 
                 return;
             }
+
+            // No interactable: attack the current combat target
+            // or perform a free attack.
+            _combatController.Attack();
         }
+
         #endregion
     }
 }

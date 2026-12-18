@@ -5,54 +5,84 @@ using UnityEngine;
 
 namespace Egress.Scripts.Player.Controller {
     public class PlayerMotor {
-        private readonly PlayerCtx _ctx;
+        #region References
 
-        public PlayerMotor(PlayerCtx ctx) => _ctx = ctx;
+        private readonly PlayerCtx _ctx;
 
         private PlayerControllerData _data => _ctx.Data;
         private Rigidbody _rb => _ctx.Rigidbody;
 
-        private bool _combatApproachActive;
-        private float _combatApproachElapsed;
-        private float _combatApproachDuration;
+        #endregion
+
+        #region Combat Movement Fields
+
+        private bool _combatMovementActive;
+
+        private Transform _combatTarget;
+        private Transform _combatTargetPoint;
 
         private float _combatStopDistance;
         private float _combatApproachSpeed;
         private float _combatApproachAcceleration;
         private float _combatTurnSpeed;
 
-        public bool IsCombatApproaching => _combatApproachActive;
+        #endregion
+
+        #region Constructor
+
+        public PlayerMotor(PlayerCtx ctx) {
+            _ctx = ctx;
+        }
+
+        #endregion
+
+        #region Properties
+
+        public bool IsCombatMovementActive => _combatMovementActive;
+
+        #endregion
 
         #region Always On
 
-        /// <summary> Body yaw follows the camera. </summary>
-        public void FaceCamera() => _rb.MoveRotation(Quaternion.Euler(0f, _ctx.Orientation.eulerAngles.y, 0f));
+        /// <summary>
+        /// Rotates the body to face the camera.
+        /// </summary>
+        public void FaceCamera() {
+            _rb.MoveRotation(
+                Quaternion.Euler(0f, _ctx.Orientation.eulerAngles.y, 0f)
+            );
+        }
 
         /// <summary>
-        /// Snaps the capsule to the current target height at once. Call once at startup so height AND center are
-        /// correct from frame one (pivot at feet), whatever the prefab was saved with.
+        /// Snaps the capsule to its initial height.
+        /// Call once during controller initialization.
         /// </summary>
         public void SnapCapsule() {
-            float height = Mathf.Max(_ctx.TargetHeight, 1f * _ctx.CapCollider.radius);
+            float height = Mathf.Max(_ctx.TargetHeight, 2f * _ctx.CapCollider.radius);
+
             ApplyCollider(height);
             ApplyFollowers(height);
         }
 
         /// <summary>
-        /// Eases the capsule toward ctx.TargetHeight (the states pick it) and moves the camera target / visual with it.
-        /// Height and center are always written together, so the capsule bottom stays exactly on the pivot (feet).
-        /// Runs every step, after the state machine ticks.
+        /// Eases the capsule toward the height selected by the active state.
+        /// The capsule bottom remains aligned with the player pivot.
         /// </summary>
         public void ResizeCapsule(float dt) {
             CapsuleCollider col = _ctx.CapCollider;
-            float target = Mathf.Max(_ctx.TargetHeight, 2f * col.radius); // can't be shorter than its two end caps
 
-            // Never grow into a ceiling, whatever a state asked for.
-            if (target > col.height && !_ctx.HasHeadClearance) target = col.height;
+            float target = Mathf.Max(_ctx.TargetHeight, 2f * col.radius);
 
-            float h = Mathf.MoveTowards(col.height, target, _data.capsuleResizeSpeed * dt);
-            if (!Mathf.Approximately(h, col.height)) ApplyCollider(h); // only touch the collider when it changes
-            ApplyFollowers(h);
+            // Never grow into a ceiling.
+            if (target > col.height && !_ctx.HasHeadClearance)
+                target = col.height;
+
+            float height = Mathf.MoveTowards(col.height, target, _data.capsuleResizeSpeed * dt);
+
+            if (!Mathf.Approximately(height, col.height))
+                ApplyCollider(height);
+
+            ApplyFollowers(height);
         }
 
         private void ApplyCollider(float newHeight) {
@@ -67,118 +97,221 @@ namespace Egress.Scripts.Player.Controller {
             );
 
             if (newHeight > oldHeight) {
-                // Growing: move the center up BEFORE increasing height.
+                // Growing: move the center up before increasing height.
                 col.center = newCenter;
                 col.height = newHeight;
             }
             else {
-                // Shrinking: reduce height BEFORE moving the center down.
+                // Shrinking: reduce height before moving the center down.
                 col.height = newHeight;
                 col.center = newCenter;
             }
         }
 
-        private void ApplyFollowers(float h) {
+        private void ApplyFollowers(float height) {
             if (_ctx.CameraTarget != null) {
-                Vector3 p = _ctx.CameraTarget.localPosition;
-                p.y = Mathf.Max(h - _data.eyeOffsetFromTop, 0.1f);
-                _ctx.CameraTarget.localPosition = p;
+                Vector3 position = _ctx.CameraTarget.localPosition;
+
+                position.y = Mathf.Max(
+                    height - _data.eyeOffsetFromTop,
+                    0.1f
+                );
+
+                _ctx.CameraTarget.localPosition = position;
             }
 
             if (_ctx.CapsuleVisual != null) {
-                // Default Unity capsule mesh: 2 m tall, pivot in the middle, so scale.y = height / 2.
-                Vector3 s = _ctx.CapsuleVisual.localScale;
-                Vector3 p = _ctx.CapsuleVisual.localPosition;
-                _ctx.CapsuleVisual.localScale = new Vector3(s.x, h * 0.5f, s.z);
-                _ctx.CapsuleVisual.localPosition = new Vector3(p.x, h * 0.5f, p.z);
+                // Default Unity capsule mesh:
+                // two metres tall with its pivot at the center.
+                Vector3 scale = _ctx.CapsuleVisual.localScale;
+                Vector3 position = _ctx.CapsuleVisual.localPosition;
+
+                _ctx.CapsuleVisual.localScale = new Vector3(
+                    scale.x,
+                    height * 0.5f,
+                    scale.z
+                );
+
+                _ctx.CapsuleVisual.localPosition = new Vector3(
+                    position.x,
+                    height * 0.5f,
+                    position.z
+                );
             }
         }
 
         #endregion
 
-        #region Ground
+        #region Ground Movement
 
-        public void Walk(float dt) => Ground(_data.walkSpeed, dt);
-        public void Sprint(float dt) => Ground(_data.sprintSpeed, dt);
-        public void Crouch(float dt) => Ground(_data.crouchSpeed, dt);
+        public void Walk(float dt) {
+            Ground(_data.walkSpeed, dt);
+        }
+
+        public void Sprint(float dt) {
+            Ground(_data.sprintSpeed, dt);
+        }
+
+        public void Crouch(float dt) {
+            Ground(_data.crouchSpeed, dt);
+        }
 
         /// <summary>
-        /// Pull velocity toward (stick * gait speed), laid onto the slope so ramps keep your speed.
-        /// Carrying more speed than the gait allows (after a slide, dive or landing) bleeds off slowly
-        /// instead of snapping back, which is what makes it feel like momentum.
+        /// Moves toward the requested ground speed while preserving momentum.
         /// </summary>
         private void Ground(float groundSpeed, float dt) {
-            if (_combatApproachActive)
+            if (_combatMovementActive)
                 return;
-            Vector3 wish = Wish();
-            Vector3 target = VectorMath.RotateVectorOntoPlane(wish * groundSpeed, _ctx.GroundNormal, Vector3.up);
-            float rate = GroundRate(wish.sqrMagnitude > 0.0001f, groundSpeed);
 
-            _rb.linearVelocity = VectorMath.IncrementVectorTowardTargetVector(_rb.linearVelocity, rate, dt, target);
+            Vector3 wish = Wish();
+
+            Vector3 targetVelocity =
+                VectorMath.RotateVectorOntoPlane(
+                    wish * groundSpeed,
+                    _ctx.GroundNormal,
+                    Vector3.up
+                );
+
+            float rate = GroundRate(
+                wish.sqrMagnitude > 0.0001f,
+                groundSpeed
+            );
+
+            _rb.linearVelocity =
+                VectorMath.IncrementVectorTowardTargetVector(
+                    _rb.linearVelocity,
+                    rate,
+                    dt,
+                    targetVelocity
+                );
         }
 
         private float GroundRate(bool hasInput, float gaitSpeed) {
-            if (_ctx.HorizontalSpeed > gaitSpeed + _data.overspeedTolerance) return _data.momentumDecay;
-            return hasInput ? _data.acceleration : _data.deceleration;
-        }
+            if (_ctx.HorizontalSpeed > gaitSpeed + _data.overspeedTolerance)
+                return _data.momentumDecay;
 
-        /// <summary> Slow to a stop, ignoring input (dead). </summary>
-        public void Brake(float dt) => Brake(dt, _data.deceleration);
-
-        /// <summary> Slow to a stop at a custom rate, ignoring input (dead, dive landing skid). </summary>
-        public void Brake(float dt, float deceleration) =>
-            _rb.SetHorizontalVelocity(Vector3.MoveTowards(_rb.GetHorizontalVelocity(), Vector3.zero,
-                deceleration * dt));
-
-        #endregion
-
-        #region Slide
-
-        /// <summary> One-shot when the slide starts: launch to at least slideSpeed, keep more if already faster. </summary>
-        public void StartSlide() {
-            Vector3 flat = _rb.GetHorizontalVelocity();
-            Vector3 dir = flat.sqrMagnitude > 0.01f ? flat.normalized : _rb.transform.forward;
-
-            float speed = Mathf.Min(Mathf.Max(flat.magnitude, _data.slideSpeed), _data.maxSlideSpeed);
-            _rb.SetHorizontalVelocity(dir * speed);
-
-            _ctx.SlideTimer.Start();
-            _ctx.SlideHoldStarted = false; // timer only starts when on flat or uphill ground
+            return hasInput
+                ? _data.acceleration
+                : _data.deceleration;
         }
 
         /// <summary>
-        /// One slide step: the slope adds momentum, the hold phase keeps your speed, the brake phase bleeds it
-        /// (never downhill), and the stick steers you slightly left or right.
+        /// Slows the player to a stop, ignoring movement input.
+        /// </summary>
+        public void Brake(float dt) {
+            Brake(dt, _data.deceleration);
+        }
+
+        /// <summary>
+        /// Slows the player to a stop using a custom deceleration.
+        /// </summary>
+        public void Brake(float dt, float deceleration) {
+            Vector3 horizontalVelocity = _rb.GetHorizontalVelocity();
+
+            horizontalVelocity = Vector3.MoveTowards(
+                horizontalVelocity,
+                Vector3.zero,
+                deceleration * dt
+            );
+
+            _rb.SetHorizontalVelocity(horizontalVelocity);
+        }
+
+        #endregion
+
+        #region Sliding
+
+        /// <summary>
+        /// Starts a slide using the player's current momentum.
+        /// </summary>
+        public void StartSlide() {
+            if (_combatMovementActive)
+                return;
+
+            Vector3 flatVelocity = _rb.GetHorizontalVelocity();
+
+            Vector3 direction = flatVelocity.sqrMagnitude > 0.01f
+                ? flatVelocity.normalized
+                : _rb.transform.forward;
+
+            float speed = Mathf.Min(
+                Mathf.Max(flatVelocity.magnitude, _data.slideSpeed),
+                _data.maxSlideSpeed
+            );
+
+            _rb.SetHorizontalVelocity(direction * speed);
+
+            _ctx.SlideTimer.Start();
+            _ctx.SlideHoldStarted = false;
+        }
+
+        /// <summary>
+        /// Updates slide momentum, slope acceleration, braking and steering.
         /// </summary>
         public void Slide(float dt) {
+            if (_combatMovementActive)
+                return;
+
             Vector3 normal = _ctx.GroundNormal;
+
             bool downhill = _ctx.IsSlidingDownhill;
-            bool uphill = !downhill && _ctx.SlopeAngle >= _data.slideMinSlopeAngle;
+
+            bool uphill =
+                !downhill &&
+                _ctx.SlopeAngle >= _data.slideMinSlopeAngle;
 
             UpdateSlideHold(downhill);
 
-            // 1) Slope: gravity along the surface speeds you up downhill and slows you uphill.
-            Vector3 vel = Vector3.ProjectOnPlane(_rb.linearVelocity, normal);
-            vel += Vector3.ProjectOnPlane(Physics.gravity, normal) * (_data.slideSlopeAcceleration * dt);
-            float speed = vel.magnitude;
+            // Slope acceleration.
+            Vector3 velocity = Vector3.ProjectOnPlane(
+                _rb.linearVelocity,
+                normal
+            );
 
-            // 2) Hold phase keeps you at slideSpeed; afterwards you brake, unless you are going downhill.
+            velocity += Vector3.ProjectOnPlane(
+                Physics.gravity,
+                normal
+            ) * (_data.slideSlopeAcceleration * dt);
+
+            float speed = velocity.magnitude;
+
+            // Maintain slide speed during the hold phase.
             if (_ctx.SlideTimer.isRunning) {
-                if (!uphill && speed < _data.slideSpeed)
-                    speed = Mathf.MoveTowards(speed, _data.slideSpeed, _data.slideAcceleration * dt);
+                if (!uphill && speed < _data.slideSpeed) {
+                    speed = Mathf.MoveTowards(
+                        speed,
+                        _data.slideSpeed,
+                        _data.slideAcceleration * dt
+                    );
+                }
             }
+            // Brake after the hold phase unless sliding downhill.
             else if (!downhill) {
-                speed = Mathf.Max(0f, speed - _data.slideDeceleration * dt);
+                speed = Mathf.Max(
+                    0f,
+                    speed - _data.slideDeceleration * dt
+                );
             }
 
-            // 3) Steering: only the sideways part of the stick turns you. Speed is untouched.
-            Vector3 dir = speed > 0.01f ? vel.normalized : Vector3.zero;
-            if (dir != Vector3.zero) {
-                float side = Vector3.Dot(Wish(), Vector3.Cross(normal, dir));
-                dir = Quaternion.AngleAxis(side * _data.slideSteerSpeed * dt, normal) * dir;
+            // Steer using the sideways movement input.
+            Vector3 direction = speed > 0.01f
+                ? velocity.normalized
+                : Vector3.zero;
+
+            if (direction != Vector3.zero) {
+                float side = Vector3.Dot(
+                    Wish(),
+                    Vector3.Cross(normal, direction)
+                );
+
+                direction = Quaternion.AngleAxis(
+                    side * _data.slideSteerSpeed * dt,
+                    normal
+                ) * direction;
             }
 
-            _rb.linearVelocity = dir * Mathf.Min(speed, _data.maxSlideSpeed);
+            _rb.linearVelocity =
+                direction * Mathf.Min(speed, _data.maxSlideSpeed);
         }
 
         private void UpdateSlideHold(bool downhill) {
@@ -194,77 +327,115 @@ namespace Egress.Scripts.Player.Controller {
                 timer.Start();
             }
             else if (timer.CurrentTime > 0f) {
-                timer.Rusume(); // only resume a paused timer, not one that already ran out
+                timer.Rusume();
             }
         }
 
         #endregion
 
-        #region Air
+        #region Air Movement
 
         /// <summary>
-        /// Airborne movement for jumping and falling.
-        /// Momentum is preserved while input provides normal air strafing.
+        /// Applies gravity and air control while airborne.
+        /// Combat movement suppresses normal air steering.
         /// </summary>
         public void Air(float dt) {
-            Vector3 vel = _rb.linearVelocity;
+            Vector3 velocity = _rb.linearVelocity;
 
-            // Unity applies normal gravity; falling gets additional gravity.
-            if (vel.y < 0f)
+            // Unity applies normal gravity.
+            // Add extra gravity while falling.
+            if (velocity.y < 0f) {
                 _rb.AddForce(
                     Physics.gravity * (_data.fallGravityMultiplier - 1f),
                     ForceMode.Acceleration
                 );
+            }
 
-            vel.y = Mathf.Max(vel.y, -_data.terminalVelocity);
+            velocity.y = Mathf.Max(
+                velocity.y,
+                -_data.terminalVelocity
+            );
 
-            // Air strafe.
-            Vector3 wish = Wish();
+            // Normal air steering is disabled during combat movement.
+            if (!_combatMovementActive) {
+                Vector3 wish = Wish();
 
-            if (wish.sqrMagnitude > 0.0001f) {
-                Vector3 dir = wish.normalized;
-                float alongWish = Vector3.Dot(vel, dir);
+                if (wish.sqrMagnitude > 0.0001f) {
+                    Vector3 direction = wish.normalized;
 
-                float add = Mathf.Clamp(_data.airWishSpeed * wish.magnitude - alongWish,
-                    0f, _data.airAcceleration * dt);
+                    float alongWish = Vector3.Dot(
+                        velocity,
+                        direction
+                    );
 
-                vel += dir * add;
+                    float acceleration = Mathf.Clamp(
+                        _data.airWishSpeed * wish.magnitude - alongWish,
+                        0f,
+                        _data.airAcceleration * dt
+                    );
+
+                    velocity += direction * acceleration;
+                }
             }
 
             // Hard cap horizontal momentum.
-            Vector3 flat = Vector3.ClampMagnitude(new Vector3(vel.x, 0f, vel.z), _data.maxMomentumSpeed);
+            Vector3 horizontalVelocity = Vector3.ClampMagnitude(
+                new Vector3(velocity.x, 0f, velocity.z),
+                _data.maxMomentumSpeed
+            );
 
-            _rb.linearVelocity = new Vector3(flat.x, vel.y, flat.z);
+            _rb.linearVelocity = new Vector3(
+                horizontalVelocity.x,
+                velocity.y,
+                horizontalVelocity.z
+            );
         }
 
-        /// <summary> Launches upward right now (sets vertical speed, keeps horizontal momentum). </summary>
+        /// <summary>
+        /// Launches the player upward while preserving horizontal momentum.
+        /// </summary>
         public void Jump() {
-            Vector3 vel = _rb.linearVelocity;
-            vel.y = Mathf.Sqrt(2f * -Physics.gravity.y * _data.jumpHeight);
-            _rb.linearVelocity = vel;
+            if (_combatMovementActive)
+                return;
+
+            Vector3 velocity = _rb.linearVelocity;
+
+            velocity.y = Mathf.Sqrt(
+                2f * -Physics.gravity.y * _data.jumpHeight
+            );
+
+            _rb.linearVelocity = velocity;
 
             _ctx.IsGrounded = false;
-            _ctx.GroundLockTimer.Start(); // keep the ground check from re-grounding us right away
+            _ctx.GroundLockTimer.Start();
         }
 
-        /// <summary> Short hop: trims upward speed when the jump button is released early. </summary>
+        /// <summary>
+        /// Reduces upward velocity when the jump button is released early.
+        /// </summary>
         public void CutJump() {
-            Vector3 vel = _rb.linearVelocity;
-            if (vel.y <= 0f) return;
+            if (_combatMovementActive)
+                return;
 
-            vel.y *= _data.jumpCutMultiplier;
-            _rb.linearVelocity = vel;
+            Vector3 velocity = _rb.linearVelocity;
+
+            if (velocity.y <= 0f)
+                return;
+
+            velocity.y *= _data.jumpCutMultiplier;
+
+            _rb.linearVelocity = velocity;
         }
 
         #endregion
 
         #region Scripted Movement
 
+        /// <summary>
+        /// Rotates the player toward normal movement input.
+        /// </summary>
         public void FaceMoveDirection(float dt) {
-            if (!_ctx.HasMoveInput)
-                return;
-            
-            if (_combatApproachActive)
+            if (_combatMovementActive || !_ctx.HasMoveInput)
                 return;
 
             Vector3 wishDirection = Wish();
@@ -272,8 +443,10 @@ namespace Egress.Scripts.Player.Controller {
             if (wishDirection.sqrMagnitude < 0.0001f)
                 return;
 
-            Quaternion targetRotation =
-                Quaternion.LookRotation(wishDirection, Vector3.up);
+            Quaternion targetRotation = Quaternion.LookRotation(
+                wishDirection,
+                Vector3.up
+            );
 
             Quaternion rotation = Quaternion.RotateTowards(
                 _rb.rotation,
@@ -285,25 +458,187 @@ namespace Egress.Scripts.Player.Controller {
         }
 
         /// <summary>
-        /// Drives the Rigidbody to a world position by the end of this step (mantle).
-        /// Done through velocity, so collisions still count.
+        /// Drives the Rigidbody toward a world position.
+        /// Used by scripted traversal such as mantling.
         /// </summary>
-        public void MoveTo(Vector3 target, float dt) => _rb.linearVelocity = (target - _rb.position) / dt;
+        public void MoveTo(Vector3 target, float dt) {
+            _rb.linearVelocity = (target - _rb.position) / dt;
+        }
 
         #endregion
 
-        #region Combat
-        
-        
+        #region Combat Movement
+
+        /// <summary>
+        /// Starts movement control for an attack.
+        /// A null target creates a stationary attack lock that brakes
+        /// existing momentum without approaching anyone.
+        /// </summary>
+        public void BeginCombatMovement(
+            Transform target,
+            Transform targetPoint,
+            float stopDistance,
+            float approachSpeed,
+            float acceleration,
+            float turnSpeed
+        ) {
+            _combatMovementActive = true;
+
+            _combatTarget = target;
+
+            _combatTargetPoint = targetPoint != null
+                ? targetPoint
+                : target;
+
+            _combatStopDistance = Mathf.Max(0f, stopDistance);
+            _combatApproachSpeed = Mathf.Max(0f, approachSpeed);
+            _combatApproachAcceleration = Mathf.Max(0.1f, acceleration);
+            _combatTurnSpeed = Mathf.Max(0f, turnSpeed);
+        }
+
+        /// <summary>
+        /// Updates target-facing, approach movement and braking.
+        /// Call after the HSM tick in PlayerController.FixedUpdate.
+        /// </summary>
+        public void TickCombatMovement(float dt) {
+            if (!_combatMovementActive)
+                return;
+
+            Vector3 velocity = _rb.linearVelocity;
+
+            Vector3 horizontalVelocity = new Vector3(
+                velocity.x,
+                0f,
+                velocity.z
+            );
+
+            Vector3 desiredVelocity = Vector3.zero;
+
+            float acceleration = _combatTarget != null
+                ? _combatApproachAcceleration
+                : _data.deceleration;
+
+            if (_combatTarget != null && _ctx.IsGrounded) {
+                UpdateCombatFacing(dt);
+
+                float distance = GetCombatTargetDistance();
+
+                float remainingDistance =
+                    distance - _combatStopDistance;
+
+                // Only approach when outside the stopping distance.
+                if (remainingDistance > 0.05f) {
+                    Vector3 toTarget =
+                        _combatTarget.position - _rb.position;
+
+                    toTarget.y = 0f;
+
+                    Vector3 direction = toTarget.normalized;
+
+                    // Slow down as the player reaches the target.
+                    float brakingSpeed = Mathf.Sqrt(
+                        2f * _combatApproachAcceleration * remainingDistance
+                    );
+
+                    float speed = Mathf.Min(
+                        _combatApproachSpeed,
+                        brakingSpeed
+                    );
+
+                    Vector3 groundDirection =
+                        Vector3.ProjectOnPlane(
+                            direction,
+                            _ctx.GroundNormal
+                        ).normalized;
+
+                    desiredVelocity = groundDirection * speed;
+                }
+            }
+
+            // Move toward the desired velocity.
+            // When there is no target or the player has reached
+            // the stopping distance, this brakes to a stop.
+            horizontalVelocity = Vector3.MoveTowards(
+                horizontalVelocity,
+                desiredVelocity,
+                acceleration * dt
+            );
+
+            _rb.linearVelocity = new Vector3(
+                horizontalVelocity.x,
+                velocity.y,
+                horizontalVelocity.z
+            );
+        }
+
+        private void UpdateCombatFacing(float dt) {
+            Transform aimTarget = _combatTargetPoint != null
+                ? _combatTargetPoint
+                : _combatTarget;
+
+            if (aimTarget == null)
+                return;
+
+            Vector3 direction =
+                aimTarget.position - _rb.position;
+
+            direction.y = 0f;
+
+            if (direction.sqrMagnitude < 0.0001f)
+                return;
+
+            Quaternion targetRotation = Quaternion.LookRotation(
+                direction.normalized,
+                Vector3.up
+            );
+
+            _rb.MoveRotation(
+                Quaternion.RotateTowards(
+                    _rb.rotation,
+                    targetRotation,
+                    _combatTurnSpeed * dt
+                )
+            );
+        }
+
+        private float GetCombatTargetDistance() {
+            Vector3 toTarget =
+                _combatTarget.position - _rb.position;
+
+            toTarget.y = 0f;
+
+            return toTarget.magnitude;
+        }
+
+        /// <summary>
+        /// Ends combat movement and returns control to normal locomotion.
+        /// </summary>
+        public void EndCombatMovement() {
+            _combatMovementActive = false;
+
+            _combatTarget = null;
+            _combatTargetPoint = null;
+
+            _combatStopDistance = 0f;
+            _combatApproachSpeed = 0f;
+            _combatApproachAcceleration = 0f;
+            _combatTurnSpeed = 0f;
+        }
 
         #endregion
 
         #region Helpers
 
-        // Camera-relative flat direction, scaled by stick magnitude so analog input keeps partial speed.
-        private Vector3 Wish() =>
-            _ctx.Controller.transform.GetWishDirection(_ctx.Orientation, _ctx.MoveInput)
-            * Mathf.Clamp01(_ctx.MoveInput.magnitude);
+        /// <summary>
+        /// Returns camera-relative movement direction, scaled by stick magnitude.
+        /// </summary>
+        private Vector3 Wish() {
+            return _ctx.Controller.transform.GetWishDirection(
+                       _ctx.Orientation,
+                       _ctx.MoveInput
+                   ) *
+                   Mathf.Clamp01(_ctx.MoveInput.magnitude);
+        }
 
         #endregion
     }
