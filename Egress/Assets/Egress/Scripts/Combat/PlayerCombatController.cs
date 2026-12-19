@@ -100,7 +100,7 @@ namespace Egress.Scripts.Combat {
         #region Attack
 
         public void OnHitEvent() {
-            EventBus<HitEvent>.Raise(new HitEvent(10, false, transform.position));
+            EventBus<HitEvent>.Raise(new HitEvent(10, false, transform.position, _lockedTarget));
         }
 
         public void Attack() {

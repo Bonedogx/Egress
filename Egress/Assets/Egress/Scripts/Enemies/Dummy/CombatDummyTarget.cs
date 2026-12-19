@@ -68,9 +68,11 @@ namespace Egress.Scripts.Enemies.Dummy {
         #region Private API
 
         private void ReceiveHitEvent(HitEvent hitEvent) {
-            OnHitEvent.Invoke(hitEvent.DamageAmount, hitEvent.ShouldStun, hitEvent.hitOrigin);
-            var impactDirection = transform.position - hitEvent.hitOrigin;
-            OnHitReaction.Invoke(hitEvent.hitOrigin, impactDirection, 1f);
+            if (this == hitEvent.CombatTarget) {
+                OnHitEvent?.Invoke(hitEvent.DamageAmount, hitEvent.ShouldStun, hitEvent.HitHitOrigin);
+                var impactDirection = transform.position - hitEvent.HitHitOrigin;
+                OnHitReaction?.Invoke(hitEvent.HitHitOrigin, impactDirection, 1f);
+            }
         }
         
         #endregion
