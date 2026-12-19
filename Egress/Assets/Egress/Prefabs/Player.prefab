@@ -243,7 +243,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f60b8b6483284c6a811dea5ba2190441, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.PlayerCombatController
-  attackDuration: 0.85
   approachStopDistance: 1.2
   approachSpeed: 14
   approachAcceleration: 55
@@ -378,6 +377,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1403433766946210598}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7042008621438077876}
   m_SourcePrefab: {fileID: 100100000, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}
 --- !u!1 &3590235135662877023 stripped
 GameObject:
@@ -399,6 +401,28 @@ MonoBehaviour:
   crossFadeDuration: 0.05
   closeAttackRange: 3
   showLogs: 1
+--- !u!114 &7042008621438077876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3590235135662877023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6703de5e5be54a5f80e7164d6b1e737a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.Gameplay.AnimationEvents.AnimationEventReceiver
+  animationEvents:
+  - eventName: HitEvent
+    targetClipName: 
+    minWeight: 0
+    onAnimationEvent:
+      m_PersistentCalls:
+        m_Calls: []
+    onAnimationEventWeight:
+      m_PersistentCalls:
+        m_Calls: []
 --- !u!4 &4222339575588041701 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a9b1838b8bb5a294486a785540bc338a, type: 3}

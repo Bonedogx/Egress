@@ -1,5 +1,7 @@
 
 using Blackbox.Core.Logger;
+using Blackbox.Runtime.Services.EventBus;
+using Egress.Scripts.Combat.Events;
 using Egress.Scripts.Combat.Targeting;
 using Egress.Scripts.Player.Controller;
 using Egress.Scripts.Player.PlayerAnimation;
@@ -96,6 +98,10 @@ namespace Egress.Scripts.Combat {
         #endregion
 
         #region Attack
+
+        public void OnHitEvent() {
+            EventBus<HitEvent>.Raise(new HitEvent(10, false, transform.position));
+        }
 
         public void Attack() {
             if (_isAttacking ||
