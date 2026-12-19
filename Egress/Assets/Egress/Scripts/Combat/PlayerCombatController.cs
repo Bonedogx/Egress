@@ -1,6 +1,5 @@
 
 using Blackbox.Core.Logger;
-using Blackbox.Core.Timers;
 using Egress.Scripts.Combat.Targeting;
 using Egress.Scripts.Player.Controller;
 using Egress.Scripts.Player.PlayerAnimation;
@@ -13,10 +12,6 @@ namespace Egress.Scripts.Combat {
     [RequireComponent(typeof(CombatTargeter))]
     public class PlayerCombatController : MonoBehaviour {
         #region Inspector Fields
-
-        [Header("Attack")]
-        [SerializeField, Min(0.1f)]
-        private float attackDuration = 0.85f;
 
         [Header("Movement")]
         [SerializeField, Min(0f)]
@@ -42,8 +37,6 @@ namespace Egress.Scripts.Combat {
         private CombatTargeter _targeter;
         private PlayerAnimationDriver _animationDriver;
 
-        private CountdownTimer _attackTimer;
-
         private ICombatTarget _lockedTarget;
 
         private bool _isAttacking;
@@ -62,8 +55,6 @@ namespace Egress.Scripts.Combat {
             _playerController = GetComponent<PlayerController>();
             _targeter = GetComponent<CombatTargeter>();
             _animationDriver = GetComponentInChildren<PlayerAnimationDriver>();
-
-            _attackTimer = new CountdownTimer(attackDuration);
         }
 
         private void Start() {
@@ -87,7 +78,8 @@ namespace Egress.Scripts.Combat {
                 return;
             }
 
-            if (_attackTimer.isFinished)
+            // The animation driver determines when the attack has finished.
+            if (_animationDriver.IsAttackComplete())
                 EndAttack();
         }
 
@@ -95,16 +87,10 @@ namespace Egress.Scripts.Combat {
             _isAttacking = false;
             _lockedTarget = null;
 
-            _attackTimer?.Stop();
-
             if (_playerController != null &&
                 _playerController._ctx != null) {
                 _playerController._ctx.Motor.EndCombatMovement();
             }
-        }
-
-        private void OnDestroy() {
-            _attackTimer?.Stop();
         }
 
         #endregion
@@ -112,22 +98,22 @@ namespace Egress.Scripts.Combat {
         #region Attack
 
         public void Attack() {
-            if (_isAttacking || _playerController.CurrentState is DeadState || !_playerController._ctx.IsGrounded)
+            if (_isAttacking ||
+                _playerController.CurrentState is DeadState ||
+                !_playerController._ctx.IsGrounded)
                 return;
 
             ICombatTarget target = GetCurrentTarget();
 
-            Transform targetPoint = target != null 
-                ? target.TargetPoint != null 
-                    ? target.TargetPoint : target.TargetTransform : null;
+            Transform targetPoint = target != null
+                ? target.TargetPoint != null
+                    ? target.TargetPoint
+                    : target.TargetTransform
+                : null;
 
-            float distance = target != null 
-                ? Vector3.Distance(transform.position, targetPoint.position) : 0f;
-
-            float attackDuration = _animationDriver.GetAttackDuration(
-                target != null,
-                distance
-            );
+            float distance = target != null
+                ? Vector3.Distance(transform.position, targetPoint.position)
+                : 0f;
 
             if (!_animationDriver.PlayAttack(target != null, distance))
                 return;
@@ -149,12 +135,9 @@ namespace Egress.Scripts.Combat {
                 _playerController._ctx.Motor.EndCombatMovement();
             }
 
-            _attackTimer.Reset(attackDuration);
-            _attackTimer.Start();
-
             CustomLogger.Log(
                 showLogs,
-                $"Attack started. Duration: {attackDuration:F2}s"
+                "Attack started."
             );
         }
 
@@ -163,8 +146,6 @@ namespace Egress.Scripts.Combat {
                 return;
 
             _isAttacking = false;
-
-            _attackTimer.Stop();
 
             _playerController._ctx.Motor.EndCombatMovement();
 
@@ -180,21 +161,8 @@ namespace Egress.Scripts.Combat {
 
         #endregion
 
-        #region Validation
-
-        private bool IsValidTarget(ICombatTarget target) {
-            if (ReferenceEquals(target, null))
-                return false;
-
-            return target.IsTargetable &&
-                   target.TargetTransform != null &&
-                   target.CanBeTargetedBy(transform);
-        }
-
-        #endregion
-        
         #region Private API
-        
+
         private ICombatTarget GetCurrentTarget() {
             if (_targeter == null)
                 return null;
@@ -209,7 +177,7 @@ namespace Egress.Scripts.Combat {
 
             return target;
         }
-        
+
         #endregion
     }
 }

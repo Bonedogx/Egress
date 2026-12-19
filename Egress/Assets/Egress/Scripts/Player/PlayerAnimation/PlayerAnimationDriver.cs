@@ -1,3 +1,4 @@
+
 using Blackbox.Core.Logger;
 using Blackbox.Runtime.StateMachines.HSM.Core;
 using Egress.Scripts.Player.Controller;
@@ -83,6 +84,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         private bool _hasMoveSpeedParameter;
 
         private bool _isAttackPlaying;
+        private bool _attackStateEntered;
         private int _activeAttackHash;
 
         private int _nextCloseAttackIndex;
@@ -194,6 +196,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             _animator.CrossFade(attackHash, 0.05f, 0, 0f);
 
             _activeAttackHash = attackHash;
+            _attackStateEntered = false;
             _isAttackPlaying = true;
 
             CustomLogger.Log(
@@ -204,6 +207,32 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             return true;
         }
 
+        public bool IsAttackComplete() {
+            if (!_isAttackPlaying || _activeAttackHash == 0)
+                return false;
+
+            AnimatorStateInfo currentState = _animator.GetCurrentAnimatorStateInfo(0);
+
+            // The attack is now the active Animator state.
+            if (currentState.fullPathHash == _activeAttackHash) {
+                _attackStateEntered = true;
+                return currentState.normalizedTime >= 1f;
+            }
+
+            // The Animator may still be transitioning into the attack.
+            if (_animator.IsInTransition(0)) {
+                AnimatorStateInfo nextState = _animator.GetNextAnimatorStateInfo(0);
+
+                if (nextState.fullPathHash == _activeAttackHash) {
+                    _attackStateEntered = true;
+                    return nextState.normalizedTime >= 1f;
+                }
+            }
+
+            // The attack state has been exited after it was entered.
+            return _attackStateEntered;
+        }
+
         public void EndAttack() {
             if (!_isAttackPlaying)
                 return;
@@ -211,6 +240,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             string attackName = GetAttackAnimationName(_activeAttackHash);
 
             _isAttackPlaying = false;
+            _attackStateEntered = false;
             _activeAttackHash = 0;
 
             if (_playerController == null || _animator == null)
@@ -253,7 +283,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
         private string GetAttackAnimationName(int hash) {
             if (hash == PunchJabHash) return "PunchJab";
-            if (hash == PunchHookHash) return "PunhcHook";
+            if (hash == PunchHookHash) return "PunchHook";
             if (hash == PunchCrossHash) return "PunchCross";
             if (hash == FlyingKneePunchHash) return "FlyingKneePunch";
             if (hash == DropKickHash) return "DropKick";
@@ -319,6 +349,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 _lastState = currentState;
 
                 _isAttackPlaying = false;
+                _attackStateEntered = false;
                 _activeAttackHash = 0;
 
                 StopAllAnimationSequences();
@@ -326,8 +357,8 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 return;
             }
 
-            // Preserve the previous state while attacking. Once the attack ends,
-            // the transition from that state can still be handled correctly.
+            // Preserve the previous state while attacking.
+            // Once the attack ends, the transition can still be handled correctly.
             if (_isAttackPlaying)
                 return;
 
@@ -636,23 +667,6 @@ namespace Egress.Scripts.Player.PlayerAnimation {
 
             _animator.CrossFade(stateHash, crossFadeDuration, 0, 0f);
             return true;
-        }
-        
-        public float GetAttackDuration(bool hasTarget, float distance) {
-            bool useDistantAttack = hasTarget && distance > closeAttackRange;
-
-            int attackHash = useDistantAttack
-                ? DistantAttackHashes[_nextDistantAttackIndex]
-                : CloseAttackHashes[_nextCloseAttackIndex];
-
-            AnimationClip[] clips = _animator.runtimeAnimatorController.animationClips;
-
-            foreach (AnimationClip clip in clips) {
-                if (clip.name == GetAttackAnimationName(attackHash))
-                    return clip.length;
-            }
-
-            return 0.85f;
         }
 
         #endregion
