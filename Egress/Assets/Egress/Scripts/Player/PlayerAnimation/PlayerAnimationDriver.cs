@@ -259,8 +259,6 @@ namespace Egress.Scripts.Player.PlayerAnimation {
             else {
                 PlayAnimationForState(currentState);
             }
-
-            CustomLogger.Log(showLogs, $"Finished attack: {attackName}");
         }
 
         private int GetNextAttackHash(bool distant) {

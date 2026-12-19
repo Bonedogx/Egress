@@ -8,18 +8,23 @@ namespace Egress.Scripts.Coffin {
     [RequireComponent(typeof(CoffinMotor))]
     public class CoffinController : InteractableBase, IHoldInteractable {
         #region Inspector Fields
-        [Header("Debug")]
-        [SerializeField, ReadOnly] private string currentState;
+
+        [Header("Debug")] [SerializeField, ReadOnly]
+        private string currentState;
+
         #endregion
 
         #region Private Fields
+
         private CoffinCtx _ctx;
         private CoffinRoot _root;
         private StateMachine _machine;
         private State _lastLeaf;
+
         #endregion
 
         #region Unity Lifecycle
+
         private void Awake() {
             CoffinMotor motor = GetComponent<CoffinMotor>();
 
@@ -38,9 +43,11 @@ namespace Egress.Scripts.Coffin {
             _machine.Tick(Time.fixedDeltaTime);
             UpdateDebugState();
         }
+
         #endregion
 
         #region Interaction API
+
         public override string InteractionPrompt {
             get {
                 if (CurrentState == _root?.Carried)
@@ -90,8 +97,7 @@ namespace Egress.Scripts.Coffin {
                 );
             }
 
-            CoffinCarrier carrier =
-                context.ActorTransform.GetComponent<CoffinCarrier>();
+            CoffinCarrier carrier = context.ActorTransform.GetComponent<CoffinCarrier>();
 
             if (CurrentState == _root.World) {
                 if (!carrier.TryClaim(this)) {
@@ -182,17 +188,21 @@ namespace Egress.Scripts.Coffin {
                 "Coffin tether release requested."
             );
         }
+
         #endregion
 
         #region Public API
+
         public State CurrentState => _machine?.Root.Leaf();
 
         public Transform InteractionActor => _ctx?.Carrier != null
             ? _ctx.Carrier.transform
             : null;
+
         #endregion
 
         #region Debug
+
         private void UpdateDebugState() {
             State leaf = _machine.Root.Leaf();
 
@@ -213,6 +223,7 @@ namespace Egress.Scripts.Coffin {
 
             currentState = path;
         }
+
         #endregion
     }
 }

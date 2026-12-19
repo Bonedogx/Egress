@@ -14,44 +14,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
   - displayName: Player
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: RightHandHitBox
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: LeftHandHitBox
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: LeftHandHitBox
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: LeftHandHitBox
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: mixamorig:RightToe_End
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: Null
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: Player
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Dummy
+  - displayName: CinemachineCamera
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Boot
-    scenePath: Assets/Egress/Scenes/Boot.unity
-  - displayName: LeftHandHitBox
+  - displayName: Main Camera
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: LeftHandHitBox
+  - displayName: CoffinImpulse
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: RightHandHitBox
+  - displayName: PunchImpulse
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: LeftHandHitBox
+  - displayName: GameObject
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: LeftHandHitBox
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: mixamorig:Hips
+  - displayName: CinemachineCamera
     scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: Player
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Level
+  - displayName: Player
+    scenePath: Assets/Egress/Prefabs/Player.prefab
+  - displayName: CinemachineCamera
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: SceneLoader
+  - displayName: Cinemachines
     scenePath: 

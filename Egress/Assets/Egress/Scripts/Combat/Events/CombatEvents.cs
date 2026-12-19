@@ -6,13 +6,18 @@ namespace Egress.Scripts.Combat.Events {
     public struct HitEvent : IEvent {
         public float DamageAmount;
         public bool ShouldStun;
-        public Vector3 HitHitOrigin;
+        public Vector3 HitOrigin;
         public ICombatTarget CombatTarget;
 
-        public HitEvent(float damageAmount, bool shouldStun, Vector3 hitOrigin, ICombatTarget combatTarget) {
+        public HitEvent(
+            float damageAmount,
+            bool shouldStun,
+            Vector3 hitOrigin,
+            ICombatTarget combatTarget
+        ) {
             DamageAmount = damageAmount;
             ShouldStun = shouldStun;
-            HitHitOrigin = hitOrigin;
+            HitOrigin = hitOrigin;
             CombatTarget = combatTarget;
         }
     }
