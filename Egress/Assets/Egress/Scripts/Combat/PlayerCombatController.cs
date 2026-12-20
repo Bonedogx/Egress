@@ -138,7 +138,14 @@ namespace Egress.Scripts.Combat {
                 );
             }
             else {
-                _playerController._ctx.Motor.EndCombatMovement();
+                _playerController._ctx.Motor.BeginCombatMovement(
+                    null,
+                    null,
+                    0f,
+                    0f,
+                    approachAcceleration,
+                    0f
+                );
             }
 
             CustomLogger.Log(

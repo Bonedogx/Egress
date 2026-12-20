@@ -15,8 +15,8 @@ GameObject:
   - component: {fileID: 5041738411021942258}
   - component: {fileID: 2837615861360899142}
   - component: {fileID: 770182704877177247}
-  - component: {fileID: 3813669376098721110}
   - component: {fileID: 7352747156033514375}
+  - component: {fileID: 3813669376098721110}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -209,28 +209,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Coffin.CoffinCarrier
   carrySocket: {fileID: 7275854124756071690}
   dropPoint: {fileID: 5579546830930507268}
---- !u!114 &3813669376098721110
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2609116699142500365}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0fbb2b61bf094057ac3af03bb680ee65, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.Targeting.CombatTargeter
-  detectionOrigin: {fileID: 4221656696613497458}
-  targetLayers:
-    serializedVersion: 2
-    m_Bits: 256
-  detectionRadius: 3
-  detectionDistance: 10
-  detectionOriginHeight: 1.1
-  stickDeadzone: 0.2
-  showGizmos: 1
-  showLogs: 0
 --- !u!114 &7352747156033514375
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -247,7 +225,29 @@ MonoBehaviour:
   approachSpeed: 14
   approachAcceleration: 55
   approachTurnSpeed: 900
-  showLogs: 1
+  showLogs: 0
+--- !u!114 &3813669376098721110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fbb2b61bf094057ac3af03bb680ee65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.Targeting.CombatTargeter
+  detectionOrigin: {fileID: 4221656696613497458}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  detectionRadius: 3
+  detectionDistance: 10
+  detectionOriginHeight: 1.1
+  stickDeadzone: 0.2
+  showGizmos: 1
+  showLogs: 0
 --- !u!1 &5112031462421251355
 GameObject:
   m_ObjectHideFlags: 0
@@ -400,7 +400,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerAnimation.PlayerAnimationDriver
   crossFadeDuration: 0.05
   closeAttackRange: 3
-  showLogs: 1
+  showLogs: 0
 --- !u!114 &7042008621438077876
 MonoBehaviour:
   m_ObjectHideFlags: 0

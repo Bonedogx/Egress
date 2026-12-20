@@ -5315,7 +5315,7 @@ MonoBehaviour:
     m_SecondaryNoise: {fileID: 11400000, guid: 69ce8388f6785dd4c8c39915efece2f4, type: 2}
     AmplitudeGain: 0.01
     FrequencyGain: 0.01
-    Duration: 1
+    Duration: 0.5
     m_NoiseOffsets: {x: 0, y: 0, z: 0}
 --- !u!114 &1237476806
 MonoBehaviour:
@@ -6099,6 +6099,8 @@ MonoBehaviour:
   detectionDistance: 10
   detectionOriginHeight: 1.1
   stickDeadzone: 0.2
+  targetHoldRadius: 3.5
+  nearbyTargetAngle: 75
   showGizmos: 1
   showLogs: 0
 --- !u!1 &1805417777

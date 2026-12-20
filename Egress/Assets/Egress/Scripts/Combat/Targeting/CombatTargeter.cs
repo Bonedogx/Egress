@@ -1,3 +1,4 @@
+
 using Blackbox.Core.Logger;
 using Egress.Scripts.Player.Controller;
 using UnityEngine;
@@ -8,18 +9,21 @@ namespace Egress.Scripts.Combat.Targeting {
     public class CombatTargeter : MonoBehaviour {
         #region Inspector Fields
 
-        [Header("Detection")] [SerializeField] private Transform detectionOrigin;
+        [Header("Detection")]
+        [SerializeField] private Transform detectionOrigin;
         [SerializeField] private LayerMask targetLayers = ~0;
 
         [SerializeField, Min(0.1f)] private float detectionRadius = 3f;
-
         [SerializeField, Min(0.1f)] private float detectionDistance = 10f;
-
         [SerializeField, Min(0f)] private float detectionOriginHeight = 1.1f;
-
         [SerializeField, Range(0f, 1f)] private float stickDeadzone = 0.2f;
 
-        [Header("Debug")] [SerializeField] private bool showGizmos = true;
+        [Header("Target Retention")]
+        [SerializeField, Min(0.1f)] private float targetHoldRadius = 3.5f;
+        [SerializeField, Range(0f, 180f)] private float nearbyTargetAngle = 75f;
+
+        [Header("Debug")]
+        [SerializeField] private bool showGizmos = true;
         [SerializeField] private bool showLogs;
 
         #endregion
@@ -60,10 +64,12 @@ namespace Egress.Scripts.Combat.Targeting {
 
             Vector2 input = _playerController.TargetSelectionInput;
 
-            // No directional input: keep the current target.
+            // Keep the current target while it remains close enough.
             if (input.sqrMagnitude < stickDeadzone * stickDeadzone) {
                 _inputDirection = Vector3.zero;
                 _hasHit = false;
+
+                RetainCurrentTarget();
                 return;
             }
 
@@ -74,7 +80,7 @@ namespace Egress.Scripts.Combat.Targeting {
 
             _castOrigin = GetDetectionOrigin();
 
-            // Same basic detection approach as Mix and Jam.
+            // First try the existing directional targeting system.
             if (Physics.SphereCast(
                     _castOrigin,
                     detectionRadius,
@@ -88,12 +94,26 @@ namespace Egress.Scripts.Combat.Targeting {
 
                 ICombatTarget target = FindTarget(hit.collider);
 
-                if (IsValidTarget(target))
+                if (IsValidTarget(target)) {
                     SetCurrentTarget(target);
+                    return;
+                }
             }
             else {
                 _hasHit = false;
             }
+
+            // A missed directional cast does not mean the target
+            // has been lost. Keep it while it is within range.
+            if (IsCurrentTargetWithinHoldRadius())
+                return;
+
+            // The player may already be overlapping the target,
+            // which means the SphereCast cannot detect it.
+            ICombatTarget nearbyTarget =
+                FindNearbyTarget(_inputDirection);
+
+            SetCurrentTarget(nearbyTarget);
         }
 
         #endregion
@@ -154,6 +174,83 @@ namespace Egress.Scripts.Combat.Targeting {
             return null;
         }
 
+        private ICombatTarget FindNearbyTarget(Vector3 direction) {
+            Collider[] overlaps = Physics.OverlapSphere(
+                _castOrigin,
+                targetHoldRadius,
+                targetLayers,
+                QueryTriggerInteraction.Collide
+            );
+
+            ICombatTarget bestTarget = null;
+            float bestDistance = float.MaxValue;
+
+            float minimumAlignment =
+                Mathf.Cos(nearbyTargetAngle * Mathf.Deg2Rad);
+
+            foreach (Collider overlap in overlaps) {
+                ICombatTarget target = FindTarget(overlap);
+
+                if (!IsValidTarget(target))
+                    continue;
+
+                Vector3 toTarget =
+                    target.TargetTransform.position - transform.position;
+
+                toTarget.y = 0f;
+
+                float distance = toTarget.magnitude;
+
+                if (distance > targetHoldRadius || distance < 0.01f)
+                    continue;
+
+                float alignment = Vector3.Dot(
+                    direction,
+                    toTarget.normalized
+                );
+
+                // Avoid acquiring targets behind the input direction.
+                if (alignment < minimumAlignment)
+                    continue;
+
+                if (distance >= bestDistance)
+                    continue;
+
+                bestDistance = distance;
+                bestTarget = target;
+            }
+
+            return bestTarget;
+        }
+
+        #endregion
+
+        #region Target Retention
+
+        private bool IsCurrentTargetWithinHoldRadius() {
+            if (!IsValidTarget(_currentTarget))
+                return false;
+
+            return GetTargetDistance(_currentTarget) <= targetHoldRadius;
+        }
+
+        private float GetTargetDistance(ICombatTarget target) {
+            Vector3 difference =
+                target.TargetTransform.position - transform.position;
+
+            difference.y = 0f;
+
+            return difference.magnitude;
+        }
+
+        private void RetainCurrentTarget() {
+            if (ReferenceEquals(_currentTarget, null))
+                return;
+
+            if (!IsCurrentTargetWithinHoldRadius())
+                SetCurrentTarget(null);
+        }
+
         private bool IsValidTarget(ICombatTarget target) {
             if (ReferenceEquals(target, null))
                 return false;
@@ -212,6 +309,7 @@ namespace Egress.Scripts.Combat.Targeting {
             if (side.sqrMagnitude < 0.0001f)
                 side = Vector3.right;
 
+            // Directional SphereCast.
             Gizmos.color = Color.yellow;
 
             Gizmos.DrawWireSphere(origin, detectionRadius);
@@ -228,13 +326,16 @@ namespace Egress.Scripts.Combat.Targeting {
             );
 
             Gizmos.color = Color.cyan;
-
             Gizmos.DrawRay(origin, direction * 1.5f);
 
             if (_hasHit) {
                 Gizmos.color = Color.red;
                 Gizmos.DrawSphere(_lastHitPoint, 0.12f);
             }
+
+            // Nearby acquisition and retention radius.
+            Gizmos.color = Color.magenta;
+            Gizmos.DrawWireSphere(origin, targetHoldRadius);
 
             Transform targetPoint = GetTargetPoint(_currentTarget);
 

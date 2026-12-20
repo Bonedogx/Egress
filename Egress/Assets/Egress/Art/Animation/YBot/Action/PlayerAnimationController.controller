@@ -38,9 +38,7 @@ AnimatorState:
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
-  m_StateMachineBehaviours:
-  - {fileID: 3068296384315824795}
-  - {fileID: -4517676345110486186}
+  m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -260,27 +258,6 @@ MonoBehaviour:
   - eventName: HitEvent
     triggerTime: 0.396
     targetClipName: 
-    minWeight: 0
---- !u!114 &-4517676345110486186
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: acc17b16b45f480aa9c5c2baea0c0a9d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.Gameplay.AnimationEvents.AnimationEventStateBehaviour
-  events:
-  - eventName: FootStepEvent
-    triggerTime: 0.563
-    targetClipName: jog_fwd_loop_fit
-    minWeight: 0
-  - eventName: FootStepEvent
-    triggerTime: 0.069
-    targetClipName: jog_fwd_loop_fit
     minWeight: 0
 --- !u!1102 &-4034166586000289313
 AnimatorState:
@@ -594,27 +571,6 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
---- !u!114 &3068296384315824795
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: acc17b16b45f480aa9c5c2baea0c0a9d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Blackbox.Runtime::Blackbox.Runtime.Gameplay.AnimationEvents.AnimationEventStateBehaviour
-  events:
-  - eventName: FootStepEvent
-    triggerTime: 0.618
-    targetClipName: walk_loop_fit
-    minWeight: 0
-  - eventName: FootStepEvent
-    triggerTime: 0.168
-    targetClipName: walk_loop_fit
-    minWeight: 0
 --- !u!114 &3576670490694184617
 MonoBehaviour:
   m_ObjectHideFlags: 1
