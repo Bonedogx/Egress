@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Blackbox.Core.Extensions;
 using Blackbox.Core.Logger;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 using UnityEngine.SceneManagement;
 

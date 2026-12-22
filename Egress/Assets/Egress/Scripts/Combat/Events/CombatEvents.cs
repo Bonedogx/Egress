@@ -9,16 +9,12 @@ namespace Egress.Scripts.Combat.Events {
         public Vector3 HitOrigin;
         public ICombatTarget CombatTarget;
 
-        public HitEvent(
-            float damageAmount,
-            bool shouldStun,
-            Vector3 hitOrigin,
-            ICombatTarget combatTarget
-        ) {
+        public HitEvent(float damageAmount, bool shouldStun, Vector3 hitOrigin, ICombatTarget combatTarget) {
             DamageAmount = damageAmount;
             ShouldStun = shouldStun;
             HitOrigin = hitOrigin;
             CombatTarget = combatTarget;
         }
     }
+    
 }

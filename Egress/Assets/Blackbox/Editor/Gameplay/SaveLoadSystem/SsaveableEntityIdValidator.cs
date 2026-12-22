@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Blackbox.Editor.Gameplay.SaveLoadSystem {
     public static class SaveableEntityIdValidator {
-        [MenuItem("Tools/Blackbox/Save System/Validate Scene IDs")]
+        [MenuItem("Tools/Blackbox/Save System/Validate Legacy SaveableEntity IDs")]
         private static void ValidateSceneIds() {
             SaveableEntityBase[] entities =
                 Object.FindObjectsByType<SaveableEntityBase>(

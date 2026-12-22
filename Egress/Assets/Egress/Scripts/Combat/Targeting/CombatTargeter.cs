@@ -8,6 +8,7 @@ namespace Egress.Scripts.Combat.Targeting {
     [RequireComponent(typeof(PlayerController))]
     public class CombatTargeter : MonoBehaviour {
         #region Inspector Fields
+        
 
         [Header("Detection")]
         [SerializeField] private Transform detectionOrigin;

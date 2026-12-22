@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Blackbox.Core.Logger;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 
 namespace Blackbox.Runtime.Services.EventBus {
     /// <summary>

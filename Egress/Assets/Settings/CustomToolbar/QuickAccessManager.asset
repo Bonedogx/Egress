@@ -13,25 +13,31 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: CinemachineCamera
+  - displayName: MasterStyleSheet
+    scenePath: 
+  - displayName: PauseMenu
+    scenePath: 
+  - displayName: PauseMenu
+    scenePath: 
+  - displayName: UI
+    scenePath: 
+  - displayName: Scripts
+    scenePath: 
+  - displayName: Coffin
+    scenePath: 
+  - displayName: GameObject (1)
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Prefabs
+    scenePath: 
+  - displayName: Player
     scenePath: Assets/Egress/Scenes/GYM.unity
   - displayName: Player
     scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: Player
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: MoveBlend
+  - displayName: Base Layer
     scenePath: 
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
+  - displayName: Dummy (3)
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: actionforge_94_clips_unity_fit_inplace_anim_only
-    scenePath: 
-  - displayName: Player
+  - displayName: Dummy (2)
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: CoffinCarySocket
+  - displayName: Dummy (1)
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: idle_loop_fit
-    scenePath: 
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Prefabs/Player.prefab

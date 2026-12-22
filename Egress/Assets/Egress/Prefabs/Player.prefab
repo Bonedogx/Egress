@@ -246,6 +246,8 @@ MonoBehaviour:
   detectionDistance: 10
   detectionOriginHeight: 1.1
   stickDeadzone: 0.2
+  targetHoldRadius: 3.5
+  nearbyTargetAngle: 75
   showGizmos: 1
   showLogs: 0
 --- !u!1 &5112031462421251355
