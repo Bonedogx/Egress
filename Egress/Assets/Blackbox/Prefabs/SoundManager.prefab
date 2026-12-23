@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ff2596630a6663489156577cb7335b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Blackbox_Assembly::Blackbox.Audio.SoundManager
-  autoUnparentOnAwake: 0
+  autoUnparentOnAwake: 1
   soundEmitterPrefab: {fileID: 3328376857670354231, guid: 75449b13849dbfb458a81d53573ace57, type: 3}
   collectionCheck: 1
   defaultCapacity: 10

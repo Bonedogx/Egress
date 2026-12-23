@@ -1,5 +1,6 @@
 
 using Blackbox.Core.Logger;
+using Blackbox.Core.Utils;
 using Blackbox.Runtime.Services.EventBus;
 using Egress.Scripts.Combat.Events;
 using Egress.Scripts.Combat.Targeting;
@@ -14,6 +15,9 @@ namespace Egress.Scripts.Combat {
     [RequireComponent(typeof(CombatTargeter))]
     public class PlayerCombatController : MonoBehaviour {
         #region Inspector Fields
+
+        [Header("Input Buffer")] 
+        [SerializeField] private TimedInputBuffer inputBuffer;
 
         [Header("Movement")]
         [SerializeField, Min(0f)]
@@ -108,6 +112,8 @@ namespace Egress.Scripts.Combat {
                 _playerController.CurrentState is DeadState ||
                 !_playerController._ctx.IsGrounded)
                 return;
+            
+            inputBuffer.Set(true);
 
             ICombatTarget target = GetCurrentTarget();
 
@@ -170,6 +176,8 @@ namespace Egress.Scripts.Combat {
             );
 
             _lockedTarget = null;
+            
+            inputBuffer.Set(false);
         }
 
         #endregion

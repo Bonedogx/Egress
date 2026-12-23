@@ -1,8 +1,10 @@
 using System;
 using Blackbox.Core.Attributes;
 using Blackbox.Core.Timers;
+using Blackbox.Core.Utils;
 using Blackbox.Runtime.Services.Service_Locator;
 using Blackbox.Runtime.StateMachines.HSM.Core;
+using Egress.Scripts.Input;
 using Egress.Scripts.Player.States;
 using UnityEngine;
 
@@ -58,6 +60,7 @@ namespace Egress.Scripts.Player.Controller {
         public event Action InteractRequested;
         public event Action DragRequested;
         public event Action DragReleased;
+        public event Action AttackRequested;
         #endregion
         
         #region Public Properties
@@ -191,6 +194,12 @@ namespace Egress.Scripts.Player.Controller {
                 DragReleased?.Invoke();
             else
                 InteractRequested?.Invoke();
+        }
+
+        private void OnAttack(bool held) {
+            if (held) {
+                
+            }
         }
         #endregion
 

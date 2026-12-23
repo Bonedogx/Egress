@@ -33,6 +33,12 @@ MonoBehaviour:
     position: {x: 243, y: -227}
     settings:
       rid: 4875473531331936339
+  - id: 6dc5590546dc4ec49930745195281577
+    typeId: bt.investigate
+    displayName: Investigate
+    position: {x: 499, y: -273}
+    settings:
+      rid: 4875473690697662544
   edges:
   - id: 46c54c616f1e49fba00e835a94ff144a
     outputNodeId: bfc68eb2a4a84919a25c24b1d96bc23f
@@ -64,3 +70,8 @@ MonoBehaviour:
           boolValue: 1
           stringValue: 
           vector3Value: {x: 0, y: 0, z: 0}
+    - rid: 4875473690697662544
+      type: {class: InvestigateNodeSettings, ns: Blackbox.Runtime.AI.Graphs, asm: Blackbox.Runtime}
+      data:
+        positionKeyName: InvestigatePosition
+        stoppingDistance: 0.5

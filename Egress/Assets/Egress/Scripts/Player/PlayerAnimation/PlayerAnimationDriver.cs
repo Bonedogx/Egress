@@ -297,7 +297,7 @@ namespace Egress.Scripts.Player.PlayerAnimation {
         private void UpdateBlendParameters() {
             if (!_hasMoveSpeedParameter)
                 return;
-
+            
             float speed = Mathf.Max(0f, _ctx.HorizontalSpeed);
             float moveSpeed;
 
@@ -315,6 +315,10 @@ namespace Egress.Scripts.Player.PlayerAnimation {
                 else {
                     moveSpeed = 0.5f + Mathf.InverseLerp(walkSpeed, sprintSpeed, speed) * 0.5f;
                 }
+            }
+
+            if (moveSpeed <= -0.1f) {
+                moveSpeed = 0;
             }
 
             _animator.SetFloat(MoveSpeedHash, Mathf.Clamp01(moveSpeed));

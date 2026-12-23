@@ -13,31 +13,41 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: MasterStyleSheet
+  - displayName: Player
+    scenePath: Assets/Egress/Prefabs/Player.prefab
+  - displayName: PunchesMeatySlightBoneCrunch
     scenePath: 
-  - displayName: PauseMenu
+  - displayName: actionforge_85_clips_unity_fit_inplace(1)
+    scenePath: Assets/Egress/Prefabs/Player.prefab
+  - displayName: Player
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: actionforge_85_clips_unity_fit_inplace(1)
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Player
     scenePath: 
-  - displayName: PauseMenu
+  - displayName: Audio
     scenePath: 
-  - displayName: UI
+  - displayName: Art
     scenePath: 
   - displayName: Scripts
     scenePath: 
-  - displayName: Coffin
-    scenePath: 
-  - displayName: GameObject (1)
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Prefabs
+  - displayName: Egress
     scenePath: 
   - displayName: Player
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Player
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: Base Layer
+  - displayName: Main Camera
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Blend Tree
     scenePath: 
-  - displayName: Dummy (3)
+  - displayName: MoveBlend
+    scenePath: 
+  - displayName: Plane
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Dummy (2)
+  - displayName: actionforge_85_clips_unity_fit_inplace(1)
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Dummy (1)
+  - displayName: Player
+    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Blend Tree
+    scenePath: 
+  - displayName: actionforge_85_clips_unity_fit_inplace(1)
     scenePath: Assets/Egress/Scenes/GYM.unity

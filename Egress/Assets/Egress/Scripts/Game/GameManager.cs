@@ -17,7 +17,7 @@ namespace Egress.Scripts.Game {
         
         #region IGameSystem Implementation
         public void OnRegister(ServiceLocator locator) {
-            
+            locator.Register(this);
         }
         #endregion
     }

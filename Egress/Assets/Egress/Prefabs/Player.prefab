@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 770182704877177247}
   - component: {fileID: 7352747156033514375}
   - component: {fileID: 3813669376098721110}
+  - component: {fileID: 5397558847900367125}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -221,6 +222,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f60b8b6483284c6a811dea5ba2190441, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Combat.PlayerCombatController
+  inputBuffer:
+    holdTime: 0.25
+    bufferedValue: 0
   approachStopDistance: 1.2
   approachSpeed: 14
   approachAcceleration: 55
@@ -249,6 +253,65 @@ MonoBehaviour:
   targetHoldRadius: 3.5
   nearbyTargetAngle: 75
   showGizmos: 1
+  showLogs: 0
+--- !u!114 &5397558847900367125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609116699142500365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27c31356a065424797c3d27e85fa2219, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Egress.Scripts.Player.PlayerAudio.PlayerAudioHandler
+  footStep:
+    clip: {fileID: 8300000, guid: 5f17041227046ab4380633dabd0a3211, type: 3}
+    mixerGroup: {fileID: 1655948326772462489, guid: 60387e6b3f151ef409822c6238b91da9, type: 2}
+    loop: 0
+    playOnAwake: 0
+    frequentSound: 1
+    mute: 0
+    bypassEffects: 0
+    bypassListenerEffects: 0
+    bypassReverbZones: 0
+    priority: 128
+    volume: 1
+    pitch: 1
+    panStereo: 0
+    spatialBlend: 0
+    reverbZoneMix: 1
+    dopplerLevel: 1
+    spread: 0
+    minDistance: 1
+    maxDistance: 500
+    ignoreListenerVolume: 0
+    ignoreListenerPause: 0
+    rolloffMode: 0
+  punch:
+    clip: {fileID: 8300000, guid: f9213415651c9164b820df0d7f782ee1, type: 3}
+    mixerGroup: {fileID: 1655948326772462489, guid: 60387e6b3f151ef409822c6238b91da9, type: 2}
+    loop: 0
+    playOnAwake: 0
+    frequentSound: 1
+    mute: 0
+    bypassEffects: 0
+    bypassListenerEffects: 0
+    bypassReverbZones: 0
+    priority: 128
+    volume: 0.3
+    pitch: 1
+    panStereo: 0
+    spatialBlend: 0
+    reverbZoneMix: 1
+    dopplerLevel: 1
+    spread: 0
+    minDistance: 1
+    maxDistance: 500
+    ignoreListenerVolume: 0
+    ignoreListenerPause: 0
+    rolloffMode: 0
   showLogs: 0
 --- !u!1 &5112031462421251355
 GameObject:
@@ -425,6 +488,39 @@ MonoBehaviour:
         - m_Target: {fileID: 7352747156033514375}
           m_TargetAssemblyTypeName: Egress.Scripts.Combat.PlayerCombatController, Assembly-CSharp
           m_MethodName: OnHitEvent
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+        - m_Target: {fileID: 5397558847900367125}
+          m_TargetAssemblyTypeName: Egress.Scripts.Player.PlayerAudio.PlayerAudioHandler, Assembly-CSharp
+          m_MethodName: PunchAudio
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    onAnimationEventWeight:
+      m_PersistentCalls:
+        m_Calls: []
+  - eventName: FootStepEvent
+    targetClipName: 
+    minWeight: 0
+    onAnimationEvent:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 5397558847900367125}
+          m_TargetAssemblyTypeName: Egress.Scripts.Player.PlayerAudio.PlayerAudioHandler, Assembly-CSharp
+          m_MethodName: FootStepAudio
           m_Mode: 1
           m_Arguments:
             m_ObjectArgument: {fileID: 0}

@@ -1,40 +1,21 @@
-/* ============================================================
-   EgressTheme.uss — Master UI Toolkit theme (fixed)
-   Palette:
-     Light gray .... #CCCCCC   (text / icons)
-     Panel gray .... #363D43   (panels, controls, borders)
-     Background .... #151619   (near-black backdrop)
-     Accent ........ #E8540D   (orange — highlights, active states)
-   ============================================================ */
-
-/* ------------------------------------------------------------
-   Design tokens
-   ------------------------------------------------------------ */
 :root {
-    --eg-text: #cccccc;
-    --eg-panel: #363d43;
-    --eg-bg: #151619;
-    --eg-accent: #e8540d;
-
-    /* Derived tints/shades */
+    --eg-text: rgb(204, 204, 204);
+    --eg-panel: rgb(54, 61, 67);
+    --eg-bg: rgb(21, 22, 25);
+    --eg-accent: rgb(232, 84, 13);
     --eg-text-dim: rgba(204, 204, 204, 0.55);
     --eg-text-faint: rgba(204, 204, 204, 0.25);
-    --eg-panel-dark: #262b30;
-    --eg-panel-light: #454e56;
+    --eg-panel-dark: rgb(38, 43, 48);
+    --eg-panel-light: rgb(69, 78, 86);
     --eg-border: rgba(204, 204, 204, 0.15);
     --eg-accent-dim: rgba(232, 84, 13, 0.45);
     --eg-accent-glow: rgba(232, 84, 13, 0.15);
-
-    /* Typography */
     --eg-font-size-sm: 10px;
     --eg-font-size-md: 13px;
     --eg-font-size-lg: 18px;
     --eg-font-size-xl: 28px;
 }
 
-/* ------------------------------------------------------------
-   Global defaults
-   ------------------------------------------------------------ */
 Label {
     color: var(--eg-text);
     white-space: normal;
@@ -45,9 +26,6 @@ VisualElement {
     color: var(--eg-text);
 }
 
-/* ------------------------------------------------------------
-   Panels / containers
-   ------------------------------------------------------------ */
 .eg-panel {
     background-color: var(--eg-panel);
     border-style: solid;
@@ -64,12 +42,10 @@ VisualElement {
     padding: 12px;
 }
 
-/* Fullscreen backdrop — root element of a menu overlay */
 .eg-overlay {
     background-color: rgba(21, 22, 25, 0.92);
 }
 
-/* Section header label (like "OBJECT", "STATUS:") */
 .eg-header {
     font-size: var(--eg-font-size-lg);
     color: var(--eg-text);
@@ -79,14 +55,12 @@ VisualElement {
     padding-bottom: 4px;
 }
 
-/* Small dim readout text (like "LINK: 10 - 11...") */
 .eg-readout {
     font-size: var(--eg-font-size-sm);
     color: var(--eg-text-dim);
     letter-spacing: 1px;
 }
 
-/* Accent text (orange values like "351.2 ER") */
 .eg-accent-text {
     color: var(--eg-accent);
     -unity-font-style: bold;
@@ -98,16 +72,12 @@ VisualElement {
     letter-spacing: 1px;
 }
 
-/* Big numeric display (like "65.34") */
 .eg-display-number {
     font-size: var(--eg-font-size-xl);
     color: var(--eg-accent);
     -unity-font-style: bold;
 }
 
-/* ============================================================
-   Buttons
-   ============================================================ */
 .eg-button {
     background-color: var(--eg-panel);
     border-style: solid;
@@ -125,7 +95,7 @@ VisualElement {
 .eg-button:hover {
     background-color: var(--eg-panel-light);
     border-color: var(--eg-text-dim);
-    color: #ffffff;
+    color: rgb(255, 255, 255);
 }
 
 .eg-button:active {
@@ -139,7 +109,6 @@ VisualElement {
     color: var(--eg-text-faint);
 }
 
-/* Primary CTA button — orange (fully expanded, no composable) */
 .eg-button-primary {
     background-color: var(--eg-accent);
     border-style: solid;
@@ -156,13 +125,13 @@ VisualElement {
 }
 
 .eg-button-primary:hover {
-    background-color: #ff6a22;
-    border-color: #ff6a22;
+    background-color: rgb(255, 106, 34);
+    border-color: rgb(255, 106, 34);
     color: var(--eg-bg);
 }
 
 .eg-button-primary:active {
-    background-color: #c4460a;
+    background-color: rgb(196, 70, 10);
 }
 
 .eg-button-primary:disabled {
@@ -171,7 +140,6 @@ VisualElement {
     color: var(--eg-text-faint);
 }
 
-/* Ghost button — transparent, accent on hover (CONFIG / STATUS tabs) */
 .eg-button-ghost {
     background-color: transparent;
     border-style: solid;
@@ -196,9 +164,6 @@ VisualElement {
     background-color: var(--eg-accent-dim);
 }
 
-/* ============================================================
-   Text field
-   ============================================================ */
 .eg-text-field {
     background-color: var(--eg-bg);
     border-style: solid;
@@ -219,9 +184,6 @@ VisualElement {
     caret-color: var(--eg-accent);
 }
 
-/* ============================================================
-   Slider
-   ============================================================ */
 .eg-slider > .unity-slider__drag-container {
     background-color: var(--eg-panel);
     border-radius: 0;
@@ -241,9 +203,6 @@ VisualElement {
     border-right: 2px solid var(--eg-bg);
 }
 
-/* ============================================================
-   Toggle / Checkbox
-   ============================================================ */
 .eg-toggle {
     width: 36px;
     height: 18px;
@@ -268,9 +227,6 @@ VisualElement {
     -unity-background-image-tint-color: var(--eg-accent);
 }
 
-/* ============================================================
-   Dropdown
-   ============================================================ */
 .eg-dropdown {
     background-color: var(--eg-bg);
     border-style: solid;
@@ -288,9 +244,6 @@ VisualElement {
     border-color: var(--eg-accent);
 }
 
-/* ============================================================
-   Scroll view
-   ============================================================ */
 .eg-scroll-view {
     background-color: transparent;
 }
@@ -304,9 +257,6 @@ VisualElement {
     background-color: var(--eg-accent-dim);
 }
 
-/* ============================================================
-   List view
-   ============================================================ */
 .eg-list {
     background-color: var(--eg-bg);
     border-style: solid;
@@ -325,9 +275,6 @@ VisualElement {
     background-color: var(--eg-panel);
 }
 
-/* ============================================================
-   Utilities
-   ============================================================ */
 .eg-hr {
     height: 1px;
     background-color: var(--eg-border);
@@ -335,7 +282,6 @@ VisualElement {
     margin-bottom: 8px;
 }
 
-/* Selected list item — apply via C#: element.AddToClassList("eg-list-selected") */
 .eg-list-selected {
     background-color: var(--eg-accent-glow);
     border-left-width: 3px;
