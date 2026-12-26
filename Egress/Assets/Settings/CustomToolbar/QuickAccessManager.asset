@@ -13,41 +13,25 @@ MonoBehaviour:
   m_Name: QuickAccessManager
   m_EditorClassIdentifier: Blackbox.Editor::Blackbox.Editor.ToolBar.ToolbarElements.QuickAccess.Data.QuickAccessManager
   items:
-  - displayName: Player
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: PunchesMeatySlightBoneCrunch
-    scenePath: 
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Prefabs/Player.prefab
-  - displayName: Player
+  - displayName: Hills Audio Zone
     scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Player
+  - displayName: Tests
     scenePath: 
-  - displayName: Audio
+  - displayName: EnvironmentQueryRunner
     scenePath: 
-  - displayName: Art
+  - displayName: EnvironmentQueryAsset
     scenePath: 
-  - displayName: Scripts
+  - displayName: CircleGenerator
     scenePath: 
-  - displayName: Egress
+  - displayName: DonutGenerator
     scenePath: 
-  - displayName: Player
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Main Camera
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Blend Tree
+  - displayName: NavMeshSampleGenerator
     scenePath: 
-  - displayName: MoveBlend
+  - displayName: Generators
     scenePath: 
-  - displayName: Plane
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Player
-    scenePath: Assets/Egress/Scenes/GYM.unity
-  - displayName: Blend Tree
+  - displayName: SlopeTest
     scenePath: 
-  - displayName: actionforge_85_clips_unity_fit_inplace(1)
-    scenePath: Assets/Egress/Scenes/GYM.unity
+  - displayName: Tests
+    scenePath: 
+  - displayName: EQS
+    scenePath: 

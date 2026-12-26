@@ -2416,7 +2416,7 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 11400000, guid: 62990306c60fef04a97cbe77a3cef238, type: 2}
-  AnimatedTarget: {fileID: 5841405740934879613}
+  AnimatedTarget: {fileID: 0}
   LayerIndex: 0
   Instructions: []
   HashOfParent:
@@ -7873,10 +7873,6 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -6.207301e-11
       objectReference: {fileID: 0}
-    - target: {fileID: 5397558847900367125, guid: a0d31eca610ab994a824d7ab9145f7c5, type: 3}
-      propertyPath: showLogs
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 5450256698052910199, guid: a0d31eca610ab994a824d7ab9145f7c5, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
@@ -8196,11 +8192,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1772194411}
   m_SourcePrefab: {fileID: 100100000, guid: a0d31eca610ab994a824d7ab9145f7c5, type: 3}
---- !u!95 &5841405740934879613 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 7816260682269223327, guid: a0d31eca610ab994a824d7ab9145f7c5, type: 3}
-  m_PrefabInstance: {fileID: 5841405740934879612}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
