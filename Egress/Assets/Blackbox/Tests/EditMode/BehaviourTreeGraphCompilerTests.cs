@@ -126,7 +126,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(null, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("Behavior Tree graph asset is null."));
+            Assert.That(result.Errors, Has.Some.Contains("Behavior Tree graph asset is null."));
         }
 
         [Test]
@@ -138,7 +138,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("Cannot compile a graph that is not a Behavior Tree."));
+            Assert.That(result.Errors, Has.Some.Contains("Cannot compile a graph that is not a Behavior Tree."));
         }
 
         [Test]
@@ -149,7 +149,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("Behavior Tree contains no nodes."));
+            Assert.That(result.Errors, Has.Some.Contains("Behavior Tree contains no nodes."));
         }
 
         [Test]
@@ -161,7 +161,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("Behavior Tree must have exactly one Root node."));
+            Assert.That(result.Errors, Has.Some.Contains("Behavior Tree must have exactly one Root node."));
         }
 
         [Test]
@@ -174,7 +174,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("Behavior Tree must have exactly one Root node."));
+            Assert.That(result.Errors, Has.Some.Contains("Behavior Tree must have exactly one Root node."));
         }
 
         [Test]
@@ -193,7 +193,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("has no valid runtime builder"));
+            Assert.That(result.Errors, Has.Some.Contains("has no valid runtime builder"));
         }
 
         [Test]
@@ -209,7 +209,8 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("Runtime compilation failed"));
+            Assert.That(result.Errors, Has.Some.Contains("Runtime compilation failed"));
+            Assert.That(result.Errors, Has.Some.Contains("test.never.registered.id"));
         }
 
         [Test]
@@ -228,7 +229,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("references an invalid port"));
+            Assert.That(result.Errors, Has.Some.Contains("references an invalid port"));
         }
 
         [Test]
@@ -255,7 +256,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("Duplicate connection detected."));
+            Assert.That(result.Errors, Has.Some.Contains("Duplicate connection detected."));
         }
 
         [Test]
@@ -287,7 +288,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("exactly one parent"));
+            Assert.That(result.Errors, Has.Some.Contains("exactly one parent"));
         }
 
         [Test]
@@ -308,38 +309,52 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("Root cannot have a parent."));
+            Assert.That(result.Errors, Has.Some.Contains("Root cannot have a parent."));
         }
 
         [Test]
         public void Compile_Cycle_Fails() {
+            // A cycle in which every node has exactly one parent can never
+            // hang off the Root, so this pairs a valid Root -> leaf chain with
+            // a detached two-node cycle. All earlier validation stages pass,
+            // letting the test reach the compiler's cycle check.
             AIGraphAsset asset = CreateGraph();
             AIGraphNodeData root =
                 asset.AddNode("bt.root", "Root", Vector2.zero, new RootNodeSettings());
-            AIGraphNodeData sequence = asset.AddNode(
-                "bt.sequence",
-                "Sequence",
+            AIGraphNodeData leaf = asset.AddNode(
+                "bt.blackboard.set-value",
+                "Set Blackboard Value",
                 new Vector2(200f, 0f),
+                new BlackboardSetValueNodeSettings());
+            AIGraphNodeData cycleSequence = asset.AddNode(
+                "bt.sequence",
+                "Cycle Sequence",
+                new Vector2(0f, 300f),
                 new SequenceNodeSettings());
-            AIGraphNodeData selector = asset.AddNode(
+            AIGraphNodeData cycleSelector = asset.AddNode(
                 "bt.selector",
-                "Selector",
-                new Vector2(400f, 0f),
+                "Cycle Selector",
+                new Vector2(200f, 300f),
                 new SelectorNodeSettings());
 
-            asset.AddEdge(root.Id, "output", sequence.Id, "input");
-            asset.AddEdge(sequence.Id, "output", selector.Id, "input");
-            asset.AddEdge(selector.Id, "output", sequence.Id, "input");
+            asset.AddEdge(root.Id, "output", leaf.Id, "input");
+            asset.AddEdge(cycleSequence.Id, "output", cycleSelector.Id, "input");
+            asset.AddEdge(cycleSelector.Id, "output", cycleSequence.Id, "input");
 
             BehaviourTreeCompilationResult result =
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("circular connections"));
+            Assert.That(result.Errors, Has.Some.Contains("circular connections"));
         }
 
         [Test]
-        public void Compile_UnreachableNode_Fails() {
+        public void Compile_DisconnectedNode_Fails() {
+            // Every non-Root node must have exactly one parent, so a node that
+            // is not connected to the Root is rejected by the parent-count
+            // check before the reachability check can run. ("is not connected
+            // to Root" is a defensive fallback the earlier checks make
+            // unreachable for well-formed graphs.)
             AIGraphAsset asset = CreateGraph();
             AIGraphNodeData root =
                 asset.AddNode("bt.root", "Root", Vector2.zero, new RootNodeSettings());
@@ -360,7 +375,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("is not connected to Root"));
+            Assert.That(result.Errors, Has.Some.Contains("'Orphan'"));
         }
 
         [Test]
@@ -380,7 +395,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext());
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("Sequence must have at least one child."));
+            Assert.That(result.Errors, Has.Some.Contains("Sequence must have at least one child."));
         }
 
         [Test]
@@ -406,7 +421,7 @@ namespace Blackbox.AI.Tests.EditMode {
                 BehaviourTreeGraphCompiler.Compile(asset, CreateContext(CreateAgent(withNavMeshAgent: false)));
 
             Assert.That(result.Succeeded, Is.False);
-            Assert.That(result.Errors, Does.Contain("NavMeshAgent"));
+            Assert.That(result.Errors, Has.Some.Contains("NavMeshAgent"));
         }
 
         #endregion

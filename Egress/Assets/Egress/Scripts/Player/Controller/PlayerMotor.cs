@@ -327,7 +327,7 @@ namespace Egress.Scripts.Player.Controller {
                 timer.Start();
             }
             else if (timer.CurrentTime > 0f) {
-                timer.Rusume();
+                timer.Resume();
             }
         }
 

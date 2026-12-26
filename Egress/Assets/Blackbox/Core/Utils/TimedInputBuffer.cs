@@ -59,7 +59,7 @@ namespace Blackbox.Core.Utils {
             return true;
         }
         
-        public void SetHoldTIme(float seconds) => holdTime = Mathf.Max(0f,  seconds);
+        public void SetHoldTime(float seconds) => holdTime = Mathf.Max(0f,  seconds);
         
         #endregion
         

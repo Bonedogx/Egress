@@ -178,8 +178,8 @@ namespace Egress.Scripts.Player.Controller {
         }
 
         private void SetupBuffers() {
-            JumpBuffer.SetHoldTIme(Data.jumpBufferTime);
-            CrouchBuffer.SetHoldTIme(Data.crouchBufferTime);
+            JumpBuffer.SetHoldTime(Data.jumpBufferTime);
+            CrouchBuffer.SetHoldTime(Data.crouchBufferTime);
         }
 
         private void SetupSensors() {

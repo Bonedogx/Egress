@@ -40,7 +40,7 @@ namespace Blackbox.Core.Timers {
         public abstract void Tick();
         public abstract bool isFinished { get; }
         
-        public void Rusume() => isRunning = true;
+        public void Resume() => isRunning = true;
         public void Pause() => isRunning = false;
         
         public virtual void Reset() => CurrentTime = initialTime;
